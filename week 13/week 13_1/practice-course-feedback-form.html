@@ -1579,6 +1579,17 @@
         .ev-hero { gap: 14px; }
         .ev-kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--emerald); }
         .ev-hero .hero-desc { font-size: 1.05rem; max-width: 760px; }
+        .ev-intro { display: flex; flex-direction: column; gap: 6px; max-width: 760px; }
+        .ev-lead { font-size: 1.3rem; font-weight: 600; color: var(--text-main); line-height: 1.4; margin: 0; }
+        .ev-intro .hero-desc { margin: 0; }
+        .ev-tip {
+            display: inline-flex; align-items: flex-start; gap: 10px; align-self: flex-start;
+            margin: 8px 0 0; padding: 10px 14px; border-radius: 12px;
+            background: var(--emerald-soft); border: 1px solid var(--emerald-line);
+            color: var(--text-sub); font-size: var(--fs-sm); line-height: 1.5;
+        }
+        .ev-tip svg { flex: none; margin-top: 2px; color: var(--emerald); }
+        .ev-tip strong { color: var(--emerald); font-weight: 700; }
         .ev-facts { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
         .ev-facts li {
             display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sub);
@@ -1638,10 +1649,14 @@
         <header class="hero-card ev-hero">
             <span class="ev-kicker" id="ev-kicker">Web Programming · End of Semester</span>
             <h1 class="hero-title">Course Evaluation</h1>
-            <p class="hero-desc">
-                Please tell us honestly how this course went for you. The results will be presented in class and used
-                to improve the course for future semesters, so specific comments are especially helpful.
-            </p>
+            <div class="ev-intro">
+                <p class="ev-lead">Tell us honestly how this course went for you.</p>
+                <p class="hero-desc">The results will be presented in class and used to improve the course for future&nbsp;semesters.</p>
+                <p class="ev-tip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>
+                    <span><strong>Specific comments help most.</strong> Mention the week, topic or assignment you&rsquo;re talking&nbsp;about.</span>
+                </p>
+            </div>
             <ul class="ev-facts">
                 <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span><strong>About 5–10 minutes</strong>4 short steps</span></li>
                 <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span><strong>Anonymous if you prefer</strong>Turn it on in step 1</span></li>
