@@ -95,7 +95,7 @@ window.EVAL_CONFIG = (function () {
         { name: 'GitHub Pages', week: 'Week 10' },
         { name: 'React Props', week: 'Week 11' },
         { name: 'React State', week: 'Week 12' },
-        { name: 'React Forms', week: 'Week 13' },
+        { name: 'React Forms & Routers', week: 'Week 13' },
     ];
 
     const textFields = [

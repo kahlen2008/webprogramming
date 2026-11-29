@@ -1198,7 +1198,7 @@
                 const paceV = pick(['Too Slow', 'Just Right', 'Too Fast'], [9, 53, 38]);
                 const scores = Object.fromEntries(CATEGORIES.map((c) => [c.key, clamp(base[c.key] + bias + (rand() - 0.5) * 1.6 - (paceV === 'Too Fast' && (c.key === 'support' || c.key === 'react') ? 0.7 : 0))]));
                 const well = TOPIC_NAMES.filter((t) => rand() < ({ HTML: 0.62, CSS: 0.55, 'GitHub Pages': 0.5, 'Git & GitHub': 0.42, DOM: 0.3, JavaScript: 0.32, 'React Props': 0.3 }[t] || 0.12));
-                const more = TOPIC_NAMES.filter((t) => !well.includes(t) && rand() < ({ 'React State': 0.55, 'Fetch & APIs': 0.42, 'React Forms': 0.36, JavaScript: 0.22, 'Lighthouse Audits': 0.18 }[t] || 0.05));
+                const more = TOPIC_NAMES.filter((t) => !well.includes(t) && rand() < ({ 'React State': 0.55, 'Fetch & APIs': 0.42, 'React Forms & Routers': 0.36, JavaScript: 0.22, 'Lighthouse Audits': 0.18 }[t] || 0.05));
                 const d = new Date(Date.UTC(2026, 11, 1 + Math.floor(rand() * 9), 1 + Math.floor(rand() * 12), Math.floor(rand() * 60)));
                 out.push({
                     course: EVAL.course, submittedAt: d.toISOString(), anonymous: rand() < 0.7, name: null, studentId: null,
