@@ -13,6 +13,8 @@
     <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+    <!-- Shared questions + Google Sheet settings (also used by the results page) -->
+    <script src="course-evaluation-config.js"></script>
     <style>
         :root {
             color-scheme: dark;
@@ -1319,6 +1321,30 @@
             box-shadow: none;
             cursor: not-allowed;
         }
+        /* Sending to the Google Sheet */
+        .fb-spinner {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            animation: fb-spin 0.8s linear infinite;
+        }
+        @keyframes fb-spin { to { transform: rotate(360deg); } }
+        .fb-send-error {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 0 24px 18px;
+            padding: 12px 14px;
+            border-radius: var(--radius-btn);
+            border: 1px solid var(--rose-line);
+            background: var(--rose-soft);
+            color: var(--rose);
+            font-size: var(--fs-sm);
+            line-height: 1.5;
+        }
+        .fb-send-error svg { flex: none; margin-top: 2px; }
         .fb-form > .fb-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
         .fb-actions-right { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-left: auto; }
         .fb-form { scroll-margin-top: 16px; }
@@ -1530,7 +1556,7 @@
         <header class="hero-card">
             <h1 class="hero-title">Course Evaluation Form</h1>
             <p class="hero-desc">
-                The end-of-semester evaluation for Web Programming, split into 4 short steps with Back / Next and built from every common input type: name and a 9-digit student ID (or an anonymous switch that skips both), a 1–5 star overall rating, 14 agreement statements grouped into Course Design, Teaching, Assignments &amp; Feedback and Learning Outcomes, a difficulty slider, pace, study time, what helped most, a recommend question, the semester&rsquo;s 12 topics (Week 2 HTML to Week 13 React Forms) and four comment boxes with live 300-character counters. Submitting validates the form and thanks the student by name. Responses are saved in this browser and added up into a results summary that can be exported as CSV. Bonus: Submit stays disabled until every required question is answered.
+                The end-of-semester evaluation for Web Programming, split into 4 short steps with Back / Next and built from every common input type: name and a 9-digit student ID (or an anonymous switch that skips both), a 1–5 star overall rating, 14 agreement statements grouped into Course Design, Teaching, Assignments &amp; Feedback and Learning Outcomes, a difficulty slider, pace, study time, what helped most, a recommend question, the semester&rsquo;s 12 topics (Week 2 HTML to Week 13 React Forms) and four comment boxes with live 300-character counters. Submitting validates the form, thanks the student by name and sends the answers to a Google Sheet; the instructor analyses them on the <a href="course-evaluation-results.html" style="color: var(--blue);">results page</a>. Bonus: Submit stays disabled until every required question is answered.
             </p>
         </header>
 
@@ -1581,7 +1607,7 @@
 
             <div class="code-tabs-header" role="tablist" aria-label="Source files">
                 <button type="button" class="tab-btn" role="tab" id="btn-form" aria-selected="true" aria-controls="tab-form">CourseEvaluationForm.jsx</button>
-                <button type="button" class="tab-btn" role="tab" id="btn-store" aria-selected="false" aria-controls="tab-store" tabindex="-1">evaluationStore.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-store" aria-selected="false" aria-controls="tab-store" tabindex="-1">evaluationApi.js</button>
             </div>
 
             <div class="tab-pane" id="tab-form" role="tabpanel" aria-labelledby="btn-form">
@@ -1597,8 +1623,8 @@
             <div class="tab-pane" id="tab-store" role="tabpanel" aria-labelledby="btn-store" hidden>
                 <div class="code-block-wrap">
                     <div class="code-titlebar">
-                        <span>src/evaluationStore.js</span>
-                        <span>Saving responses, averages for the summary, CSV export</span>
+                        <span>src/evaluationApi.js</span>
+                        <span>Sending a response to the Google Sheet (and reading results back)</span>
                     </div>
                     <pre><code data-src="src-store"></code></pre>
                 </div>
@@ -1609,7 +1635,7 @@
     <!-- ================= Source shown in the code viewer (plain text, highlighted at load) ================= -->
     <script type="text/plain" id="src-form">
 import { useState } from 'react';
-import { saveResponse } from '../evaluationStore';
+import { submitResponse } from '../evaluationApi';
 
 // 14 agreement statements in 4 groups, each rated 1 (Strongly Disagree) to 5 (Strongly Agree)
 export const CATEGORIES = [
@@ -1695,13 +1721,16 @@ function CourseEvaluationForm() {
     return { ...d, [field]: [...d[field], topic] };
   });
 
-  function handleSubmit(e) {
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+
+  async function handleSubmit(e) {
     e.preventDefault();
     if (!isLastStep) {             // Next (or Enter) on steps 1–3
       if (stepValid) setStep((s) => s + 1);
       return;
     }
-    if (requiredEmpty) return;
+    if (requiredEmpty || sending) return;
     const response = {
       ...formData,
       // Anonymous responses never store who sent them
@@ -1709,8 +1738,16 @@ function CourseEvaluationForm() {
       studentId: formData.anonymous ? null : formData.studentId,
       submittedAt: new Date().toISOString(),
     };
-    saveResponse(response);
-    setSubmitted(response);
+    setSending(true);
+    setSendError('');
+    try {
+      await submitResponse(response);   // adds a row to the Google Sheet
+      setSubmitted(response);
+    } catch (err) {
+      setSendError(err.message);       // e.g. no internet, or this student ID already submitted
+    } finally {
+      setSending(false);
+    }
   }
 
   if (submitted) {
@@ -1718,7 +1755,6 @@ function CourseEvaluationForm() {
       <div className="fb-thanks">
         <h3>{submitted.anonymous ? 'Thank you!' : `Thank you, ${submitted.name}!`}</h3>
         <p>Your course evaluation has been recorded.</p>
-        <ResultsSummary />
       </div>
     );
   }
@@ -1819,84 +1855,35 @@ export default CourseEvaluationForm;
 </script>
 
     <script type="text/plain" id="src-store">
-import { CATEGORIES } from './components/CourseEvaluationForm';
+// Sends a finished evaluation to the Google Sheet through the Apps Script web app.
+// Until a Sheet is connected, responses stay in this browser so the form can be demoed.
+import { CONFIG, toRow } from './courseEvaluationConfig';
 
-const KEY = 'course-evaluations';
+const DEMO_KEY = 'course-evaluations';
 
-// localStorage can be blocked (private mode), so every call is guarded
-export function loadResponses() {
-  try {
-    return JSON.parse(localStorage.getItem(KEY)) || [];
-  } catch {
-    return [];
+export async function submitResponse(response) {
+  if (!CONFIG.endpoint) {                          // demo mode: no Sheet yet
+    const all = JSON.parse(localStorage.getItem(DEMO_KEY) || '[]');
+    localStorage.setItem(DEMO_KEY, JSON.stringify([...all, response]));
+    return { ok: true, demo: true };
   }
+
+  // Sent as text/plain: avoids a CORS preflight, which Apps Script cannot answer
+  const res = await fetch(CONFIG.endpoint, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'submit', response, row: toRow(response) }),
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.message);     // e.g. "already submitted with this student ID"
+  return data;
 }
 
-export function saveResponse(response) {
-  const all = [...loadResponses(), response];
-  try {
-    localStorage.setItem(KEY, JSON.stringify(all));
-  } catch {
-    // Storage unavailable: the response still shows on screen
-  }
-  return all;
-}
-
-const average = (nums) => (nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0);
-
-// Turns raw responses into the numbers the results panel shows
-export function summarize(responses) {
-  return {
-    count: responses.length,
-    overall: average(responses.map((r) => Number(r.rating))),
-    difficulty: average(responses.map((r) => r.difficulty)),
-    categories: CATEGORIES.map((c) => ({
-      ...c,
-      average: average(responses.map((r) => r.scores[c.key])),
-    })),
-    recommend: ['Yes', 'Maybe', 'No'].map((answer) => ({
-      answer,
-      count: responses.filter((r) => r.recommend === answer).length,
-    })),
-  };
-}
-
-// "2026-11-28 21:05" in local time, which Excel and Sheets read as a real date
-const pad = (n) => String(n).padStart(2, '0');
-const localDateTime = (iso) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
-// One line per answer; a leading ' stops text like "=SUM(...)" running as a formula
-const cleanText = (s) => {
-  const t = String(s ?? '').replace(/\s*[\r\n]+\s*/g, ' / ').trim();
-  return /^[=+\-@\t]/.test(t) ? `'${t}` : t;
-};
-
-// Readable column titles, each with a function that pulls its value from a response
-const COLUMNS = [
-  { title: 'Submitted', get: (r) => localDateTime(r.submittedAt) },
-  { title: 'Student Name', get: (r) => (r.anonymous ? 'Anonymous' : cleanText(r.name)) },
-  { title: 'Student ID', get: (r) => (r.anonymous ? '' : r.studentId) },
-  { title: 'Overall (1-5)', get: (r) => Number(r.rating) },
-  ...CATEGORIES.map((c) => ({ title: `${c.label} (1-5)`, get: (r) => r.scores[c.key] })),
-  { title: 'Difficulty (1-5)', get: (r) => r.difficulty },
-  { title: 'Pace', get: (r) => r.pace },
-  { title: 'Study Time per Week', get: (r) => r.hours },
-  { title: 'Most Helpful Part of Class', get: (r) => r.helpful },
-  { title: 'Would Recommend', get: (r) => r.recommend },
-  { title: 'Taught Well', get: (r) => r.topicsWell.join(', ') },
-  { title: 'Needs More Time', get: (r) => r.topicsMore.join(', ') },
-  { title: 'What Should Be Improved', get: (r) => cleanText(r.improve) },
-];
-
-// One row per response (oldest first), ready to open in Excel or Google Sheets
-export function toCSV(responses) {
-  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;  // commas inside answers stay in one cell
-  const sorted = [...responses].sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
-  const rows = sorted.map((r) => COLUMNS.map((col) => cell(col.get(r))).join(','));
-  return [COLUMNS.map((col) => cell(col.title)).join(','), ...rows].join('\r\n');
+// Used by the results page. Needs the private results key; names and IDs never leave the Sheet.
+export async function loadResults(endpoint, key) {
+  const res = await fetch(`${endpoint}?action=results&key=${encodeURIComponent(key)}`);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.message);     // e.g. wrong results key
+  return data.responses;
 }
 </script>
 
@@ -1904,90 +1891,27 @@ export function toCSV(responses) {
     <script type="text/babel">
         const { useState, useRef, useEffect } = React;
 
-        // ---------- Questions ----------
-        const COURSE = 'Web Programming';
-        // Worst on the left, best on the right
-        const RATINGS = [
-            { stars: 1, label: 'Very Poor' },
-            { stars: 2, label: 'Poor' },
-            { stars: 3, label: 'Okay' },
-            { stars: 4, label: 'Good' },
-            { stars: 5, label: 'Excellent' },
-        ];
-        // Agreement statements, grouped the way a university course evaluation is
-        const CATEGORY_GROUPS = ['Course Design', 'Teaching', 'Assignments & Feedback', 'Learning Outcomes'];
-        const CATEGORIES = [
-            { key: 'goals', group: 'Course Design', label: 'Clear Goals', question: 'The goal of each week’s class was clearly explained.' },
-            { key: 'structure', group: 'Course Design', label: 'Logical Order', question: 'Topics built on each other in a logical order (HTML → CSS → JavaScript → React).' },
-            { key: 'balance', group: 'Course Design', label: 'Theory vs. Practice', question: 'There was a good balance between explanation and hands-on coding.' },
-            { key: 'clarity', group: 'Teaching', label: 'Clear Explanations', question: 'The instructor explained concepts clearly.' },
-            { key: 'demos', group: 'Teaching', label: 'Live Coding', question: 'Live coding demos helped me understand how the code works.' },
-            { key: 'questions', group: 'Teaching', label: 'Questions Welcome', question: 'I felt comfortable asking questions in class.' },
-            { key: 'support', group: 'Teaching', label: 'Help When Stuck', question: 'I could get help when I was stuck, in or outside class.' },
-            { key: 'relevance', group: 'Assignments & Feedback', label: 'Practice Matched Lessons', question: 'Exercises, code challenges and homework matched what was taught.' },
-            { key: 'instructions', group: 'Assignments & Feedback', label: 'Clear Instructions', question: 'Assignment instructions and requirements were clear.' },
-            { key: 'feedback', group: 'Assignments & Feedback', label: 'Useful Feedback', question: 'Feedback on my work was timely and helped me improve.' },
-            { key: 'fairness', group: 'Assignments & Feedback', label: 'Fair Grading', question: 'Grading was fair and the criteria were clear.' },
-            { key: 'deploy', group: 'Learning Outcomes', label: 'Build & Deploy', question: 'I can now build a website and publish it with GitHub Pages.' },
-            { key: 'react', group: 'Learning Outcomes', label: 'React Skills', question: 'I can build an interactive React app with components, state and forms.' },
-            { key: 'confidence', group: 'Learning Outcomes', label: 'Confidence', question: 'I feel confident learning new web technologies on my own.' },
-        ];
-        const LIKERT = ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree'];
-        const DIFFICULTY = ['Too Easy', 'Easy', 'Just Right', 'Hard', 'Too Hard'];
-        const PACE = [
-            { value: 'Too Slow', label: 'Too Slow' },
-            { value: 'Just Right', label: 'Just Right' },
-            { value: 'Too Fast', label: 'Too Fast' },
-        ];
-        const HOURS = [
-            { value: 'Under 2 hours', label: 'Under 2 hours' },
-            { value: '2–4 hours', label: '2–4 hours' },
-            { value: '4–6 hours', label: '4–6 hours' },
-            { value: '6–8 hours', label: '6–8 hours' },
-            { value: 'More than 8 hours', label: 'More than 8 hours' },
-        ];
-        const HELPFUL = [
-            { value: 'Lectures & slides', label: 'Lectures & slides' },
-            { value: 'Live coding demos', label: 'Live coding demos' },
-            { value: 'Weekly quizzes', label: 'Weekly quizzes' },
-            { value: 'Homework assignments', label: 'Homework assignments' },
-            { value: 'Team projects', label: 'Team projects' },
-            { value: 'Building my own portfolio', label: 'Building my own portfolio' },
-            { value: 'The professor’s GitHub repository', label: 'The professor’s GitHub repository' },
-        ];
-        // tone = colour when picked: Yes green, Maybe amber, No red
-        const RECOMMEND = [
-            { value: 'Yes', label: 'Yes', tone: 'good' },
-            { value: 'Maybe', label: 'Maybe', tone: 'mid' },
-            { value: 'No', label: 'No', tone: 'bad' },
-        ];
-        // What the course actually covered, week by week
-        const TOPICS = [
-            { name: 'HTML', week: 'Week 2' },
-            { name: 'CSS', week: 'Week 3' },
-            { name: 'DOM', week: 'Week 4' },
-            { name: 'JavaScript', week: 'Week 5' },
-            { name: 'Fetch & APIs', week: 'Weeks 6–7' },
-            { name: 'Forms & Validation', week: 'Week 8' },
-            { name: 'Lighthouse Audits', week: 'Week 9' },
-            { name: 'Git & GitHub', week: 'Week 10' },
-            { name: 'GitHub Pages', week: 'Week 10' },
-            { name: 'React Props', week: 'Week 11' },
-            { name: 'React State', week: 'Week 12' },
-            { name: 'React Forms', week: 'Week 13' },
-        ];
+        // ---------- Questions (from course-evaluation-config.js, shared with the results page) ----------
+        const EVAL = window.EVAL_CONFIG;
+        const LIB = window.EVAL_LIB;
+        const COURSE = EVAL.course;
+        const RATINGS = EVAL.ratings;
+        const CATEGORY_GROUPS = EVAL.categoryGroups;
+        const CATEGORIES = EVAL.categories;
+        const LIKERT = EVAL.likert;
+        const DIFFICULTY = EVAL.difficulty;
+        const PACE = EVAL.pace;
+        const HOURS = EVAL.hours;
+        const HELPFUL = EVAL.helpful;
+        const RECOMMEND = EVAL.recommend;
+        const TOPICS = EVAL.topics;
         const TOPIC_NAMES = TOPICS.map((t) => t.name);
-        const TEXT_FIELDS = [
-            { field: 'best', label: 'What Should the Instructor Keep Doing?', placeholder: 'A teaching habit, an activity or a type of assignment that really helped you…' },
-            { field: 'improve', label: 'What Should Change or Be Improved?', placeholder: 'Be specific: what would you change, and how?' },
-            { field: 'wish', label: 'Is There a Topic You Wish We Had Covered?', placeholder: 'e.g. TypeScript, Node.js, databases, testing…' },
-            { field: 'comments', label: 'Any Other Comments?', placeholder: 'Anything else you would like the instructor to know' },
-        ];
-        const ID_LENGTH = 9;
-        const TEXT_MAX = 300;
-        const TEXT_WARN = 270;
-        // v2: the questions changed, so older saved responses are kept separately
-        const STORE_KEY = 'week13-course-evaluations-v2';
+        const TEXT_FIELDS = EVAL.textFields;
+        const ID_LENGTH = EVAL.idLength;
+        const TEXT_MAX = EVAL.textMax;
+        const TEXT_WARN = Math.round(TEXT_MAX * 0.9);
+        // Until a Google Sheet is connected (no endpoint), responses stay in this browser
+        const DEMO_MODE = !EVAL.endpoint;
 
         // Order used for focusing the first problem and for the progress count
         const REQUIRED = ['name', 'studentId', 'rating', ...CATEGORIES.map((c) => c.key), 'pace', 'hours', 'helpful', 'recommend'];
@@ -2032,115 +1956,6 @@ export function toCSV(responses) {
                 if (data[field].length > TEXT_MAX) errors[field] = `Keep it to ${TEXT_MAX} characters or fewer.`;
             });
             return errors;
-        }
-
-        // ---------- Storage (this browser only) ----------
-        function loadResponses() {
-            try {
-                const raw = JSON.parse(localStorage.getItem(STORE_KEY));
-                return Array.isArray(raw) ? raw : [];
-            } catch {
-                return [];
-            }
-        }
-
-        function saveResponses(list) {
-            try {
-                localStorage.setItem(STORE_KEY, JSON.stringify(list));
-                return true;
-            } catch {
-                return false;
-            }
-        }
-
-        const average = (nums) => {
-            const valid = nums.filter((n) => typeof n === 'number' && !Number.isNaN(n));
-            return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
-        };
-
-        function summarize(responses) {
-            const topicCount = (field) => TOPIC_NAMES
-                .map((t) => ({ topic: t, count: responses.filter((r) => (r[field] || []).includes(t)).length }))
-                .filter((t) => t.count > 0)
-                .sort((a, b) => b.count - a.count)
-                .slice(0, 3);
-            const tally = (field, options) => options
-                .map((o) => ({ answer: o.value, count: responses.filter((r) => r[field] === o.value).length }));
-            const categories = CATEGORIES.map((c) => ({ ...c, average: average(responses.map((r) => r.scores && r.scores[c.key])) }));
-            const top = (list) => [...list].sort((a, b) => b.count - a.count)[0];
-            return {
-                count: responses.length,
-                overall: average(responses.map((r) => Number(r.rating))),
-                difficulty: average(responses.map((r) => r.difficulty)),
-                categories,
-                groups: CATEGORY_GROUPS.map((g) => ({ group: g, average: average(categories.filter((c) => c.group === g).map((c) => c.average)) })),
-                recommend: tally('recommend', RECOMMEND),
-                pace: tally('pace', PACE),
-                topHelpful: top(tally('helpful', HELPFUL)),
-                topWell: topicCount('topicsWell'),
-                topMore: topicCount('topicsMore'),
-            };
-        }
-
-        // ---------- CSV export ----------
-        const pad = (n) => String(n).padStart(2, '0');
-        // "2026-11-28 21:05" in the viewer's local time: Excel and Sheets read this as a real date
-        const localDateTime = (iso) => {
-            const d = new Date(iso);
-            return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-        };
-        const ratingLabel = (n) => { const r = RATINGS.find((x) => x.stars === Number(n)); return r ? r.label : ''; };
-        // One line per answer, and a leading ' on anything that would run as a spreadsheet formula
-        const cleanText = (s) => {
-            const t = String(s == null ? '' : s).replace(/\s*[\r\n]+\s*/g, ' / ').trim();
-            return /^[=+\-@\t]/.test(t) ? `'${t}` : t;
-        };
-
-        const CSV_COLUMNS = [
-            { title: 'Submitted', get: (r) => localDateTime(r.submittedAt) },
-            { title: 'Student Name', get: (r) => (r.anonymous ? 'Anonymous' : cleanText(r.name)) },
-            { title: 'Student ID', get: (r) => (r.anonymous ? '' : r.studentId) },
-            { title: 'Overall (1-5)', get: (r) => Number(r.rating) },
-            { title: 'Overall Rating', get: (r) => ratingLabel(r.rating) },
-            ...CATEGORIES.map((c) => ({ title: `${c.label} (1-5)`, get: (r) => (r.scores ? r.scores[c.key] : '') })),
-            {
-                title: 'Category Average',
-                get: (r) => {
-                    const vals = CATEGORIES.map((c) => r.scores && r.scores[c.key]).filter((v) => typeof v === 'number');
-                    return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '';
-                },
-            },
-            { title: 'Difficulty (1-5)', get: (r) => r.difficulty },
-            { title: 'Difficulty', get: (r) => DIFFICULTY[r.difficulty - 1] || '' },
-            { title: 'Pace', get: (r) => r.pace },
-            { title: 'Study Time per Week', get: (r) => r.hours },
-            { title: 'Most Helpful Part of Class', get: (r) => r.helpful },
-            { title: 'Would Recommend', get: (r) => r.recommend },
-            { title: 'Taught Well', get: (r) => (r.topicsWell || []).join(', ') },
-            { title: 'Needs More Time', get: (r) => (r.topicsMore || []).join(', ') },
-            ...TEXT_FIELDS.map((t) => ({ title: t.label.replace(/\?$/, ''), get: (r) => cleanText(r[t.field]) })),
-        ];
-
-        function toCSV(responses) {
-            // Quote every cell so commas inside answers never split a column
-            const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-            // Oldest first, so the sheet reads in the order responses came in
-            const sorted = [...responses].sort((a, b) => String(a.submittedAt).localeCompare(String(b.submittedAt)));
-            const rows = sorted.map((r) => CSV_COLUMNS.map((col) => cell(col.get(r))).join(','));
-            return [CSV_COLUMNS.map((col) => cell(col.title)).join(','), ...rows].join('\r\n');
-        }
-
-        function downloadCSV(responses) {
-            // BOM so Excel opens Korean / special characters correctly
-            const blob = new Blob(['﻿' + toCSV(responses)], { type: 'text/csv;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `course-evaluations-${new Date().toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         const describedBy = (id, error, hint) => (error ? `${id}-error` : hint ? `${id}-hint` : undefined);
@@ -2379,90 +2194,6 @@ export function toCSV(responses) {
             );
         }
 
-        // ---------- Results (aggregated from every response saved in this browser) ----------
-        function Bar({ value, max = 5, tone = '' }) {
-            return <span className={`fb-bar ${tone}`} aria-hidden="true"><span style={{ width: `${(value / max) * 100}%` }}></span></span>;
-        }
-
-        function ResultsSummary({ responses, onClear }) {
-            const [confirming, setConfirming] = useState(false);
-            if (!responses.length) return null;
-            const s = summarize(responses);
-            const fmt = (n) => n.toFixed(1);
-            const tone = (n) => (n >= 4 ? 'is-good' : n >= 3 ? 'is-mid' : 'is-low');
-            const lowest = [...s.categories].sort((a, b) => a.average - b.average)[0];
-            const yes = s.recommend.find((r) => r.answer === 'Yes').count;
-
-            return (
-                <section className="fb-results" aria-labelledby="fb-results-title">
-                    <div className="fb-results-head">
-                        <div>
-                            <h3 id="fb-results-title">Results Summary</h3>
-                            <p>{s.count} {s.count === 1 ? 'response' : 'responses'} saved in this browser</p>
-                        </div>
-                        <div className="fb-results-actions">
-                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadCSV(responses)}>Export CSV</button>
-                            {confirming ? (
-                                <>
-                                    <button type="button" className="btn btn-danger btn-sm" onClick={() => { onClear(); setConfirming(false); }}>Delete All</button>
-                                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(false)}>Cancel</button>
-                                </>
-                            ) : (
-                                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(true)}>Clear…</button>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="fb-kpis">
-                        <div className="fb-kpi">
-                            <span>Overall</span>
-                            <strong>{fmt(s.overall)}<small> / 5</small></strong>
-                            <Stars count={Math.round(s.overall)} />
-                        </div>
-                        <div className="fb-kpi">
-                            <span>Would Recommend</span>
-                            <strong>{Math.round((yes / s.count) * 100)}<small>%</small></strong>
-                            <em>{s.recommend.map((r) => `${r.answer} ${r.count}`).join(' · ')}</em>
-                        </div>
-                        <div className="fb-kpi">
-                            <span>Difficulty</span>
-                            <strong>{fmt(s.difficulty)}<small> / 5</small></strong>
-                            <em>{DIFFICULTY[Math.round(s.difficulty) - 1]}</em>
-                        </div>
-                    </div>
-
-                    <table className="fb-cat-table">
-                        <caption className="sr-only">Average agreement per statement, 1 to 5, grouped by area</caption>
-                        <thead><tr><th scope="col">Statement</th><th scope="col">Average</th><th scope="col"><span className="sr-only">Bar</span></th></tr></thead>
-                        {s.groups.map((g) => (
-                            <tbody key={g.group}>
-                                <tr className="fb-cat-group">
-                                    <th scope="rowgroup">{g.group}</th>
-                                    <td className="fb-num">{fmt(g.average)}</td>
-                                    <td></td>
-                                </tr>
-                                {s.categories.filter((c) => c.group === g.group).map((c) => (
-                                    <tr key={c.key}>
-                                        <th scope="row">{c.label}</th>
-                                        <td className="fb-num">{fmt(c.average)}</td>
-                                        <td><Bar value={c.average} tone={tone(c.average)} /></td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        ))}
-                    </table>
-
-                    <ul className="fb-insights">
-                        {s.count > 1 && <li>Lowest-rated statement: <strong>{lowest.label}</strong> ({fmt(lowest.average)})</li>}
-                        <li>Pace: {s.pace.map((p) => `${p.answer} ${p.count}`).join(' · ')}</li>
-                        {s.topHelpful && s.topHelpful.count > 0 && <li>Most helpful part of class: <strong>{s.topHelpful.answer}</strong> ({s.topHelpful.count})</li>}
-                        {s.topWell.length > 0 && <li>Taught well: {s.topWell.map((t) => `${t.topic} (${t.count})`).join(', ')}</li>}
-                        {s.topMore.length > 0 && <li>Needs more time: {s.topMore.map((t) => `${t.topic} (${t.count})`).join(', ')}</li>}
-                    </ul>
-                </section>
-            );
-        }
-
         // ---------- Live state panel ----------
         function StatePanel({ formData, errors, answered, total }) {
             const checks = [
@@ -2506,8 +2237,8 @@ export function toCSV(responses) {
             const [touched, setTouched] = useState({});
             const [submitAttempted, setSubmitAttempted] = useState(false);
             const [submitted, setSubmitted] = useState(null);
-            const [responses, setResponses] = useState(loadResponses);
-            const [stored, setStored] = useState(true);
+            const [sending, setSending] = useState(false);
+            const [sendError, setSendError] = useState('');
             const [step, setStep] = useState(0);
             const thanksRef = useRef(null);
             const formRef = useRef(null);
@@ -2563,8 +2294,9 @@ export function toCSV(responses) {
                 if (stepHeadRef.current) stepHeadRef.current.focus({ preventScroll: true });
             }, [step]);
 
-            function handleSubmit(e) {
+            async function handleSubmit(e) {
                 e.preventDefault();
+                if (sending) return;
                 // Next (or Enter) on steps 1–3
                 if (!isLastStep) {
                     if (stepValid) { goTo(step + 1); return; }
@@ -2604,10 +2336,28 @@ export function toCSV(responses) {
                     topicsMore: order(formData.topicsMore),
                     ...Object.fromEntries(TEXT_FIELDS.map((t) => [t.field, formData[t.field].trim()])),
                 };
-                const next = [...responses, response];
-                setStored(saveResponses(next));
-                setResponses(next);
-                setSubmitted(response);
+                setSendError('');
+
+                // Demo mode: no Google Sheet connected yet, so keep it in this browser
+                if (DEMO_MODE) {
+                    LIB.saveLocal([...LIB.loadLocal(), response]);
+                    setSubmitted(response);
+                    return;
+                }
+
+                setSending(true);
+                try {
+                    await LIB.submitToSheet(response);
+                    setSubmitted(response);
+                } catch (err) {
+                    setSendError(err.code === 'duplicate'
+                        ? 'An evaluation with this student ID has already been submitted. Each student can submit once.'
+                        : err.code
+                            ? err.message
+                            : 'Could not reach the server. Check your internet connection and press Submit again; your answers are still here.');
+                } finally {
+                    setSending(false);
+                }
             }
 
             function reset() {
@@ -2615,12 +2365,8 @@ export function toCSV(responses) {
                 setTouched({});
                 setSubmitAttempted(false);
                 setSubmitted(null);
+                setSendError('');
                 setStep(0);
-            }
-
-            function clearResults() {
-                saveResponses([]);
-                setResponses([]);
             }
 
             const idState = formData.studentId.length === ID_LENGTH ? 'is-ok' : '';
@@ -2640,7 +2386,7 @@ export function toCSV(responses) {
                                 </h3>
                                 <p>
                                     Your {submitted.anonymous ? 'anonymous ' : ''}evaluation of {COURSE} has been recorded.
-                                    {!stored && ' Note: this browser blocks storage, so it will not be kept after you leave the page.'}
+                                    {DEMO_MODE && ' (Demo mode: no Google Sheet is connected yet, so it was saved in this browser only.)'}
                                 </p>
 
                                 <div className="fb-receipt">
@@ -2731,7 +2477,6 @@ export function toCSV(responses) {
                                 <button type="button" className="btn btn-ghost" onClick={reset}>Send Another Response</button>
                             </div>
                         </div>
-                        <ResultsSummary responses={responses} onClear={clearResults} />
                     </div>
                 );
             }
@@ -3017,6 +2762,13 @@ export function toCSV(responses) {
                             </Section>
                             )}
 
+                            {sendError && isLastStep && (
+                                <div className="fb-send-error" role="alert">
+                                    <AlertIcon size={16} />
+                                    <span>{sendError}</span>
+                                </div>
+                            )}
+
                             <div className="pe-actions fb-actions">
                                 <button type="button" className="btn btn-ghost" onClick={() => goTo(step - 1)} disabled={step === 0}>
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -3032,9 +2784,11 @@ export function toCSV(responses) {
                                     )}
                                     {isLastStep ? (
                                         // Bonus: Submit stays disabled while any required answer is missing
-                                        <button type="submit" className="btn btn-green" disabled={requiredEmpty} aria-describedby={requiredEmpty ? 'fb-submit-note' : undefined}>
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                                            Submit Evaluation
+                                        <button type="submit" className="btn btn-green" disabled={requiredEmpty || sending} aria-describedby={requiredEmpty ? 'fb-submit-note' : undefined}>
+                                            {sending
+                                                ? <span className="fb-spinner" aria-hidden="true"></span>
+                                                : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>}
+                                            {sending ? 'Sending…' : 'Submit Evaluation'}
                                         </button>
                                     ) : (
                                         // Looks disabled until the step is complete, but stays clickable so a click (or Enter) shows what is missing
@@ -3049,7 +2803,6 @@ export function toCSV(responses) {
 
                         <StatePanel formData={formData} errors={errors} answered={answered} total={required.length} />
                     </div>
-                    <ResultsSummary responses={responses} onClear={clearResults} />
                 </div>
             );
         }

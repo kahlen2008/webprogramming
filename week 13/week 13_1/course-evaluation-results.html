@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090d16">
+    <title>Course Evaluation Results — Week 13_1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- React 18 & Babel for Live In-Browser Runtime (pinned versions so the page can't break on a new release) -->
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+    <!-- The same questions and Google Sheet settings the form uses -->
+    <script src="course-evaluation-config.js"></script>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg-body: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-card-sub: rgba(30, 41, 59, 0.5);
+            --bg-inset: rgba(2, 6, 23, 0.6);
+            --surface-chart: #111827;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --blue: #38bdf8;
+            --blue-soft: rgba(56, 189, 248, 0.12);
+            --blue-line: rgba(56, 189, 248, 0.3);
+            --purple: #c084fc;
+            --purple-soft: rgba(168, 85, 247, 0.15);
+            --purple-line: rgba(168, 85, 247, 0.35);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --emerald-line: rgba(16, 185, 129, 0.35);
+            --amber: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.12);
+            --amber-line: rgba(245, 158, 11, 0.35);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.12);
+            --rose-line: rgba(244, 63, 94, 0.35);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-dim: #64748b;
+            --grid: rgba(255, 255, 255, 0.08);
+            --axis: rgba(255, 255, 255, 0.22);
+
+            /* Chart colours (checked with the dataviz validator against #111827):
+               diverging agree/disagree = red arm + neutral grey + blue arm, lightness rising outward */
+            --div-neg-2: #eb6263;   /* Strongly Disagree / No / Needs more time */
+            --div-neg-1: #a8464b;   /* Disagree */
+            --div-mid: #4b5563;     /* Neutral / Maybe (below 3:1, so values are also in labels and tables) */
+            --div-pos-1: #1f6fd1;   /* Agree */
+            --div-pos-2: #5aa6f2;   /* Strongly Agree / Yes / Taught well */
+            --series-1: #338ced;    /* single-series bars */
+
+            --radius-card: 20px;
+            --radius-sub: 14px;
+            --radius-btn: 10px;
+            --font-main: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-heading: 'Outfit', var(--font-main);
+            --font-mono: 'Fira Code', ui-monospace, monospace;
+            --fs-xs: 0.75rem;
+            --fs-sm: 0.875rem;
+            --fs-base: 1rem;
+            --fs-lg: 1.125rem;
+            --fs-xl: 1.375rem;
+            --fs-2xl: 2.25rem;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        button, input, select, textarea { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+        :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+        h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; color: #ffffff; line-height: 1.25; text-wrap: balance; }
+        p { text-wrap: pretty; }
+        a { color: var(--blue); }
+
+        .skip-link {
+            position: fixed; top: 14px; left: 14px; z-index: 1000;
+            background: var(--blue); color: #041324; padding: 10px 18px;
+            font-weight: 700; font-size: var(--fs-sm); border-radius: 8px; text-decoration: none;
+            transform: translateY(-200%); opacity: 0; transition: transform 0.2s, opacity 0.2s;
+        }
+        .skip-link:focus-visible { transform: translateY(0); opacity: 1; outline: 3px solid #ffffff; outline-offset: 3px; }
+
+        html { background-color: var(--bg-body); min-height: 100%; }
+        body {
+            font-family: var(--font-main);
+            font-size: var(--fs-base);
+            line-height: 1.5;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { width: 100%; max-width: 1240px; display: flex; flex-direction: column; gap: 28px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        /* ---------- Shell ---------- */
+        .pill {
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+            font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+            border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: var(--text-sub);
+        }
+        .pill--blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+        .pill--emerald { background: var(--emerald-soft); border-color: var(--emerald-line); color: var(--emerald); }
+        .pill--amber { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+        .pill--upper { text-transform: uppercase; letter-spacing: 0.06em; }
+
+        .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .nav-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .back-link {
+            display: inline-flex; align-items: center; gap: 8px; color: var(--text-sub); text-decoration: none;
+            font-size: var(--fs-sm); font-weight: 600; padding: 8px 14px; border-radius: var(--radius-btn);
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+        }
+        .back-link:hover { color: #ffffff; border-color: var(--blue); background: var(--blue-soft); }
+
+        .hero-card {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.85));
+            border: 1px solid var(--border); border-radius: var(--radius-card); padding: 36px 40px;
+            display: flex; flex-direction: column; gap: 14px;
+        }
+        .hero-title {
+            font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-desc { color: var(--text-sub); line-height: 1.65; max-width: 860px; }
+
+        .section-box {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card);
+            padding: 28px; display: flex; flex-direction: column; gap: 22px;
+        }
+        .section-head {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+            padding-bottom: 16px; border-bottom: 1px solid var(--border);
+        }
+        .section-title-wrap { display: flex; align-items: center; gap: 14px; }
+        .section-icon {
+            flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+            background: var(--blue-soft); border: 1px solid var(--blue-line); color: var(--blue);
+        }
+        .section-heading { font-size: var(--fs-xl); }
+        .section-sub { font-size: var(--fs-sm); color: var(--text-sub); margin-top: 2px; }
+        .loading-note { color: var(--text-sub); text-align: center; padding: 48px 16px; font-size: var(--fs-sm); }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            border: 1px solid transparent; border-radius: var(--radius-btn);
+            font-size: var(--fs-sm); font-weight: 700; line-height: 1; min-height: 42px; padding: 0 16px;
+            transition: filter 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+            text-decoration: none;
+        }
+        .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #041324; }
+        .btn-primary:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); }
+        .btn-primary:disabled { background: rgba(255, 255, 255, 0.06); border-color: var(--border); color: var(--text-dim); }
+        .btn-green { background: linear-gradient(135deg, #059669, #34d399); color: #022c22; }
+        .btn-green:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
+        .btn-ghost { background: transparent; border-color: var(--border-strong); color: var(--text-sub); }
+        .btn-ghost:hover:not(:disabled) { color: #ffffff; border-color: var(--blue-line); background: var(--blue-soft); }
+        .btn-ghost:disabled { color: var(--text-dim); }
+        .btn-sm { min-height: 34px; padding: 0 12px; font-size: var(--fs-xs); }
+        .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; flex: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---------- Data source ---------- */
+        .src-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; background: var(--bg-inset); border: 1px solid var(--border); border-radius: 12px; }
+        .src-tab {
+            display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 8px;
+            background: transparent; border: 1px solid transparent; color: var(--text-sub); font-size: var(--fs-sm); font-weight: 600;
+        }
+        .src-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+        .src-tab[aria-selected="true"] { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-line); }
+        .src-panel { display: flex; flex-direction: column; gap: 14px; }
+        .src-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+        .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .field label, .field .label { font-size: var(--fs-sm); font-weight: 600; }
+        .input {
+            width: 100%; min-height: 42px; padding: 0 12px; background: var(--bg-inset);
+            border: 1px solid var(--border-strong); border-radius: var(--radius-btn); font-size: var(--fs-sm);
+        }
+        .input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+        .hint { font-size: var(--fs-xs); color: var(--text-dim); line-height: 1.5; }
+        .check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-sub); }
+        .check input { width: 16px; height: 16px; accent-color: #38bdf8; }
+        .notice {
+            display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-btn);
+            font-size: var(--fs-sm); line-height: 1.5; border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.03); color: var(--text-sub);
+        }
+        .notice svg { flex: none; margin-top: 2px; }
+        .notice.is-error { border-color: var(--rose-line); background: var(--rose-soft); color: var(--rose); }
+        .notice.is-ok { border-color: var(--emerald-line); background: var(--emerald-soft); color: var(--emerald); }
+        .notice.is-warn { border-color: var(--amber-line); background: var(--amber-soft); color: var(--amber); }
+        .notice strong { color: inherit; }
+        .dropzone {
+            border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sub); padding: 26px; text-align: center;
+            color: var(--text-sub); font-size: var(--fs-sm); transition: border-color 0.15s, background 0.15s;
+        }
+        .dropzone.is-drag { border-color: var(--blue); background: var(--blue-soft); }
+        .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .file-input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+        details.setup { border: 1px solid var(--border); border-radius: var(--radius-sub); background: var(--bg-inset); }
+        details.setup summary { cursor: pointer; padding: 14px 16px; font-weight: 700; font-size: var(--fs-sm); list-style: none; display: flex; align-items: center; gap: 8px; }
+        details.setup summary::-webkit-details-marker { display: none; }
+        details.setup summary::before { content: '▸'; color: var(--text-dim); transition: transform 0.15s; }
+        details.setup[open] summary::before { transform: rotate(90deg); }
+        .setup-body { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 12px; font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.6; }
+        .setup-body ol { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+        .setup-body strong { color: var(--text-main); }
+        .setup-body code { font-family: var(--font-mono); font-size: 0.82em; background: var(--blue-soft); color: var(--blue); padding: 1px 6px; border-radius: 5px; }
+
+        /* ---------- Report toolbar ---------- */
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+        .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .loaded { font-size: var(--fs-sm); color: var(--text-sub); }
+        .loaded strong { color: var(--text-main); }
+        .class-size { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-sub); }
+        .class-size input { width: 80px; min-height: 34px; padding: 0 10px; background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: 8px; }
+
+        /* ---------- Stat tiles ---------- */
+        .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+        .tile {
+            display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; min-width: 0;
+            background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sub);
+        }
+        .tile-label { font-size: var(--fs-xs); color: var(--text-sub); font-weight: 600; }
+        .tile-value { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; line-height: 1.15; color: #ffffff; }
+        .tile-value small { font-size: var(--fs-sm); color: var(--text-dim); font-weight: 500; margin-left: 2px; }
+        .tile-note { font-size: var(--fs-xs); color: var(--text-sub); }
+        .tile.is-hero .tile-value { font-size: 3rem; }
+        .stars { color: var(--amber); letter-spacing: 1px; font-size: 0.9rem; }
+        .stars .off { color: rgba(255, 255, 255, 0.14); }
+
+        /* ---------- Findings ---------- */
+        .findings { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .finding {
+            display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px;
+            background: var(--bg-inset); border: 1px solid var(--border); border-radius: var(--radius-sub);
+        }
+        .finding-icon { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; border: 1px solid; }
+        .finding.is-good .finding-icon { color: var(--emerald); background: var(--emerald-soft); border-color: var(--emerald-line); }
+        .finding.is-concern .finding-icon { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
+        .finding.is-info .finding-icon { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-line); }
+        .finding-kind { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+        .finding-title { font-weight: 700; font-size: var(--fs-sm); color: var(--text-main); margin-top: 1px; }
+        .finding-detail { font-size: var(--fs-sm); color: var(--text-sub); margin-top: 2px; line-height: 1.5; }
+
+        /* ---------- Chart cards ---------- */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .card {
+            display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; min-width: 0;
+            background: var(--surface-chart); border: 1px solid var(--border); border-radius: var(--radius-sub);
+        }
+        .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .card-title { font-size: var(--fs-base); }
+        .card-sub { font-size: var(--fs-xs); color: var(--text-sub); margin-top: 2px; }
+        .view-toggle { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; flex: none; }
+        .view-toggle button { background: transparent; border: 0; padding: 5px 10px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-sub); }
+        .view-toggle button[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); }
+
+        .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-xs); color: var(--text-sub); }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+        /* Likert diverging bars */
+        .lk { display: flex; flex-direction: column; gap: 4px; }
+        .lk-group {
+            font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-sub);
+            margin-top: 10px; display: flex; justify-content: space-between; gap: 10px;
+        }
+        .lk-group:first-child { margin-top: 0; }
+        .lk-group span { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; color: var(--text-dim); font-weight: 500; }
+        .lk-row { display: grid; grid-template-columns: 190px 44px minmax(0, 1fr) 44px 46px; gap: 10px; align-items: center; min-height: 30px; }
+        .lk-label { font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lk-pct { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-sub); font-variant-numeric: tabular-nums; }
+        .lk-pct.is-left { text-align: right; }
+        .lk-avg { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+        .lk-track { position: relative; height: 18px; }
+        .lk-center { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--axis); }
+        /* Each segment is 2px narrower than its share, leaving a 2px surface gap between touching segments */
+        .seg { position: absolute; top: 0; height: 100%; border-radius: 0; }
+        .seg.is-first { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+        .seg.is-last { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+        .seg:hover, .seg:focus-visible { filter: brightness(1.2); outline: none; }
+        .lk-head { display: grid; grid-template-columns: 190px 44px minmax(0, 1fr) 44px 46px; gap: 10px; font-size: var(--fs-xs); color: var(--text-dim); }
+        .lk-head span:nth-child(2) { text-align: right; }
+        .lk-head span:nth-child(3) { display: flex; justify-content: space-between; }
+        .lk-head span:nth-child(5) { text-align: right; }
+
+        /* Horizontal bars (single series) */
+        .hb { display: flex; flex-direction: column; gap: 8px; }
+        .hb-row { display: grid; grid-template-columns: minmax(120px, 210px) minmax(0, 1fr); gap: 12px; align-items: center; }
+        .hb-label { font-size: var(--fs-sm); color: var(--text-main); }
+        .hb-track { position: relative; height: 22px; display: flex; align-items: center; gap: 8px; }
+        .hb-bar { height: 18px; border-radius: 0 4px 4px 0; background: var(--series-1); min-width: 2px; transition: width 0.3s; }
+        .hb-bar:hover, .hb-bar:focus-visible { filter: brightness(1.2); outline: none; }
+        .hb-val { font-size: var(--fs-xs); color: var(--text-sub); font-family: var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .hb-axis { border-left: 1px solid var(--axis); padding-left: 0; }
+
+        /* Segmented (one whole split into parts) */
+        .segbar { display: flex; gap: 2px; height: 28px; }
+        .segbar-part {
+            display: flex; align-items: center; padding: 0 8px; border-radius: 4px; min-width: 0;
+            font-size: var(--fs-xs); font-weight: 700; color: #ffffff; white-space: nowrap; overflow: visible;
+        }
+        .segbar-part:hover, .segbar-part:focus-visible { filter: brightness(1.15); outline: none; }
+
+        /* Topics diverging */
+        .tp { display: flex; flex-direction: column; gap: 6px; }
+        .tp-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr); gap: 0; align-items: center; min-height: 26px; }
+        .tp-side { display: flex; align-items: center; gap: 6px; height: 18px; }
+        .tp-side.is-left { justify-content: flex-end; border-right: 1px solid var(--axis); padding-right: 0; }
+        .tp-side.is-right { border-left: 1px solid var(--axis); }
+        .tp-bar { height: 16px; min-width: 0; }
+        .tp-bar:hover, .tp-bar:focus-visible { filter: brightness(1.2); outline: none; }
+        .tp-side.is-left .tp-bar { background: var(--div-neg-2); border-radius: 4px 0 0 4px; }
+        .tp-side.is-right .tp-bar { background: var(--div-pos-2); border-radius: 0 4px 4px 0; }
+        .tp-num { font-size: var(--fs-xs); font-family: var(--font-mono); color: var(--text-sub); font-variant-numeric: tabular-nums; }
+        .tp-name { text-align: center; font-size: var(--fs-sm); padding: 0 8px; line-height: 1.2; }
+        .tp-name small { display: block; font-size: 0.68rem; color: var(--text-dim); }
+        .tp-head { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr); font-size: var(--fs-xs); color: var(--text-dim); }
+        .tp-head span:first-child { text-align: right; padding-right: 8px; }
+        .tp-head span:last-child { padding-left: 8px; }
+
+        /* Data tables (the accessible view of every chart) */
+        .table-wrap { overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+        .data-table th, .data-table td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        .data-table th { font-size: var(--fs-xs); color: var(--text-sub); font-weight: 700; }
+        .data-table td.num, .data-table th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+        /* Tooltip */
+        .tooltip {
+            position: fixed; z-index: 2000; pointer-events: none; max-width: 260px;
+            padding: 8px 11px; border-radius: 8px; background: #020617; border: 1px solid var(--border-strong);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); font-size: var(--fs-xs); line-height: 1.45; color: var(--text-main);
+        }
+        .tooltip strong { display: block; font-size: var(--fs-sm); }
+
+        /* ---------- Comments ---------- */
+        .cm-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cm-tab { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-sub); font-size: var(--fs-xs); font-weight: 600; }
+        .cm-tab[aria-pressed="true"] { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-line); }
+        .cm-tab span { font-family: var(--font-mono); margin-left: 4px; opacity: 0.8; }
+        .themes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .themes-label { font-size: var(--fs-xs); color: var(--text-dim); margin-right: 4px; }
+        .theme {
+            padding: 4px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 600;
+            border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.03); color: var(--text-sub);
+        }
+        .theme[aria-pressed="true"] { border-color: var(--purple-line); background: var(--purple-soft); color: var(--purple); }
+        .theme span { font-family: var(--font-mono); margin-left: 4px; }
+        .cm-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-height: 560px; overflow: auto; padding-right: 4px; }
+        .cm {
+            padding: 12px 14px; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border);
+            font-size: var(--fs-sm); line-height: 1.55; display: flex; flex-direction: column; gap: 6px;
+        }
+        .cm-meta { font-size: var(--fs-xs); color: var(--text-dim); display: flex; gap: 8px; align-items: center; }
+        .cm mark { background: var(--purple-soft); color: #e9d5ff; border-radius: 3px; padding: 0 2px; }
+        .empty { color: var(--text-dim); font-size: var(--fs-sm); padding: 14px 0; }
+
+        /* ---------- Action plan ---------- */
+        .plan { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .plan-item {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start;
+            padding: 12px 14px; border-radius: 12px; background: var(--bg-inset); border: 1px solid var(--border);
+        }
+        .plan-item.is-off { opacity: 0.5; }
+        .plan-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 10px; accent-color: #10b981; }
+        .plan-text {
+            field-sizing: content;  /* grows with its text, so nothing is cut off on screen or in print */
+            width: 100%; min-height: 40px; padding: 8px 10px; resize: vertical; line-height: 1.5;
+            background: transparent; border: 1px solid transparent; border-radius: 8px; font-size: var(--fs-sm); color: var(--text-main);
+        }
+        .plan-text:hover { border-color: var(--border); }
+        .plan-text:focus { outline: none; border-color: var(--blue); background: rgba(2, 6, 23, 0.6); }
+        .plan-why { font-size: var(--fs-xs); color: var(--text-dim); padding: 0 10px; }
+        .plan-tag { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-sub); white-space: nowrap; margin-top: 9px; }
+        .plan-remove { background: transparent; border: 0; color: var(--text-dim); font-size: var(--fs-xs); padding: 4px 6px; border-radius: 6px; }
+        .plan-remove:hover { color: var(--rose); background: var(--rose-soft); }
+        .plan-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        /* ---------- Presentation mode ---------- */
+        .deck {
+            position: fixed; inset: 0; z-index: 1500; background: #070b14;
+            display: flex; flex-direction: column;
+        }
+        .deck-stage { flex: 1; display: grid; place-items: center; padding: 3vh 5vw 1vh; overflow: hidden; }
+        /* Text scales with the screen height, so the slide does too (no fixed max-height) */
+        .slide {
+            width: min(1680px, 100%); height: 100%;
+            display: flex; flex-direction: column; gap: 3vh;
+            background: linear-gradient(160deg, #0f172a, #0b1120); border: 1px solid var(--border); border-radius: 24px;
+            padding: clamp(24px, 4vh, 48px) clamp(24px, 4vw, 64px); overflow: auto;
+        }
+        .slide:focus { outline: none; }
+        .slide-kicker { font-size: clamp(0.8rem, 1.4vh, 1rem); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+        .slide-title { font-size: clamp(1.8rem, 4.6vh, 3rem); letter-spacing: -0.02em; }
+        .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; font-size: clamp(1rem, 2.1vh, 1.35rem); }
+        .slide .tiles { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+        .slide .tile-value { font-size: clamp(2rem, 6vh, 3.6rem); }
+        .slide .tile-label { font-size: clamp(0.8rem, 1.6vh, 1rem); }
+        .slide .tile-note { font-size: clamp(0.75rem, 1.5vh, 0.95rem); }
+        .slide .finding-title { font-size: clamp(1rem, 2.1vh, 1.3rem); }
+        .slide .finding-detail { font-size: clamp(0.9rem, 1.8vh, 1.1rem); }
+        .slide .lk-label, .slide .hb-label, .slide .tp-name { font-size: clamp(0.85rem, 1.8vh, 1.1rem); }
+        .slide-list { list-style: none; display: flex; flex-direction: column; gap: 1.6vh; }
+        .slide-list li { display: flex; gap: 14px; align-items: flex-start; line-height: 1.45; }
+        .slide-num { flex: none; width: 2em; height: 2em; border-radius: 50%; display: grid; place-items: center; font-size: 0.8em; font-weight: 700; background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-line); }
+        .quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vh 2vw; }
+        .quote { border-left: 3px solid var(--blue-line); padding: 1.2vh 1.4vw; background: rgba(255, 255, 255, 0.03); border-radius: 0 10px 10px 0; }
+        .quote p { font-size: clamp(0.95rem, 2vh, 1.25rem); line-height: 1.5; }
+        .quote cite { display: block; margin-top: 0.8vh; font-style: normal; font-size: clamp(0.75rem, 1.5vh, 0.9rem); color: var(--text-dim); }
+        .slide-center { text-align: center; align-items: center; }
+        .big-number { font-family: var(--font-heading); font-size: clamp(3rem, 12vh, 7rem); font-weight: 800; line-height: 1; color: #ffffff; }
+        .deck-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 10px 5vw 16px; color: var(--text-sub); font-size: var(--fs-sm);
+        }
+        .deck-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+        .deck-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); border: 0; padding: 0; }
+        .deck-dot[aria-current="true"] { background: var(--blue); width: 22px; border-radius: 999px; }
+        .deck-controls { display: flex; gap: 8px; align-items: center; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1100px) {
+            .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 900px) {
+            .grid-2, .findings, .cm-list { grid-template-columns: 1fr; }
+            .lk-row, .lk-head { grid-template-columns: 130px 36px minmax(0, 1fr) 36px 38px; gap: 6px; }
+            .quote-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            body { padding: 16px 16px 60px; }
+            .hero-card { padding: 26px 20px; }
+            .hero-title { font-size: 1.8rem; }
+            .section-box { padding: 20px 16px; }
+            .section-head > .pill { display: none; }
+            .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tile.is-hero { grid-column: 1 / -1; }
+            .src-row { grid-template-columns: 1fr; }
+            .lk-head { display: none; }
+            .lk-row { grid-template-columns: minmax(0, 1fr) 40px; grid-template-areas: "label avg" "track track"; row-gap: 4px; }
+            .lk-row .lk-label { grid-area: label; white-space: normal; }
+            .lk-row .lk-avg { grid-area: avg; }
+            .lk-row .lk-track { grid-area: track; }
+            .lk-row .lk-pct { display: none; }
+            .hb-row { grid-template-columns: 1fr; gap: 4px; }
+            .tp-row, .tp-head { grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); }
+            .card { padding: 14px; }
+            .plan-item { grid-template-columns: auto minmax(0, 1fr); }
+            .plan-tag { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+        }
+
+        /* ---------- Print / Save as PDF: a light, ink-friendly report ---------- */
+        @media print {
+            :root {
+                color-scheme: light;
+                --bg-body: #ffffff; --bg-card: #ffffff; --bg-card-sub: #ffffff; --bg-inset: #f8fafc; --surface-chart: #ffffff;
+                --border: #e2e8f0; --border-strong: #cbd5e1; --text-main: #0f172a; --text-sub: #475569; --text-dim: #64748b;
+                --axis: #94a3b8; --div-mid: #cbd5e1;
+            }
+            body { background: #ffffff; padding: 0; }
+            h1, h2, h3, h4 { color: #0f172a; }
+            .hero-title { -webkit-text-fill-color: #0f172a; background: none; }
+            .no-print, .topbar, .skip-link, .view-toggle, .toolbar, .tooltip { display: none !important; }
+            .section-box, .hero-card { border: 0; padding: 12px 0; break-inside: avoid; }
+            .card, .finding, .tile { break-inside: avoid; }
+            .cm-list { max-height: none; overflow: visible; }
+            .plan-item.is-off { display: none; }
+            .plan-text { border: 0; resize: none; }
+            .plan-item input[type="checkbox"], .plan-remove { display: none; }
+            .stars .off { color: #cbd5e1; }
+            .hero-card { background: #ffffff; }
+            .tile-value, .big-number, .loaded strong { color: #0f172a; }
+            .cm mark { background: #ede9fe; color: #4c1d95; }
+            .seg, .tp-bar, .hb-bar, .segbar-part, .swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to results</a>
+
+    <div class="container" id="main-content">
+        <nav class="topbar" aria-label="Navigation Header">
+            <div class="nav-actions">
+                <a href="index.html" class="back-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <span>Week 13_1 Hub</span>
+                </a>
+                <a href="practice-course-feedback-form.html" class="back-link"><span>Evaluation Form</span></a>
+            </div>
+            <span class="pill pill--blue pill--upper">Instructor View</span>
+        </nav>
+
+        <header class="hero-card">
+            <h1 class="hero-title">Course Evaluation Results</h1>
+            <p class="hero-desc">
+                Every response to the course evaluation, analysed: ratings for each part of the course, pace and workload,
+                topics, what helped students most and what they said in their own words. The page turns the numbers into key
+                findings and a draft action plan for next semester, and can present them as slides in class or print them as a report.
+                Student names and IDs are never shown here.
+            </p>
+        </header>
+
+        <div id="results-root"><p class="loading-note">Loading the results page…</p></div>
+    </div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef, useCallback, createContext, useContext } = React;
+        const EVAL = window.EVAL_CONFIG;
+        const LIB = window.EVAL_LIB;
+        const { categories: CATEGORIES, categoryGroups: GROUPS, likert: LIKERT, ratings: RATINGS } = EVAL;
+        const TOPIC_NAMES = EVAL.topics.map((t) => t.name);
+        const MIN_RELIABLE = 5;
+
+        // ---------- Per-browser settings (the instructor's own device) ----------
+        const store = {
+            get(k, fallback) { try { const v = localStorage.getItem(k); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: just don't remember */ } },
+            del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+        };
+
+        // ---------- Maths ----------
+        const sum = (a) => a.reduce((x, y) => x + y, 0);
+        const mean = (a) => (a.length ? sum(a) / a.length : 0);
+        const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+        const fmt1 = (n) => (Number.isFinite(n) ? n.toFixed(1) : '–');
+        function pearson(xs, ys) {
+            const n = xs.length;
+            if (n < 3) return 0;
+            const mx = mean(xs), my = mean(ys);
+            let num = 0, dx = 0, dy = 0;
+            for (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); dx += (xs[i] - mx) ** 2; dy += (ys[i] - my) ** 2; }
+            return dx && dy ? num / Math.sqrt(dx * dy) : 0;
+        }
+        const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+        const listJoin = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+
+        // ---------- Comment themes (simple keyword matching) ----------
+        const THEMES = [
+            { id: 'pace', label: 'Pace', words: ['pace', 'fast', 'slow', 'rush', 'rushed', 'speed', 'hurry', 'too quick', 'quickly', 'time to'] },
+            { id: 'practice', label: 'More practice', words: ['practice', 'practise', 'exercise', 'hands-on', 'hands on', 'lab', 'examples', 'example'] },
+            { id: 'react', label: 'React', words: ['react', 'state', 'props', 'hook', 'useeffect', 'usestate', 'component', 'jsx'] },
+            { id: 'feedback', label: 'Feedback & grading', words: ['feedback', 'grade', 'grading', 'marks', 'rubric', 'score'] },
+            { id: 'work', label: 'Homework & quizzes', words: ['homework', 'assignment', 'deadline', 'workload', 'quiz', 'quizzes', 'task'] },
+            { id: 'explain', label: 'Explanations', words: ['explain', 'explanation', 'clear', 'confusing', 'confused', 'understand', 'slides'] },
+            { id: 'live', label: 'Live coding', words: ['live coding', 'live-coding', 'demo', 'demos', 'coding along', 'code along'] },
+            { id: 'git', label: 'Git & deploying', words: ['git', 'github', 'deploy', 'pages', 'portfolio'] },
+            { id: 'projects', label: 'Projects & teamwork', words: ['project', 'team', 'group', 'teammate'] },
+            { id: 'support', label: 'Help & support', words: ['help', 'office hour', 'support', 'stuck', 'answer'] },
+        ];
+        const WISH_TERMS = [
+            ['TypeScript', ['typescript', ' ts ']], ['Node.js / Express', ['node', 'express', 'backend', 'back-end', 'server']],
+            ['Databases / SQL', ['database', 'sql', 'mongodb', 'mongo', 'firebase', 'supabase']], ['Testing', ['test', 'jest', 'cypress']],
+            ['Next.js', ['next.js', 'nextjs', 'next js']], ['Tailwind CSS', ['tailwind']], ['Vue / Angular', ['vue', 'angular', 'svelte']],
+            ['Authentication / login', ['auth', 'login', 'sign in', 'signup', 'sign up']], ['Mobile / React Native', ['mobile', 'react native', 'app store']],
+            ['AI / APIs', [' ai', 'openai', 'chatgpt', 'llm', 'machine learning']], ['Deployment / Docker', ['docker', 'vercel', 'netlify', 'hosting']],
+            ['Animations / UI design', ['animation', 'design', 'figma', 'ux']],
+        ];
+        const hasWord = (text, words) => { const t = ` ${String(text).toLowerCase()} `; return words.some((w) => t.includes(w)); };
+
+        // ---------- Analysis ----------
+        function analyze(responses) {
+            const n = responses.length;
+            const ratingsList = responses.map((r) => Number(r.rating)).filter((v) => v >= 1 && v <= 5);
+            const overall = mean(ratingsList);
+            const overallDist = [1, 2, 3, 4, 5].map((s) => ratingsList.filter((v) => v === s).length);
+
+            const cats = CATEGORIES.map((c) => {
+                const vals = responses.map((r) => r.scores && r.scores[c.key]).filter((v) => v >= 1 && v <= 5);
+                const dist = [1, 2, 3, 4, 5].map((s) => vals.filter((v) => v === s).length);
+                const m = vals.length;
+                return {
+                    ...c, n: m, dist, avg: mean(vals),
+                    agree: pct(dist[3] + dist[4], m), neutral: pct(dist[2], m), disagree: pct(dist[0] + dist[1], m),
+                };
+            });
+            const groups = GROUPS.map((g) => {
+                const items = cats.filter((c) => c.group === g);
+                return { group: g, avg: mean(items.map((c) => c.avg)), agree: Math.round(mean(items.map((c) => c.agree))), items };
+            });
+            const allVals = cats.flatMap((c) => c.dist.map((count, i) => ({ v: i + 1, count })));
+            const totalRatings = sum(allVals.map((x) => x.count));
+            const agreeAll = pct(sum(allVals.filter((x) => x.v >= 4).map((x) => x.count)), totalRatings);
+
+            const tally = (field, options) => options.map((o) => {
+                const count = responses.filter((r) => r[field] === o.value).length;
+                return { value: o.value, label: o.label, tone: o.tone, count, pct: pct(count, n) };
+            });
+            const recommend = tally('recommend', EVAL.recommend);
+            const rec = Object.fromEntries(recommend.map((r) => [r.value, r]));
+            const pace = tally('pace', EVAL.pace);
+            const paceBy = Object.fromEntries(pace.map((p) => [p.value, p]));
+            const hours = tally('hours', EVAL.hours);
+            const helpful = tally('helpful', EVAL.helpful).sort((a, b) => b.count - a.count);
+            const difficultyVals = responses.map((r) => Number(r.difficulty)).filter((v) => v >= 1 && v <= 5);
+            const difficultyDist = EVAL.difficulty.map((label, i) => {
+                const count = difficultyVals.filter((v) => v === i + 1).length;
+                return { value: label, label, count, pct: pct(count, n) };
+            });
+
+            const topics = EVAL.topics.map((t) => {
+                const well = responses.filter((r) => (r.topicsWell || []).includes(t.name)).length;
+                const more = responses.filter((r) => (r.topicsMore || []).includes(t.name)).length;
+                return { ...t, well, more, wellPct: pct(well, n), morePct: pct(more, n), net: well - more };
+            });
+
+            // Comments
+            const comments = Object.fromEntries(EVAL.textFields.map((t) => [t.field,
+                responses.map((r) => ({ text: String(r[t.field] || '').trim(), rating: Number(r.rating), submittedAt: r.submittedAt })).filter((c) => c.text)]));
+            const themeCounts = (list) => THEMES.map((th) => ({ ...th, count: list.filter((c) => hasWord(c.text, th.words)).length }))
+                .filter((th) => th.count > 0).sort((a, b) => b.count - a.count);
+            const changeList = [...(comments.improve || []), ...(comments.comments || [])];
+            const keepThemes = themeCounts(comments.best || []);
+            const changeThemes = themeCounts(changeList);
+            const wishes = WISH_TERMS.map(([label, words]) => ({ label, count: (comments.wish || []).filter((c) => hasWord(c.text, words)).length }))
+                .filter((w) => w.count > 0).sort((a, b) => b.count - a.count);
+
+            // What drives the overall rating: correlation of each statement with the 1–5 overall score
+            const paired = (key) => responses.filter((r) => r.scores && r.scores[key] && Number(r.rating));
+            const drivers = n >= 8 ? cats.map((c) => {
+                const rows = paired(c.key);
+                return { ...c, r: pearson(rows.map((x) => x.scores[c.key]), rows.map((x) => Number(x.rating))) };
+            }).filter((c) => c.r >= 0.3).sort((a, b) => b.r - a.r).slice(0, 3) : [];
+
+            // Students who found the pace too fast: which statements did they rate lowest compared with everyone else?
+            const fast = responses.filter((r) => r.pace === 'Too Fast');
+            const rest = responses.filter((r) => r.pace !== 'Too Fast');
+            const fastGaps = fast.length >= 3 && rest.length >= 3 ? cats.map((c) => {
+                const a = mean(fast.map((r) => r.scores && r.scores[c.key]).filter(Boolean));
+                const b = mean(rest.map((r) => r.scores && r.scores[c.key]).filter(Boolean));
+                return { ...c, fastAvg: a, restAvg: b, gap: a - b };
+            }).filter((c) => c.gap <= -0.5).sort((a, b) => a.gap - b.gap).slice(0, 2) : [];
+
+            const dates = responses.map((r) => new Date(r.submittedAt)).filter((d) => !Number.isNaN(d.getTime())).sort((a, b) => a - b);
+
+            return {
+                n, overall, overallDist, cats, groups, agreeAll, recommend, rec, pace, paceBy, hours, helpful,
+                difficultyDist, difficultyAvg: mean(difficultyVals), topics, comments, keepThemes, changeThemes, wishes,
+                drivers, fastGaps, fastCount: fast.length,
+                anonymousPct: pct(responses.filter((r) => r.anonymous).length, n),
+                firstDate: dates[0], lastDate: dates[dates.length - 1],
+            };
+        }
+
+        // ---------- Findings: the conclusions, in plain sentences ----------
+        function strengthsOf(a) {
+            return [...a.cats].filter((c) => c.avg >= 4 && c.agree >= 70).sort((x, y) => y.avg - x.avg).slice(0, 3);
+        }
+        function concernsOf(a) {
+            const list = [...a.cats].filter((c) => c.avg < 3.5 || c.disagree >= 25).sort((x, y) => x.avg - y.avg).slice(0, 3);
+            return list;
+        }
+
+        function findings(a) {
+            const out = [];
+            const verdict = a.overall >= 4.2 ? 'very positive' : a.overall >= 3.5 ? 'positive' : a.overall >= 2.8 ? 'mixed' : 'negative';
+            out.push({
+                tone: a.overall >= 3.5 ? 'good' : a.overall >= 2.8 ? 'info' : 'concern', kind: 'Overall',
+                title: `Overall the course was rated ${fmt1(a.overall)} / 5: ${verdict}`,
+                detail: `${a.rec.Yes.pct}% would recommend it to a friend, ${a.rec.Maybe.pct}% maybe, ${a.rec.No.pct}% no. Across all ${CATEGORIES.length} statements, ${a.agreeAll}% of answers were "Agree" or "Strongly Agree".`,
+            });
+            const best = [...a.groups].sort((x, y) => y.avg - x.avg)[0];
+            const worst = [...a.groups].sort((x, y) => x.avg - y.avg)[0];
+            if (best && worst && best.group !== worst.group) {
+                out.push({ tone: 'info', kind: 'By area', title: `${best.group} scored highest (${fmt1(best.avg)}); ${worst.group} lowest (${fmt1(worst.avg)})`, detail: `Average agreement per area, on a 1–5 scale.` });
+            }
+            strengthsOf(a).forEach((c) => out.push({ tone: 'good', kind: 'Strength', title: `${c.label}: ${c.agree}% agree`, detail: `"${c.question}" averaged ${fmt1(c.avg)} / 5.` }));
+            concernsOf(a).forEach((c) => out.push({ tone: 'concern', kind: 'Needs attention', title: `${c.label}: ${fmt1(c.avg)} / 5`, detail: `"${c.question}" ${c.disagree}% disagreed and ${c.agree}% agreed.` }));
+
+            const fast = a.paceBy['Too Fast'], slow = a.paceBy['Too Slow'], right = a.paceBy['Just Right'];
+            if (fast && fast.pct >= 30) {
+                const gapText = a.fastGaps.length ? ` These students rated ${listJoin(a.fastGaps.map((g) => `"${g.label}" ${fmt1(g.fastAvg)} vs ${fmt1(g.restAvg)}`))} compared with everyone else.` : '';
+                out.push({ tone: 'concern', kind: 'Pace', title: `${fast.pct}% found the pace too fast`, detail: `${right.pct}% said just right, ${slow.pct}% too slow.${gapText}` });
+            } else if (slow && slow.pct >= 30) {
+                out.push({ tone: 'concern', kind: 'Pace', title: `${slow.pct}% found the pace too slow`, detail: `${right.pct}% said just right, ${fast.pct}% too fast.` });
+            } else if (right) {
+                out.push({ tone: 'good', kind: 'Pace', title: `${right.pct}% said the pace was just right`, detail: `${fast.pct}% too fast, ${slow.pct}% too slow. Average difficulty ${fmt1(a.difficultyAvg)} / 5 (${EVAL.difficulty[Math.round(a.difficultyAvg) - 1] || ''}).` });
+            }
+
+            const needs = [...a.topics].filter((t) => t.more > t.well && t.morePct >= 20).sort((x, y) => y.morePct - x.morePct).slice(0, 3);
+            if (needs.length) out.push({ tone: 'concern', kind: 'Topics', title: `More time needed on ${listJoin(needs.map((t) => t.name))}`, detail: needs.map((t) => `${t.name}: ${t.morePct}% said needs more time (${t.wellPct}% taught well)`).join('; ') + '.' });
+            const wellTop = [...a.topics].filter((t) => t.well > 0).sort((x, y) => y.well - x.well).slice(0, 3);
+            if (wellTop.length) out.push({ tone: 'good', kind: 'Topics', title: `Best-taught topics: ${listJoin(wellTop.map((t) => t.name))}`, detail: wellTop.map((t) => `${t.name} ${t.wellPct}%`).join(', ') + ' of students said these were taught well.' });
+
+            if (a.helpful[0] && a.helpful[0].count) out.push({ tone: 'good', kind: 'Teaching method', title: `Most helpful: ${a.helpful[0].label} (${a.helpful[0].pct}%)`, detail: a.helpful[1] ? `Followed by ${a.helpful[1].label} (${a.helpful[1].pct}%).` : '' });
+            if (a.drivers.length) out.push({ tone: 'info', kind: 'What drives satisfaction', title: `Overall rating rises most with ${listJoin(a.drivers.map((d) => `"${d.label}"`))}`, detail: `Students who agreed more with these gave the course a higher overall rating (correlation ${a.drivers.map((d) => `r = ${d.r.toFixed(2)}`).join(', ')}). Improving them is likely to raise satisfaction most.` });
+            if (a.changeThemes[0]) out.push({ tone: 'info', kind: 'Comments', title: `Most common request: ${a.changeThemes[0].label.toLowerCase()} (${plural(a.changeThemes[0].count, 'comment')})`, detail: a.changeThemes.slice(1, 4).length ? `Also mentioned: ${a.changeThemes.slice(1, 4).map((t) => `${t.label.toLowerCase()} (${t.count})`).join(', ')}.` : '' });
+            if (a.wishes[0]) out.push({ tone: 'info', kind: 'Wish list', title: `Students would like ${listJoin(a.wishes.slice(0, 3).map((w) => w.label))}`, detail: a.wishes.slice(0, 3).map((w) => `${w.label}: ${plural(w.count, 'request')}`).join(', ') + '.' });
+            return out;
+        }
+
+        // One finding of each kind for the "Key findings" slide (strengths and concerns get their own slides)
+        function keyFindings(a) {
+            const all = findings(a);
+            const order = ['Overall', 'By area', 'Pace', 'Topics', 'Teaching method', 'What drives satisfaction', 'Comments'];
+            return order.map((k) => all.find((f) => f.kind === k)).filter(Boolean).slice(0, 6);
+        }
+
+        // ---------- Draft action plan for next semester ----------
+        const ACTIONS = {
+            goals: 'Start each class with a one-slide "today’s goal" and finish with a two-minute recap of what was covered.',
+            structure: 'Publish a course roadmap showing how each week builds on the last, and link back to earlier weeks when a new topic starts.',
+            balance: 'Shorten explanations and follow each new idea with guided hands-on coding in class.',
+            clarity: 'Introduce new concepts with a small worked example first, then the general rule, and check understanding with a quick poll.',
+            demos: 'Keep live coding but slow it down: narrate each step and share the finished demo code after class.',
+            questions: 'Build in short Q&A breaks and an anonymous question channel so students can ask without pressure.',
+            support: 'Add regular office hours or an online help channel, plus a "common errors" page for each assignment.',
+            relevance: 'Base every homework and code challenge directly on that week’s lecture examples.',
+            instructions: 'Give every assignment a requirements checklist and an example of the expected result.',
+            feedback: 'Return feedback within one week, with two or three specific comments on each submission.',
+            fairness: 'Share the grading rubric when each assignment is released and explain how marks are awarded.',
+            deploy: 'Add an early guided lab on publishing a site with GitHub Pages.',
+            react: 'Spend an extra session on React state and forms, built up step by step in a small project.',
+            confidence: 'Add "learn it yourself" tasks (reading documentation, debugging with DevTools) to build independent learning.',
+        };
+
+        function suggestActions(a) {
+            const items = [];
+            concernsOf(a).forEach((c) => items.push({ id: `improve-${c.key}`, area: 'Improve', text: ACTIONS[c.key], why: `${c.label} averaged ${fmt1(c.avg)} / 5; ${c.disagree}% disagreed.` }));
+            a.drivers.filter((d) => !concernsOf(a).some((c) => c.key === d.key)).slice(0, 1).forEach((d) => items.push({ id: `driver-${d.key}`, area: 'Improve', text: ACTIONS[d.key], why: `"${d.label}" is most strongly linked to the overall rating (r = ${d.r.toFixed(2)}).` }));
+            const fast = a.paceBy['Too Fast'], slow = a.paceBy['Too Slow'];
+            if (fast && fast.pct >= 30) items.push({ id: 'pace-fast', area: 'Pace', text: 'Slow the pace in the second half of the course: add a review and catch-up week before the React unit.', why: `${fast.pct}% found the pace too fast.` });
+            if (slow && slow.pct >= 30) items.push({ id: 'pace-slow', area: 'Pace', text: 'Offer optional stretch challenges for students who want to go further.', why: `${slow.pct}% found the pace too slow.` });
+            [...a.topics].filter((t) => t.more > t.well && t.morePct >= 20).sort((x, y) => y.morePct - x.morePct).slice(0, 2)
+                .forEach((t) => items.push({ id: `topic-${t.name}`, area: 'Topics', text: `Give ${t.name} (${t.week}) more time: an extra practice lab or a review session.`, why: `${t.morePct}% said ${t.name} needs more time.` }));
+            if (a.wishes[0]) items.push({ id: `wish-${a.wishes[0].label}`, area: 'New content', text: `Consider adding ${a.wishes[0].label} as an optional topic or bonus lecture.`, why: `${plural(a.wishes[0].count, 'student')} asked for it.` });
+            if (a.helpful[0] && a.helpful[0].count) items.push({ id: `keep-${a.helpful[0].value}`, area: 'Keep', text: `Keep ${a.helpful[0].label.toLowerCase()}: it helped students learn the most.`, why: `Chosen by ${a.helpful[0].pct}% of students.` });
+            strengthsOf(a).slice(0, 1).forEach((c) => items.push({ id: `keep-${c.key}`, area: 'Keep', text: `Keep the current approach to ${c.label.toLowerCase()}: it was the highest-rated part of the course.`, why: `${c.agree}% agreed: "${c.question}"` }));
+            return items;
+        }
+
+        // ---------- Sample data (clearly labelled; for trying the page out) ----------
+        function sampleResponses(count = 34) {
+            let seed = 20261129;
+            const rand = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+            const pick = (items, weights) => { let x = rand() * sum(weights); for (let i = 0; i < items.length; i++) { x -= weights[i]; if (x <= 0) return items[i]; } return items[items.length - 1]; };
+            const clamp = (v) => Math.max(1, Math.min(5, Math.round(v)));
+            const base = { goals: 4.1, structure: 4.3, balance: 3.7, clarity: 4.2, demos: 4.5, questions: 4.0, support: 3.3, relevance: 4.0, instructions: 3.6, feedback: 3.0, fairness: 3.9, deploy: 4.4, react: 3.2, confidence: 3.8 };
+            const keep = ['The live coding demos, seeing the code built step by step helped a lot.', 'Weekly code challenges were fun and made me practise every week.', 'Building my own portfolio and putting it on GitHub Pages.', 'The examples in the GitHub repo, I used them for every homework.', 'Clear slides and the recap at the end of each class.', 'Being able to ask questions anytime in class.'];
+            const change = ['The React weeks went too fast, I needed more time on state.', 'More practice exercises before the homework please.', 'Feedback on homework came late, it would help to get it sooner.', 'Assignment instructions were sometimes unclear about what was required.', 'Slow down a bit when explaining fetch and APIs.', 'More examples for useEffect and forms.', 'A rubric for grading would help.', 'Office hours or an online help channel when we are stuck.'];
+            const wishList = ['TypeScript', 'Node.js and Express for the backend', 'Databases like SQL or Firebase', 'Testing with Jest', 'Next.js', 'Tailwind CSS', 'Authentication and login'];
+            const other = ['Great course overall, thank you!', 'I learned a lot this semester.', 'Please keep the weekly quizzes short.', 'Team project was the best part.'];
+            const out = [];
+            for (let i = 0; i < count; i++) {
+                const rating = pick([1, 2, 3, 4, 5], [2, 4, 16, 44, 34]);
+                const bias = (rating - 4) * 0.55;
+                const paceV = pick(['Too Slow', 'Just Right', 'Too Fast'], [9, 53, 38]);
+                const scores = Object.fromEntries(CATEGORIES.map((c) => [c.key, clamp(base[c.key] + bias + (rand() - 0.5) * 1.6 - (paceV === 'Too Fast' && (c.key === 'support' || c.key === 'react') ? 0.7 : 0))]));
+                const well = TOPIC_NAMES.filter((t) => rand() < ({ HTML: 0.62, CSS: 0.55, 'GitHub Pages': 0.5, 'Git & GitHub': 0.42, DOM: 0.3, JavaScript: 0.32, 'React Props': 0.3 }[t] || 0.12));
+                const more = TOPIC_NAMES.filter((t) => !well.includes(t) && rand() < ({ 'React State': 0.55, 'Fetch & APIs': 0.42, 'React Forms': 0.36, JavaScript: 0.22, 'Lighthouse Audits': 0.18 }[t] || 0.05));
+                const d = new Date(Date.UTC(2026, 11, 1 + Math.floor(rand() * 9), 1 + Math.floor(rand() * 12), Math.floor(rand() * 60)));
+                out.push({
+                    course: EVAL.course, submittedAt: d.toISOString(), anonymous: rand() < 0.7, name: null, studentId: null,
+                    rating: String(rating), scores,
+                    difficulty: clamp(3.4 + (rand() - 0.5) * 2 + (paceV === 'Too Fast' ? 0.6 : 0)),
+                    pace: paceV,
+                    hours: pick(EVAL.hours.map((h) => h.value), [4, 12, 10, 5, 3]),
+                    helpful: pick(EVAL.helpful.map((h) => h.value), [5, 12, 3, 6, 4, 6, 5]),
+                    recommend: rating >= 4 ? pick(['Yes', 'Maybe', 'No'], [85, 13, 2]) : rating === 3 ? pick(['Yes', 'Maybe', 'No'], [35, 50, 15]) : pick(['Yes', 'Maybe', 'No'], [5, 35, 60]),
+                    topicsWell: well, topicsMore: more,
+                    best: rand() < 0.7 ? keep[Math.floor(rand() * keep.length)] : '',
+                    improve: rand() < 0.75 ? change[Math.floor(rand() * change.length)] : '',
+                    wish: rand() < 0.5 ? wishList[Math.floor(rand() * wishList.length)] : '',
+                    comments: rand() < 0.3 ? other[Math.floor(rand() * other.length)] : '',
+                });
+            }
+            return out;
+        }
+
+        // ---------- Small pieces ----------
+        function Icon({ name, size = 16 }) {
+            const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+            if (name === 'check') return <svg {...p}><polyline points="20 6 9 17 4 12"></polyline></svg>;
+            if (name === 'alert') return <svg {...p}><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>;
+            if (name === 'info') return <svg {...p}><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>;
+            if (name === 'play') return <svg {...p}><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>;
+            if (name === 'print') return <svg {...p}><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>;
+            if (name === 'download') return <svg {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>;
+            if (name === 'refresh') return <svg {...p}><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>;
+            if (name === 'chart') return <svg {...p}><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>;
+            if (name === 'list') return <svg {...p}><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>;
+            if (name === 'chat') return <svg {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>;
+            if (name === 'flag') return <svg {...p}><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>;
+            if (name === 'db') return <svg {...p}><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>;
+            if (name === 'x') return <svg {...p}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
+            if (name === 'left') return <svg {...p}><polyline points="15 18 9 12 15 6"></polyline></svg>;
+            if (name === 'right') return <svg {...p}><polyline points="9 18 15 12 9 6"></polyline></svg>;
+            if (name === 'expand') return <svg {...p}><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>;
+            return null;
+        }
+
+        function Stars({ value }) {
+            const full = Math.round(value);
+            return <span className="stars" aria-hidden="true">{'★'.repeat(full)}<span className="off">{'★'.repeat(5 - full)}</span></span>;
+        }
+
+        function Section({ icon, title, sub, children, right, id }) {
+            return (
+                <section className="section-box" aria-labelledby={`${id}-h`} id={id}>
+                    <div className="section-head">
+                        <div className="section-title-wrap">
+                            <div className="section-icon"><Icon name={icon} size={20} /></div>
+                            <div>
+                                <h2 id={`${id}-h`} className="section-heading">{title}</h2>
+                                {sub && <p className="section-sub">{sub}</p>}
+                            </div>
+                        </div>
+                        {right}
+                    </div>
+                    {children}
+                </section>
+            );
+        }
+
+        // ---------- Tooltip (hover and keyboard focus) ----------
+        const TipContext = createContext(() => {});
+        function useTip() {
+            const setTip = useContext(TipContext);
+            return useCallback((title, body) => ({
+                onMouseMove: (e) => setTip({ x: e.clientX, y: e.clientY, title, body }),
+                onMouseLeave: () => setTip(null),
+                onFocus: (e) => { const r = e.currentTarget.getBoundingClientRect(); setTip({ x: r.left + r.width / 2, y: r.top, title, body }); },
+                onBlur: () => setTip(null),
+                tabIndex: 0,
+                'aria-label': `${title}: ${body}`,
+            }), [setTip]);
+        }
+        function Tooltip({ tip }) {
+            if (!tip) return null;
+            const left = Math.min(tip.x + 14, window.innerWidth - 270);
+            const top = Math.max(8, tip.y - 58);
+            return <div className="tooltip" role="presentation" style={{ left, top }}><strong>{tip.title}</strong>{tip.body}</div>;
+        }
+
+        // A chart card with a Chart / Table switch (the table is the accessible view)
+        function ChartCard({ title, sub, table, children, legend }) {
+            const [view, setView] = useState('chart');
+            return (
+                <div className="card">
+                    <div className="card-head">
+                        <div>
+                            <h3 className="card-title">{title}</h3>
+                            {sub && <p className="card-sub">{sub}</p>}
+                        </div>
+                        {table && (
+                            <div className="view-toggle" role="group" aria-label={`${title}: view`}>
+                                <button type="button" aria-pressed={view === 'chart'} onClick={() => setView('chart')}>Chart</button>
+                                <button type="button" aria-pressed={view === 'table'} onClick={() => setView('table')}>Table</button>
+                            </div>
+                        )}
+                    </div>
+                    {view === 'chart' ? <>{legend}{children}</> : table}
+                </div>
+            );
+        }
+
+        function DataTable({ head, rows }) {
+            return (
+                <div className="table-wrap">
+                    <table className="data-table">
+                        <thead><tr>{head.map((h, i) => <th key={h} className={i > 0 ? 'num' : ''} scope="col">{h}</th>)}</tr></thead>
+                        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row" style={{ fontWeight: 500 }}>{c}</th> : <td key={j} className="num">{c}</td>))}</tr>)}</tbody>
+                    </table>
+                </div>
+            );
+        }
+
+        const LIKERT_COLORS = ['var(--div-neg-2)', 'var(--div-neg-1)', 'var(--div-mid)', 'var(--div-pos-1)', 'var(--div-pos-2)'];
+        function LikertLegend() {
+            return (
+                <div className="legend" aria-hidden="true">
+                    {LIKERT.map((l, i) => <span key={l}><i className="swatch" style={{ background: LIKERT_COLORS[i] }}></i>{l}</span>)}
+                </div>
+            );
+        }
+
+        // Centered diverging stacked bars: disagree to the left of the line, agree to the right, neutral split across it
+        function LikertChart({ cats, groups, compact }) {
+            const tip = useTip();
+            const parts = (c) => {
+                const m = c.n || 1;
+                const p = c.dist.map((v) => (v / m) * 100);
+                return { p, left: p[0] + p[1] + p[2] / 2, right: p[2] / 2 + p[3] + p[4] };
+            };
+            const all = cats.map(parts);
+            const L = Math.max(50, ...all.map((x) => x.left));
+            const R = Math.max(50, ...all.map((x) => x.right));
+            const W = L + R;
+            const row = (c) => {
+                const { p, left } = parts(c);
+                let x = ((L - left) / W) * 100;
+                const segs = p.map((w, i) => {
+                    const s = { i, x, w: (w / W) * 100 };
+                    x += s.w;
+                    return s;
+                }).filter((s) => s.w > 0);
+                return (
+                    <div className="lk-row" key={c.key}>
+                        <span className="lk-label" title={c.question}>{c.label}</span>
+                        <span className="lk-pct is-left">{c.disagree}%</span>
+                        <div className="lk-track" role="img" aria-label={`${c.label}: ${c.agree}% agree, ${c.neutral}% neutral, ${c.disagree}% disagree, average ${fmt1(c.avg)}`}>
+                            <span className="lk-center" style={{ left: `${(L / W) * 100}%` }}></span>
+                            {segs.map((s, k) => (
+                                <span
+                                    key={s.i}
+                                    className={`seg ${k === 0 ? 'is-first' : ''} ${k === segs.length - 1 ? 'is-last' : ''}`}
+                                    style={{ left: `${s.x}%`, width: `calc(${s.w}% - 2px)`, marginLeft: '1px', background: LIKERT_COLORS[s.i] }}
+                                    {...tip(`${c.label} · ${LIKERT[s.i]}`, `${plural(c.dist[s.i], 'student')} (${Math.round(p[s.i])}%)`)}
+                                ></span>
+                            ))}
+                        </div>
+                        <span className="lk-pct">{c.agree}%</span>
+                        <span className="lk-avg">{fmt1(c.avg)}</span>
+                    </div>
+                );
+            };
+            return (
+                <div className="lk">
+                    {!compact && (
+                        <div className="lk-head" aria-hidden="true">
+                            <span>Statement</span><span>Disagree</span><span><span>← disagree</span><span>agree →</span></span><span>Agree</span><span>Avg</span>
+                        </div>
+                    )}
+                    {groups ? groups.map((g) => (
+                        <React.Fragment key={g.group}>
+                            <div className="lk-group">{g.group}<span>avg {fmt1(g.avg)}</span></div>
+                            {g.items.map(row)}
+                        </React.Fragment>
+                    )) : cats.map(row)}
+                </div>
+            );
+        }
+
+        // Horizontal bars, one series
+        function BarList({ items, total, unit = 'student' }) {
+            const tip = useTip();
+            const max = Math.max(1, ...items.map((i) => i.count));
+            return (
+                <div className="hb">
+                    {items.map((it) => (
+                        <div className="hb-row" key={it.value}>
+                            <span className="hb-label">{it.label}</span>
+                            <div className="hb-track hb-axis">
+                                <span className="hb-bar" style={{ width: `${(it.count / max) * 82}%` }} {...tip(it.label, `${plural(it.count, unit)} (${pct(it.count, total)}%)`)}></span>
+                                <span className="hb-val">{it.count} · {pct(it.count, total)}%</span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // One whole split into parts (pace, recommend)
+        function SegmentBar({ items, colors, label }) {
+            const tip = useTip();
+            const total = sum(items.map((i) => i.count)) || 1;
+            return (
+                <>
+                    <div className="segbar" role="img" aria-label={`${label}: ${items.map((i) => `${i.label} ${pct(i.count, total)}%`).join(', ')}`}>
+                        {items.filter((i) => i.count > 0).map((it) => {
+                            const share = (it.count / total) * 100;
+                            const idx = items.indexOf(it);
+                            const dark = colors[idx] === 'var(--div-mid)';
+                            return (
+                                <span key={it.value} className="segbar-part" style={{ flex: `${share} 1 0`, background: colors[idx], color: dark ? '#ffffff' : '#ffffff' }} {...tip(it.label, `${plural(it.count, 'student')} (${Math.round(share)}%)`)}>
+                                    {share >= 12 ? `${Math.round(share)}%` : ''}
+                                </span>
+                            );
+                        })}
+                    </div>
+                    <div className="legend" aria-hidden="true">
+                        {items.map((it, i) => <span key={it.value}><i className="swatch" style={{ background: colors[i] }}></i>{it.label} · {it.count}</span>)}
+                    </div>
+                </>
+            );
+        }
+
+        // Topics: "needs more time" grows left, "taught well" grows right
+        function TopicChart({ topics, n }) {
+            const tip = useTip();
+            const max = Math.max(1, ...topics.map((t) => Math.max(t.well, t.more)));
+            return (
+                <div className="tp">
+                    <div className="tp-head" aria-hidden="true"><span>← Needs more time</span><span></span><span>Taught well →</span></div>
+                    {topics.map((t) => (
+                        <div className="tp-row" key={t.name}>
+                            <div className="tp-side is-left">
+                                {t.more > 0 && <span className="tp-num">{t.more}</span>}
+                                <span className="tp-bar" style={{ width: `${(t.more / max) * 82}%` }} {...tip(`${t.name} · needs more time`, `${plural(t.more, 'student')} (${pct(t.more, n)}%)`)}></span>
+                            </div>
+                            <div className="tp-name">{t.name}<small>{t.week}</small></div>
+                            <div className="tp-side is-right">
+                                <span className="tp-bar" style={{ width: `${(t.well / max) * 82}%` }} {...tip(`${t.name} · taught well`, `${plural(t.well, 'student')} (${pct(t.well, n)}%)`)}></span>
+                                {t.well > 0 && <span className="tp-num">{t.well}</span>}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        function Finding({ f }) {
+            const icon = f.tone === 'good' ? 'check' : f.tone === 'concern' ? 'alert' : 'info';
+            return (
+                <li className={`finding is-${f.tone}`}>
+                    <span className="finding-icon"><Icon name={icon} size={15} /></span>
+                    <div>
+                        <div className="finding-kind">{f.kind}</div>
+                        <div className="finding-title">{f.title}</div>
+                        {f.detail && <div className="finding-detail">{f.detail}</div>}
+                    </div>
+                </li>
+            );
+        }
+
+        function Tiles({ a, classSize }) {
+            const rate = classSize > 0 ? pct(a.n, classSize) : null;
+            const fast = a.paceBy['Too Fast'], right = a.paceBy['Just Right'];
+            return (
+                <div className="tiles">
+                    <div className="tile is-hero">
+                        <span className="tile-label">Responses</span>
+                        <span className="tile-value">{a.n}{classSize > 0 && <small>/ {classSize}</small>}</span>
+                        <span className="tile-note">{rate !== null ? `${rate}% response rate` : `${a.anonymousPct}% anonymous`}</span>
+                    </div>
+                    <div className="tile">
+                        <span className="tile-label">Overall rating</span>
+                        <span className="tile-value">{fmt1(a.overall)}<small>/ 5</small></span>
+                        <Stars value={a.overall} />
+                    </div>
+                    <div className="tile">
+                        <span className="tile-label">Would recommend</span>
+                        <span className="tile-value">{a.rec.Yes.pct}<small>%</small></span>
+                        <span className="tile-note">Maybe {a.rec.Maybe.pct}% · No {a.rec.No.pct}%</span>
+                    </div>
+                    <div className="tile">
+                        <span className="tile-label">Agreement</span>
+                        <span className="tile-value">{a.agreeAll}<small>%</small></span>
+                        <span className="tile-note">of all statement answers were agree</span>
+                    </div>
+                    <div className="tile">
+                        <span className="tile-label">Pace</span>
+                        <span className="tile-value">{right.pct}<small>%</small></span>
+                        <span className="tile-note">just right · {fast.pct}% too fast</span>
+                    </div>
+                </div>
+            );
+        }
+
+        // ---------- Comments explorer ----------
+        function highlight(text, words) {
+            if (!words) return text;
+            const re = new RegExp(`(${words.map((w) => w.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+            return String(text).split(re).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
+        }
+
+        function Comments({ a }) {
+            const fields = EVAL.textFields;
+            const [field, setField] = useState(fields[1] ? fields[1].field : fields[0].field);
+            const [theme, setTheme] = useState(null);
+            const [q, setQ] = useState('');
+            const list = a.comments[field] || [];
+            const themes = THEMES.map((th) => ({ ...th, count: list.filter((c) => hasWord(c.text, th.words)).length })).filter((th) => th.count).sort((x, y) => y.count - x.count);
+            const active = themes.find((t) => t.id === theme);
+            const shown = list.filter((c) => (!active || hasWord(c.text, active.words)) && (!q || c.text.toLowerCase().includes(q.toLowerCase())));
+            return (
+                <div className="card" style={{ background: 'transparent', border: 0, padding: 0 }}>
+                    <div className="cm-tabs" role="group" aria-label="Question">
+                        {fields.map((t) => (
+                            <button key={t.field} type="button" className="cm-tab" aria-pressed={field === t.field} onClick={() => { setField(t.field); setTheme(null); }}>
+                                {t.label.replace(/\?$/, '')}<span>{(a.comments[t.field] || []).length}</span>
+                            </button>
+                        ))}
+                    </div>
+                    <div className="toolbar">
+                        <div className="themes">
+                            <span className="themes-label">Themes:</span>
+                            {themes.length ? themes.map((th) => (
+                                <button key={th.id} type="button" className="theme" aria-pressed={theme === th.id} onClick={() => setTheme(theme === th.id ? null : th.id)}>{th.label}<span>{th.count}</span></button>
+                            )) : <span className="hint">none detected</span>}
+                        </div>
+                        <input className="input no-print" style={{ maxWidth: 240 }} type="search" placeholder="Search comments…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search comments" />
+                    </div>
+                    <p className="hint" aria-live="polite">Showing {shown.length} of {plural(list.length, 'comment')}{active ? ` about ${active.label.toLowerCase()}` : ''}.</p>
+                    {shown.length ? (
+                        <ul className="cm-list">
+                            {shown.map((c, i) => (
+                                <li className="cm" key={i}>
+                                    <span>{highlight(c.text, active ? active.words : q ? [q] : null)}</span>
+                                    <span className="cm-meta"><Stars value={c.rating} /> overall {c.rating}/5</span>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : <p className="empty">No comments match.</p>}
+                </div>
+            );
+        }
+
+        // ---------- Action plan (editable, remembered on this device) ----------
+        function ActionPlan({ suggestions, plan, setPlan }) {
+            const merged = [
+                ...suggestions.map((s) => ({ ...s, ...(plan.edits[s.id] || {}), custom: false })),
+                ...plan.custom.map((c) => ({ ...c, custom: true })),
+            ];
+            const editSuggested = (id, patch) => setPlan((p) => ({ ...p, edits: { ...p.edits, [id]: { ...(p.edits[id] || {}), ...patch } } }));
+            const editCustom = (id, patch) => setPlan((p) => ({ ...p, custom: p.custom.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
+            const edit = (item, patch) => (item.custom ? editCustom(item.id, patch) : editSuggested(item.id, patch));
+            const add = () => setPlan((p) => ({ ...p, custom: [...p.custom, { id: `custom-${Date.now()}`, area: 'Custom', text: '', why: 'Added by the instructor', include: true }] }));
+            const remove = (id) => setPlan((p) => ({ ...p, custom: p.custom.filter((c) => c.id !== id) }));
+            const reset = () => setPlan({ edits: {}, custom: [] });
+            return (
+                <>
+                    <p className="hint">Generated from the results. Edit any wording, untick what you do not want to present, or add your own. Changes are saved on this device and appear on the slides and in the printed report.</p>
+                    <ul className="plan">
+                        {merged.map((it) => {
+                            const on = it.include !== false;
+                            return (
+                                <li key={it.id} className={`plan-item ${on ? '' : 'is-off'}`}>
+                                    <input type="checkbox" checked={on} onChange={(e) => edit(it, { include: e.target.checked })} aria-label={`Include: ${it.text || 'new action'}`} />
+                                    <div>
+                                        <textarea className="plan-text" rows={2} value={it.text} placeholder="Describe the action…" onChange={(e) => edit(it, { text: e.target.value })} aria-label="Action" />
+                                        <div className="plan-why">{it.why}</div>
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+                                        <span className="plan-tag">{it.area}</span>
+                                        {it.custom && <button type="button" className="plan-remove" onClick={() => remove(it.id)}>Remove</button>}
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    <div className="plan-actions no-print">
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={add}>+ Add an action</button>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>Reset to suggestions</button>
+                    </div>
+                </>
+            );
+        }
+
+        function includedActions(suggestions, plan) {
+            return [
+                ...suggestions.map((s) => ({ ...s, ...(plan.edits[s.id] || {}) })),
+                ...plan.custom,
+            ].filter((x) => x.include !== false && String(x.text).trim());
+        }
+
+        // ---------- Presentation mode ----------
+        function pickQuotes(a, max = 6) {
+            const take = (field, k) => [...(a.comments[field] || [])].filter((c) => c.text.length >= 25 && c.text.length <= 180)
+                .sort((x, y) => y.text.length - x.text.length)
+                .filter((c, i, arr) => arr.findIndex((d) => d.text === c.text) === i)
+                .slice(0, k).map((c) => ({ ...c, field }));
+            return [...take('best', Math.ceil(max / 2)), ...take('improve', Math.floor(max / 2))];
+        }
+
+        function Deck({ a, suggestions, plan, classSize, sourceLabel, onClose }) {
+            const [i, setI] = useState(0);
+            const slideRef = useRef(null);
+            const deckRef = useRef(null);
+            const strengths = strengthsOf(a);
+            const concerns = concernsOf(a);
+            const actions = includedActions(suggestions, plan);
+            const quotes = pickQuotes(a);
+            const fieldLabel = Object.fromEntries(EVAL.textFields.map((t) => [t.field, t.label.replace(/\?$/, '')]));
+            const range = a.firstDate ? `${a.firstDate.toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${a.lastDate.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}` : '';
+
+            const slides = [
+                { key: 'title', body: (
+                    <div className="slide-body slide-center">
+                        <div className="slide-kicker">{EVAL.course} · {EVAL.semester}</div>
+                        <h2 className="slide-title" style={{ fontSize: 'clamp(2.2rem, 7vh, 4.4rem)' }}>Course Evaluation Results</h2>
+                        <p style={{ color: 'var(--text-sub)' }}>{plural(a.n, 'student response')}{classSize > 0 ? ` (${pct(a.n, classSize)}% of the class)` : ''}{range ? ` · ${range}` : ''}</p>
+                        <p style={{ color: 'var(--text-dim)', fontSize: '0.8em' }}>What you told us, and what will change next semester.</p>
+                    </div>) },
+                { key: 'glance', kicker: 'At a glance', title: 'How the course did overall', body: <div className="slide-body"><Tiles a={a} classSize={classSize} /></div> },
+                { key: 'findings', kicker: 'Key findings', title: 'What the results show', body: (
+                    <div className="slide-body"><ul className="findings">{keyFindings(a).map((f, k) => <Finding key={k} f={f} />)}</ul></div>) },
+                // 14 statements do not fit one slide: two areas per slide
+                ...[a.groups.slice(0, 2), a.groups.slice(2)].map((gs, k) => ({
+                    key: `areas-${k}`, kicker: `Ratings by area (${k + 1} of 2)`, title: `How students rated ${gs.map((g) => g.group).join(' and ')}`,
+                    body: <div className="slide-body"><LikertLegend /><LikertChart cats={gs.flatMap((g) => g.items)} groups={gs} compact /></div>,
+                })),
+                { key: 'strengths', kicker: 'Strengths', title: 'What is working well', body: (
+                    <div className="slide-body">
+                        <ul className="slide-list">
+                            {(strengths.length ? strengths : [...a.cats].sort((x, y) => y.avg - x.avg).slice(0, 3)).map((c) => (
+                                <li key={c.key}><span className="slide-num"><Icon name="check" size={14} /></span><div><strong>{c.label}</strong>: {c.agree}% agree, average {fmt1(c.avg)} / 5<div style={{ color: 'var(--text-sub)', fontSize: '0.85em' }}>“{c.question}”</div></div></li>
+                            ))}
+                            {a.helpful[0] && a.helpful[0].count > 0 && <li><span className="slide-num"><Icon name="check" size={14} /></span><div><strong>{a.helpful[0].label}</strong> helped students learn the most ({a.helpful[0].pct}%)</div></li>}
+                        </ul>
+                    </div>) },
+                { key: 'concerns', kicker: 'Areas to improve', title: 'Where students want change', body: (
+                    <div className="slide-body">
+                        <ul className="slide-list">
+                            {(concerns.length ? concerns : [...a.cats].sort((x, y) => x.avg - y.avg).slice(0, 3)).map((c) => (
+                                <li key={c.key}><span className="slide-num" style={{ background: 'var(--amber-soft)', color: 'var(--amber)', borderColor: 'var(--amber-line)' }}><Icon name="alert" size={14} /></span><div><strong>{c.label}</strong>: average {fmt1(c.avg)} / 5, {c.disagree}% disagree<div style={{ color: 'var(--text-sub)', fontSize: '0.85em' }}>“{c.question}”</div></div></li>
+                            ))}
+                            {a.changeThemes[0] && <li><span className="slide-num" style={{ background: 'var(--amber-soft)', color: 'var(--amber)', borderColor: 'var(--amber-line)' }}><Icon name="chat" size={14} /></span><div>Most common request in comments: <strong>{a.changeThemes[0].label.toLowerCase()}</strong> ({plural(a.changeThemes[0].count, 'comment')})</div></li>}
+                        </ul>
+                    </div>) },
+                { key: 'pace', kicker: 'Pace & workload', title: 'Was the pace right?', body: (
+                    <div className="slide-body">
+                        <SegmentBar items={a.pace} colors={['var(--div-pos-2)', 'var(--div-mid)', 'var(--div-neg-2)']} label="Pace" />
+                        <div className="grid-2">
+                            <div className="card"><h3 className="card-title">Difficulty</h3><BarList items={a.difficultyDist} total={a.n} /></div>
+                            <div className="card"><h3 className="card-title">Study time per week</h3><BarList items={a.hours} total={a.n} /></div>
+                        </div>
+                    </div>) },
+                { key: 'topics', kicker: 'Topics', title: 'Which topics need more time?', body: <div className="slide-body"><TopicChart topics={a.topics} n={a.n} /></div> },
+                { key: 'helped', kicker: 'Teaching methods', title: 'What helped students learn the most', body: <div className="slide-body"><BarList items={a.helpful} total={a.n} /></div> },
+                ...(quotes.length ? [{ key: 'voices', kicker: 'Student voices', title: 'In their own words', body: (
+                    <div className="slide-body"><div className="quote-grid">{quotes.map((qt, k) => <blockquote className="quote" key={k}><p>“{qt.text}”</p><cite>{fieldLabel[qt.field]}</cite></blockquote>)}</div></div>) }] : []),
+                // Up to 6 actions per slide so the text stays large enough to read from the back of the room
+                ...(actions.length ? Array.from({ length: Math.ceil(actions.length / 6) }, (_, p) => p) : [0]).map((p, _, pages) => ({
+                    key: `plan-${p}`, kicker: 'Next semester', title: pages.length > 1 ? `Action plan (${p + 1} of ${pages.length})` : 'Action plan', body: (
+                        <div className="slide-body">
+                            {actions.length
+                                ? <ol className="slide-list">{actions.slice(p * 6, p * 6 + 6).map((x, k) => <li key={x.id}><span className="slide-num">{p * 6 + k + 1}</span><div>{x.text}<div style={{ color: 'var(--text-dim)', fontSize: '0.75em' }}>{x.why}</div></div></li>)}</ol>
+                                : <p style={{ color: 'var(--text-sub)' }}>No actions selected yet. Add them in the Action Plan section.</p>}
+                        </div>),
+                })),
+                { key: 'thanks', body: (
+                    <div className="slide-body slide-center">
+                        <div className="big-number">Thank you</div>
+                        <p style={{ color: 'var(--text-sub)' }}>for taking the time to give honest feedback.</p>
+                    </div>) },
+            ];
+            const last = slides.length - 1;
+
+            useEffect(() => {
+                const prev = document.activeElement;
+                document.body.style.overflow = 'hidden';
+                deckRef.current && deckRef.current.focus();
+                return () => { document.body.style.overflow = ''; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); prev && prev.focus && prev.focus(); };
+            }, []);
+            useEffect(() => { slideRef.current && slideRef.current.scrollTo(0, 0); }, [i]);
+
+            const go = (n) => setI((cur) => Math.max(0, Math.min(last, typeof n === 'function' ? n(cur) : n)));
+            const fullscreen = () => {
+                if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+                else if (deckRef.current && deckRef.current.requestFullscreen) deckRef.current.requestFullscreen().catch(() => {});
+            };
+            function onKey(e) {
+                if (e.target.closest && e.target.closest('textarea, input')) return;
+                const k = e.key;
+                if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); go((c) => c + 1); }
+                else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go((c) => c - 1); }
+                else if (k === 'Home') { e.preventDefault(); go(0); }
+                else if (k === 'End') { e.preventDefault(); go(last); }
+                else if (k === 'Escape' && !document.fullscreenElement) { e.preventDefault(); onClose(); }
+                else if (k === 'f' || k === 'F') { e.preventDefault(); fullscreen(); }
+            }
+
+            const s = slides[i];
+            return (
+                <div className="deck" role="dialog" aria-modal="true" aria-label="Presentation" tabIndex={-1} ref={deckRef} onKeyDown={onKey}>
+                    <div className="deck-stage">
+                        <article className="slide" ref={slideRef} aria-roledescription="slide" aria-label={`Slide ${i + 1} of ${slides.length}${s.title ? `: ${s.title}` : ''}`}>
+                            {s.kicker && <div className="slide-kicker">{s.kicker}</div>}
+                            {s.title && <h2 className="slide-title">{s.title}</h2>}
+                            {s.body}
+                        </article>
+                    </div>
+                    <div className="deck-bar">
+                        <span>{sourceLabel === 'sample' ? 'Sample data · ' : ''}{i + 1} / {slides.length}</span>
+                        <div className="deck-dots" role="group" aria-label="Go to slide">
+                            {slides.map((sl, k) => <button key={sl.key} type="button" className="deck-dot" aria-current={k === i} aria-label={`Slide ${k + 1}`} onClick={() => go(k)}></button>)}
+                        </div>
+                        <div className="deck-controls">
+                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go((c) => c - 1)} disabled={i === 0} aria-label="Previous slide"><Icon name="left" /></button>
+                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => go((c) => c + 1)} disabled={i === last} aria-label="Next slide"><Icon name="right" /></button>
+                            <button type="button" className="btn btn-ghost btn-sm" onClick={fullscreen} aria-label="Full screen (F)"><Icon name="expand" /></button>
+                            <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Exit presentation (Esc)"><Icon name="x" /> Exit</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ---------- Data source ----------
+        function SetupGuide({ open }) {
+            const [copied, setCopied] = useState('');
+            async function copyScript() {
+                try {
+                    const text = await (await fetch('course-evaluation-apps-script.gs')).text();
+                    await navigator.clipboard.writeText(text);
+                    setCopied('Copied! Paste it into Apps Script.');
+                } catch (e) {
+                    setCopied('Could not copy automatically: open the script file and copy it by hand.');
+                }
+            }
+            return (
+                <details className="setup" open={open}>
+                    <summary>How to connect a Google Sheet (one-time, about 10 minutes)</summary>
+                    <div className="setup-body">
+                        <ol>
+                            <li>Create a new <strong>Google Sheet</strong> (for example “{EVAL.course} – Course Evaluation”), then open <strong>Extensions → Apps Script</strong>.</li>
+                            <li>Delete the sample code and paste the collector script.{' '}
+                                <button type="button" className="btn btn-ghost btn-sm" onClick={copyScript}>Copy script</button>{' '}
+                                <a href="course-evaluation-apps-script.gs" target="_blank" rel="noopener">view the file</a>
+                                {copied && <span className="hint" role="status"> {copied}</span>}
+                            </li>
+                            <li>Choose the <code>setup</code> function in the toolbar and press <strong>Run</strong>. Allow the permissions. The execution log shows your <strong>results key</strong>: keep it private.</li>
+                            <li><strong>Deploy → New deployment → Web app</strong>. Set <em>Execute as</em>: Me and <em>Who has access</em>: Anyone. Press <strong>Deploy</strong> and copy the <strong>Web app URL</strong> (it ends in <code>/exec</code>).</li>
+                            <li>Put that URL in <code>endpoint</code> in <code>course-evaluation-config.js</code> and publish the site, so the form sends answers to the Sheet.</li>
+                            <li>Here, paste the same URL and the results key, then press <strong>Load results</strong>.</li>
+                        </ol>
+                        <p>Each submission becomes one row in the Sheet, so the instructor can also open the raw data there. One response per student ID is allowed (anonymous responses have no ID). The results key is needed to read results; names and student IDs never leave the Sheet.</p>
+                    </div>
+                </details>
+            );
+        }
+
+        function DataSource({ onLoad, loading, error, source }) {
+            const [tab, setTab] = useState(EVAL.endpoint || store.get('eval-endpoint', '') ? 'sheet' : 'sample');
+            const [endpoint, setEndpoint] = useState(EVAL.endpoint || store.get('eval-endpoint', ''));
+            const [key, setKey] = useState(store.get('eval-key', ''));
+            const [remember, setRemember] = useState(!!store.get('eval-key', ''));
+            const [drag, setDrag] = useState(false);
+            const local = LIB.loadLocal();
+
+            function loadSheet(e) {
+                e.preventDefault();
+                store.set('eval-endpoint', endpoint.trim());
+                if (remember) store.set('eval-key', key.trim()); else store.del('eval-key');
+                onLoad('sheet', { endpoint: endpoint.trim(), key: key.trim() });
+            }
+            function readFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => onLoad('csv', { text: String(reader.result), name: file.name });
+                reader.readAsText(file);
+            }
+            const tabs = [
+                { id: 'sheet', label: 'Google Sheet' },
+                { id: 'csv', label: 'Import CSV' },
+                { id: 'local', label: `This browser (${local.length})` },
+                { id: 'sample', label: 'Sample data' },
+            ];
+            return (
+                <Section id="source" icon="db" title="Load Responses" sub="Choose where the evaluation answers come from.">
+                    <div className="src-tabs" role="tablist" aria-label="Data source">
+                        {tabs.map((t) => (
+                            <button key={t.id} type="button" role="tab" className="src-tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
+                        ))}
+                    </div>
+
+                    {tab === 'sheet' && (
+                        <form className="src-panel" onSubmit={loadSheet}>
+                            <div className="src-row">
+                                <div className="field">
+                                    <label htmlFor="ep">Web app URL</label>
+                                    <input id="ep" className="input" type="url" required placeholder="https://script.google.com/macros/s/…/exec" value={endpoint} onChange={(e) => setEndpoint(e.target.value)} />
+                                </div>
+                                <div className="field">
+                                    <label htmlFor="rk">Results key</label>
+                                    <input id="rk" className="input" type="password" required autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} />
+                                </div>
+                                <button type="submit" className="btn btn-primary" disabled={loading}>{loading ? <span className="spinner" aria-hidden="true"></span> : <Icon name="refresh" />} Load results</button>
+                            </div>
+                            <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember the key on this device</label>
+                            <SetupGuide open={!endpoint} />
+                        </form>
+                    )}
+
+                    {tab === 'csv' && (
+                        <div className="src-panel">
+                            <div className={`dropzone ${drag ? 'is-drag' : ''}`} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); readFile(e.dataTransfer.files[0]); }}>
+                                <input id="csvfile" className="file-input" type="file" accept=".csv,text/csv" onChange={(e) => { readFile(e.target.files[0]); e.target.value = ''; }} />
+                                <label htmlFor="csvfile" className="btn btn-ghost" style={{ cursor: 'pointer' }}><Icon name="download" /> Choose a CSV file</label>
+                                <p style={{ marginTop: 10 }}>or drop it here. Works with this page’s CSV export and with <em>File → Download → CSV</em> from the Google Sheet.</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {tab === 'local' && (
+                        <div className="src-panel">
+                            <p className="hint">Responses submitted from this browser while the form is in demo mode (no Google Sheet connected). Useful for testing the form.</p>
+                            <div><button type="button" className="btn btn-primary" onClick={() => onLoad('local')} disabled={!local.length}>Load {plural(local.length, 'response')}</button></div>
+                        </div>
+                    )}
+
+                    {tab === 'sample' && (
+                        <div className="src-panel">
+                            <p className="hint">{34} made-up responses with realistic patterns, to try the analysis, slides and report before real answers come in. Clearly labelled as sample data everywhere.</p>
+                            <div><button type="button" className="btn btn-primary" onClick={() => onLoad('sample')}>Load sample data</button></div>
+                        </div>
+                    )}
+
+                    {error && <div className="notice is-error" role="alert"><Icon name="alert" />{error}</div>}
+                    {source === 'sample' && !error && <div className="notice is-warn"><Icon name="info" /><span><strong>Sample data:</strong> these are not real student responses.</span></div>}
+                </Section>
+            );
+        }
+
+        // ---------- App ----------
+        function App() {
+            const [responses, setResponses] = useState(null);
+            const [source, setSource] = useState(null);
+            const [sourceNote, setSourceNote] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+            const [tip, setTip] = useState(null);
+            const [presenting, setPresenting] = useState(false);
+            const [classSize, setClassSize] = useState(store.get('eval-class-size', 0));
+            const [plan, setPlanState] = useState(store.get('eval-action-plan', { edits: {}, custom: [] }));
+            const setPlan = (fn) => setPlanState((p) => { const next = typeof fn === 'function' ? fn(p) : fn; store.set('eval-action-plan', next); return next; });
+
+            async function load(kind, opts = {}) {
+                setError('');
+                try {
+                    let list;
+                    if (kind === 'sheet') {
+                        setLoading(true);
+                        list = await LIB.loadFromSheet(opts.endpoint, opts.key);
+                        setSourceNote(`Google Sheet · loaded ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+                    } else if (kind === 'csv') {
+                        list = LIB.rowsToResponses(LIB.parseCSV(opts.text));
+                        if (!list.length) throw new Error('No evaluation responses were found in that file. Is it the CSV from this form or the Google Sheet?');
+                        setSourceNote(`CSV file · ${opts.name}`);
+                    } else if (kind === 'local') {
+                        list = LIB.loadLocal();
+                        setSourceNote('This browser (demo mode)');
+                    } else {
+                        list = sampleResponses();
+                        setSourceNote('Sample data');
+                    }
+                    setResponses(list);
+                    setSource(kind);
+                } catch (err) {
+                    setError(err.code === 'unauthorized' ? 'Wrong results key. Check it in the Apps Script log (run setup again to see it).'
+                        : err.message === 'Failed to fetch' ? 'Could not reach the web app. Check the URL, and that the deployment allows access for "Anyone".'
+                        : err.message);
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            const a = useMemo(() => (responses && responses.length ? analyze(responses) : null), [responses]);
+            const suggestions = useMemo(() => (a ? suggestActions(a) : []), [a]);
+            const updateClassSize = (v) => { const n = Math.max(0, parseInt(v, 10) || 0); setClassSize(n); store.set('eval-class-size', n); };
+
+            return (
+                <TipContext.Provider value={setTip}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+                        <div className="no-print"><DataSource onLoad={load} loading={loading} error={error} source={source} /></div>
+
+                        {responses && !a && <div className="notice"><Icon name="info" />No responses yet. Share the evaluation form with the class, then load again.</div>}
+
+                        {a && (
+                            <>
+                                <div className="toolbar no-print">
+                                    <div className="toolbar-left">
+                                        <span className="loaded"><strong>{plural(a.n, 'response')}</strong> · {sourceNote}</span>
+                                        <label className="class-size">Class size <input type="number" min="0" inputMode="numeric" value={classSize || ''} placeholder="–" onChange={(e) => updateClassSize(e.target.value)} /></label>
+                                    </div>
+                                    <div className="toolbar-right">
+                                        <button type="button" className="btn btn-green" onClick={() => setPresenting(true)}><Icon name="play" /> Present</button>
+                                        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Icon name="print" /> Print / PDF</button>
+                                        <button type="button" className="btn btn-ghost" onClick={() => LIB.downloadCSV(responses)}><Icon name="download" /> Export CSV</button>
+                                    </div>
+                                </div>
+
+                                {a.n < MIN_RELIABLE && <div className="notice is-warn"><Icon name="alert" /><span>Only {plural(a.n, 'response')} so far. Treat these results as indicative until more students respond.</span></div>}
+
+                                <Section id="overview" icon="chart" title="At a Glance" sub={`${EVAL.course} · ${EVAL.semester}${source === 'sample' ? ' · sample data' : ''}`}>
+                                    <Tiles a={a} classSize={classSize} />
+                                </Section>
+
+                                <Section id="findings" icon="flag" title="Key Findings" sub="The main conclusions, worked out from the answers below.">
+                                    <ul className="findings">{findings(a).map((f, k) => <Finding key={k} f={f} />)}</ul>
+                                </Section>
+
+                                <Section id="ratings" icon="chart" title="Ratings by Statement" sub="How much students agreed with each statement, grouped by area. Hover a bar for counts.">
+                                    <ChartCard
+                                        title="Agreement with each statement"
+                                        sub="Disagree to the left of the line, agree to the right; neutral is split across it."
+                                        legend={<LikertLegend />}
+                                        table={<DataTable head={['Statement', ...LIKERT, 'Agree %', 'Average']} rows={a.cats.map((c) => [c.label, ...c.dist, `${c.agree}%`, fmt1(c.avg)])} />}
+                                    >
+                                        <LikertChart cats={a.cats} groups={a.groups} />
+                                    </ChartCard>
+                                </Section>
+
+                                <Section id="workload" icon="chart" title="Pace & Workload" sub="How the pace, difficulty and weekly study time felt.">
+                                    <div className="grid-2">
+                                        <ChartCard title="Pace of the course" table={<DataTable head={['Answer', 'Students', '%']} rows={a.pace.map((p) => [p.label, p.count, `${p.pct}%`])} />}>
+                                            <SegmentBar items={a.pace} colors={['var(--div-pos-2)', 'var(--div-mid)', 'var(--div-neg-2)']} label="Pace" />
+                                        </ChartCard>
+                                        <ChartCard title="Would recommend the course" table={<DataTable head={['Answer', 'Students', '%']} rows={a.recommend.map((p) => [p.label, p.count, `${p.pct}%`])} />}>
+                                            <SegmentBar items={a.recommend} colors={['var(--div-pos-2)', 'var(--div-mid)', 'var(--div-neg-2)']} label="Would recommend" />
+                                        </ChartCard>
+                                        <ChartCard title="Difficulty" sub={`Average ${fmt1(a.difficultyAvg)} / 5`} table={<DataTable head={['Answer', 'Students', '%']} rows={a.difficultyDist.map((p) => [p.label, p.count, `${p.pct}%`])} />}>
+                                            <BarList items={a.difficultyDist} total={a.n} />
+                                        </ChartCard>
+                                        <ChartCard title="Study time outside class (per week)" table={<DataTable head={['Answer', 'Students', '%']} rows={a.hours.map((p) => [p.label, p.count, `${p.pct}%`])} />}>
+                                            <BarList items={a.hours} total={a.n} />
+                                        </ChartCard>
+                                    </div>
+                                </Section>
+
+                                <Section id="topics" icon="list" title="Topics" sub="Which of this semester’s topics were taught well, and which need more time.">
+                                    <div className="grid-2">
+                                        <ChartCard
+                                            title="Taught well vs. needs more time"
+                                            sub="Number of students who picked each topic."
+                                            legend={<div className="legend" aria-hidden="true"><span><i className="swatch" style={{ background: 'var(--div-neg-2)' }}></i>Needs more time</span><span><i className="swatch" style={{ background: 'var(--div-pos-2)' }}></i>Taught well</span></div>}
+                                            table={<DataTable head={['Topic', 'Taught well', 'Needs more time']} rows={a.topics.map((t) => [`${t.name} (${t.week})`, t.well, t.more])} />}
+                                        >
+                                            <TopicChart topics={a.topics} n={a.n} />
+                                        </ChartCard>
+                                        <ChartCard title="What helped students learn the most" sub="One choice per student." table={<DataTable head={['Answer', 'Students', '%']} rows={a.helpful.map((p) => [p.label, p.count, `${p.pct}%`])} />}>
+                                            <BarList items={a.helpful} total={a.n} />
+                                        </ChartCard>
+                                    </div>
+                                </Section>
+
+                                <Section id="comments" icon="chat" title="Student Comments" sub="Everything students wrote, grouped by question. Themes are detected from keywords.">
+                                    <Comments a={a} />
+                                </Section>
+
+                                <Section id="plan" icon="flag" title="Action Plan for Next Semester" sub="Draft actions suggested by the findings. Edit them before presenting.">
+                                    <ActionPlan suggestions={suggestions} plan={plan} setPlan={setPlan} />
+                                </Section>
+                            </>
+                        )}
+                    </div>
+                    <Tooltip tip={tip} />
+                    {presenting && a && <Deck a={a} suggestions={suggestions} plan={plan} classSize={classSize} sourceLabel={source} onClose={() => setPresenting(false)} />}
+                </TipContext.Provider>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('results-root')).render(<App />);
+    </script>
+</body>
+</html>
