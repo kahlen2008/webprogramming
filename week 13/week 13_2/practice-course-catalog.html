@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090d16">
+    <title>Course Catalog App — Week 13_2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            /* Surfaces */
+            --bg-body: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-card-sub: rgba(30, 41, 59, 0.5);
+            --bg-inset: rgba(2, 6, 23, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --border-hover: rgba(56, 189, 248, 0.45);
+            /* Accents */
+            --blue: #38bdf8;
+            --blue-soft: rgba(56, 189, 248, 0.12);
+            --blue-line: rgba(56, 189, 248, 0.3);
+            --purple: #c084fc;
+            --purple-soft: rgba(168, 85, 247, 0.15);
+            --purple-line: rgba(168, 85, 247, 0.35);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --emerald-line: rgba(16, 185, 129, 0.35);
+            --amber: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.12);
+            --amber-line: rgba(245, 158, 11, 0.35);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.12);
+            --rose-line: rgba(244, 63, 94, 0.35);
+            /* Text */
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-dim: #64748b;
+            /* Shape */
+            --radius-card: 20px;
+            --radius-sub: 14px;
+            --radius-btn: 10px;
+            /* Type: one body face, one display face, one code face */
+            --font-main: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-heading: 'Outfit', var(--font-main);
+            --font-mono: 'Fira Code', ui-monospace, monospace;
+            --fs-xs: 0.75rem;
+            --fs-sm: 0.875rem;
+            --fs-base: 1rem;
+            --fs-lg: 1.125rem;
+            --fs-xl: 1.375rem;
+            --fs-2xl: 2.25rem;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        button, input, select, textarea { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.25;
+            text-wrap: balance;
+        }
+        p { text-wrap: pretty; }
+
+        .skip-link {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 1000;
+            background: var(--blue);
+            color: #041324;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: var(--fs-sm);
+            border-radius: 8px;
+            text-decoration: none;
+            transform: translateY(-200%);
+            opacity: 0;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+        }
+
+        .skip-link:focus-visible {
+            transform: translateY(0);
+            opacity: 1;
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+
+        html {
+            background-color: var(--bg-body);
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--font-main);
+            font-size: var(--fs-base);
+            line-height: 1.5;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        /* ---------- Shared small pieces ---------- */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: var(--fs-xs);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-sub);
+        }
+        .pill--blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+        .pill--purple { background: var(--purple-soft); border-color: var(--purple-line); color: var(--purple); }
+        .pill--upper { text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* ---------- Top navigation ---------- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: var(--fs-sm);
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-btn);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+            border-color: var(--blue);
+            background: var(--blue-soft);
+            transform: translateX(-2px);
+        }
+
+        /* ---------- Hero ---------- */
+        .hero-card {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.85));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 36px 40px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-title {
+            font-size: var(--fs-2xl);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            color: var(--text-sub);
+            font-size: var(--fs-base);
+            line-height: 1.65;
+            max-width: 820px;
+        }
+
+        /* ---------- Section shell ---------- */
+        .section-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-icon {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--blue-soft);
+            border: 1px solid var(--blue-line);
+            display: grid;
+            place-items: center;
+            color: var(--blue);
+        }
+
+        .section-heading { font-size: var(--fs-xl); }
+
+        .section-sub {
+            font-size: var(--fs-sm);
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .loading-note {
+            color: var(--text-sub);
+            text-align: center;
+            padding: 48px 16px;
+            font-size: var(--fs-sm);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-btn);
+            font-size: var(--fs-sm);
+            font-weight: 700;
+            line-height: 1;
+            min-height: 42px;
+            padding: 0 16px;
+            transition: transform 0.15s, filter 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #041324;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.1);
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border);
+            color: var(--text-dim);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border-strong);
+            color: var(--text-sub);
+        }
+
+        .btn-ghost:hover:not(:disabled) { color: #ffffff; border-color: var(--blue-line); background: var(--blue-soft); }
+        .btn-ghost:disabled { color: var(--text-dim); }
+
+        .btn-geo {
+            width: 100%;
+            background: var(--emerald-soft);
+            border-color: var(--emerald-line);
+            color: var(--emerald);
+        }
+
+        .btn-geo:hover:not(:disabled) { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+
+        .btn-sm { min-height: 34px; padding: 0 12px; font-size: var(--fs-xs); }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            animation: spin 0.7s linear infinite;
+            flex: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .pill--emerald { background: var(--emerald-soft); border-color: var(--emerald-line); color: var(--emerald); }
+        .pill--amber { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+
+
+        /* ---------- Portfolio link + changes ---------- */
+        .pf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .pf-item {
+            background: var(--bg-card-sub);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            padding: 18px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .pf-item-icon {
+            flex: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+            color: var(--amber);
+        }
+
+        .pf-item h3 { font-size: var(--fs-base); margin-bottom: 4px; }
+        .pf-item p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.55; }
+
+        .pf-live {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: var(--radius-sub);
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+        }
+
+        .pf-live-text { font-size: var(--fs-sm); color: #fde68a; }
+        .pf-live-text code { font-family: var(--font-mono); color: #ffffff; overflow-wrap: anywhere; }
+
+        .btn-amber {
+            background: #facc15;
+            color: #0a0a0a;
+            text-decoration: none;
+        }
+        .btn-amber:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(250, 204, 21, 0.3); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        /* ---------- Code viewer ---------- */
+        .code-tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px;
+            background: var(--bg-inset);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--blue);
+            background: var(--blue-soft);
+            border-color: var(--blue-line);
+        }
+
+        .tab-pane[hidden] { display: none; }
+
+        .code-block-wrap {
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            overflow: hidden;
+        }
+
+        .code-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: var(--fs-xs);
+            color: var(--text-sub);
+        }
+
+        .code-titlebar > span:first-child {
+            font-family: var(--font-mono);
+            color: var(--text-main);
+        }
+
+        pre {
+            padding: 18px 20px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+            tab-size: 2;
+        }
+
+        code { font-family: var(--font-mono); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .c-kw { color: #f472b6; }
+        .c-fn { color: #38bdf8; }
+        .c-str { color: #34d399; }
+        .c-prop { color: #fbbf24; }
+        .c-com { color: #64748b; font-style: italic; }
+        .c-num { color: #c084fc; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 640px) {
+            body { padding: 16px 16px 60px; }
+            .hero-card { padding: 26px 20px; }
+            .hero-title { font-size: 1.8rem; }
+            .section-box { padding: 20px 16px; }
+            .section-head > .pill { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+        }
+    
+        /* ---------- Week 13_2 additions ---------- */
+        .map-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-top: 4px; }
+        .map-table th, .map-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .map-table th { color: var(--text-sub); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+        .map-table td code { font-family: var(--font-mono); font-size: 0.85em; color: #e2e8f0; overflow-wrap: anywhere; }
+        .map-table td:first-child code { color: #fde68a; }
+        .map-table td:nth-child(2) code { color: var(--blue); }
+        .table-scroll { overflow-x: auto; }
+        .pf-live-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn-ghost-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border-strong); color: #ffffff; text-decoration: none; font-weight: 600; font-size: var(--fs-sm); transition: all 0.2s ease; }
+        .btn-ghost-link:hover { border-color: var(--border-hover); background: var(--blue-soft); }
+        .code-tabs-header { flex-wrap: wrap; }
+        .code-note { font-size: var(--fs-sm); color: var(--text-sub); margin: 0 0 12px; }
+    
+        /* ---------- Course Catalog app ---------- */
+        .cc-browser {
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sub);
+            background: var(--bg-inset);
+            overflow: hidden;
+        }
+
+        /* Fake browser bar: shows the current route so you can see the URL change */
+        .cc-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .cc-dots { display: flex; gap: 6px; flex: none; }
+        .cc-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--rose); opacity: 0.7; }
+        .cc-dots span:nth-child(2) { background: var(--amber); }
+        .cc-dots span:nth-child(3) { background: var(--emerald); }
+        .cc-histbtn {
+            flex: none;
+            width: 28px; height: 28px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 8px; border: 1px solid var(--border); background: transparent;
+            color: var(--text-sub); cursor: pointer;
+        }
+        .cc-histbtn:hover { color: #fff; border-color: var(--border-strong); }
+        .cc-url {
+            flex: 1; min-width: 0;
+            font-family: var(--font-mono); font-size: 0.8rem;
+            padding: 6px 12px; border-radius: 8px;
+            background: rgba(2, 6, 23, 0.7); border: 1px solid var(--border);
+            color: var(--text-sub);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .cc-url b { color: var(--emerald); font-weight: 600; }
+
+        /* Navbar with active link highlighting (the bonus) */
+        .cc-nav {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .cc-logo { font-family: var(--font-heading); font-weight: 800; color: #fff; text-decoration: none; font-size: 1.05rem; }
+        .cc-logo span { color: var(--emerald); }
+        .cc-links { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+        .cc-links a {
+            display: inline-block; padding: 7px 14px; border-radius: 999px;
+            color: var(--text-sub); text-decoration: none; font-weight: 600; font-size: var(--fs-sm);
+            border: 1px solid transparent; transition: all 0.15s;
+        }
+        .cc-links a:hover { color: #fff; }
+        .cc-links a.active { color: var(--emerald); background: var(--emerald-soft); border-color: var(--emerald-line); }
+
+        .cc-page { padding: 28px 24px 32px; min-height: 380px; }
+        .cc-page h2 { font-family: var(--font-heading); font-size: 1.7rem; margin: 0 0 8px; color: #fff; }
+        .cc-lead { color: var(--text-sub); margin: 0 0 22px; max-width: 60ch; line-height: 1.6; }
+        .cc-kicker { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--emerald); margin-bottom: 6px; }
+
+        .cc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .cc-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 18px; border-radius: 10px;
+            font-weight: 700; font-size: var(--fs-sm); text-decoration: none;
+            background: var(--emerald); color: #022c22; border: 1px solid var(--emerald);
+            transition: filter 0.15s, transform 0.15s;
+        }
+        .cc-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .cc-btn--ghost { background: transparent; color: #fff; border-color: var(--border-strong); }
+        .cc-btn--ghost:hover { border-color: var(--emerald-line); }
+
+        .cc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
+        .cc-stat { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+        .cc-stat strong { display: block; font-size: 1.5rem; color: #fff; font-family: var(--font-heading); }
+        .cc-stat span { font-size: var(--fs-xs); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+
+        .cc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+        .cc-course {
+            display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+            padding: 14px 16px; border-radius: 12px;
+            border: 1px solid var(--border); background: rgba(255,255,255,0.02);
+            transition: border-color 0.15s;
+        }
+        .cc-course:hover { border-color: var(--emerald-line); }
+        .cc-code { font-family: var(--font-mono); font-size: 0.75rem; color: var(--emerald); padding: 4px 8px; border-radius: 6px; background: var(--emerald-soft); }
+        .cc-course h3 { font-size: var(--fs-base); margin: 0 0 2px; color: #fff; }
+        .cc-course p { margin: 0; font-size: var(--fs-sm); color: var(--text-sub); }
+        .cc-more { color: var(--emerald); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; }
+        .cc-more:hover { text-decoration: underline; }
+
+        .cc-back { display: inline-flex; align-items: center; gap: 6px; color: var(--emerald); font-weight: 600; font-size: var(--fs-sm); text-decoration: none; margin-bottom: 16px; }
+        .cc-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 22px; }
+        .cc-meta div { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.02); }
+        .cc-meta dt { font-size: var(--fs-xs); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+        .cc-meta dd { margin: 0; color: #fff; font-weight: 600; font-size: var(--fs-sm); }
+        .cc-page h3.cc-sub { font-size: var(--fs-base); color: #fff; margin: 0 0 10px; }
+        .cc-topics { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; }
+        .cc-topics li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: var(--fs-sm); color: var(--text-sub); }
+        .cc-pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid var(--border); }
+
+        .cc-404 { text-align: center; padding-top: 30px; }
+        .cc-404 .cc-big { font-family: var(--font-heading); font-size: 4.5rem; font-weight: 800; line-height: 1; color: var(--emerald); margin-bottom: 8px; }
+        .cc-404 .cc-lead { margin-left: auto; margin-right: auto; }
+        .cc-404 code { font-family: var(--font-mono); color: #fde68a; }
+        .cc-404 .cc-actions { justify-content: center; }
+
+        /* "Try these URLs" helper under the app */
+        .cc-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: var(--fs-sm); color: var(--text-sub); }
+        .cc-try a { font-family: var(--font-mono); font-size: 0.8rem; color: var(--emerald); text-decoration: none; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--emerald-line); background: var(--emerald-soft); }
+        .cc-try a:hover { color: #fff; }
+
+        .req-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+        .req-list li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-card-sub); font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.55; }
+        .req-list code { font-family: var(--font-mono); color: var(--emerald); }
+        .req-list b { color: #fff; }
+        .req-tick { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-line); }
+
+        @media (max-width: 640px) {
+            .cc-page { padding: 22px 16px 26px; }
+            .cc-dots { display: none; }
+            .cc-stats { grid-template-columns: 1fr; }
+            .cc-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cc-course { grid-template-columns: 1fr; gap: 8px; }
+            .cc-code { justify-self: start; }
+            .cc-nav { padding: 10px 14px; }
+            .cc-links a { padding: 6px 10px; }
+        }
+    </style>
+
+    <!-- React 18 + React Router v6 (UMD builds, pinned) + Babel for JSX in the browser -->
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/@remix-run/router@1.19.2/dist/router.umd.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-router@6.26.2/dist/umd/react-router.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-router-dom@6.26.2/dist/umd/react-router-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+</head>
+<body>
+    <!-- The app uses the URL hash for routing, so this link moves focus instead of changing the hash -->
+    <a href="#main-content" class="skip-link" onclick="event.preventDefault(); document.getElementById('main-content').focus();">Skip to main content</a>
+
+    <div class="container" id="main-content" tabindex="-1">
+
+        <nav class="topbar" aria-label="Navigation Header">
+            <div class="nav-actions">
+                <a href="index.html" class="back-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Week 13_2 Hub</span>
+                </a>
+                <a href="../../index.html" class="back-link">
+                    <span>Course Portal</span>
+                </a>
+            </div>
+            <span class="pill pill--emerald pill--upper">Week 13_2 · Practice Challenge</span>
+        </nav>
+
+        <header class="hero-card">
+            <h1 class="hero-title">Course Catalog App</h1>
+            <p class="hero-desc">
+                A React app with five routes: a home page, a list of 5 courses, a detail page for each course at <code>/courses/:id</code>, an about page and a 404 page. The navbar highlights the page you&rsquo;re on.
+            </p>
+        </header>
+
+        <section class="section-box" aria-labelledby="app-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div>
+                    <div>
+                        <h2 id="app-heading" class="section-heading">Live App</h2>
+                        <p class="section-sub">Click around: the address bar shows each route, and your browser&rsquo;s back button works too.</p>
+                    </div>
+                </div>
+                <span class="pill pill--emerald pill--upper">React Router v6</span>
+            </div>
+
+            <div id="catalog-root"></div>
+            <div class="cc-try">
+                <span>Try these URLs:</span>
+                <a href="#/courses/3">/courses/3</a>
+                <a href="#/courses/99">/courses/99</a>
+                <a href="#/schedule">/schedule</a>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="req-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></div>
+                    <div>
+                        <h2 id="req-heading" class="section-heading">Requirements</h2>
+                        <p class="section-sub">Each route from the challenge, and what it does.</p>
+                    </div>
+                </div>
+                <span class="pill pill--emerald pill--upper">5 routes + bonus</span>
+            </div>
+
+            <ul class="req-list">
+                <li><span class="req-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><code>/</code> &mdash; Home page with a welcome message, links to Courses and About, and a quick count of courses, instructors and credits.</span></li>
+                <li><span class="req-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><code>/courses</code> &mdash; All 5 courses from the <code>courses</code> array, each with its title, instructor and a <b>View details</b> link.</span></li>
+                <li><span class="req-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><code>/courses/:id</code> &mdash; <code>useParams()</code> reads the id, which is a string, so it&rsquo;s turned into a number before finding the course. Shows the description, instructor, credits, schedule, room and topics, with links to the previous and next course. An unknown id shows &ldquo;Course not found&rdquo;.</span></li>
+                <li><span class="req-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><code>/about</code> &mdash; A simple about page explaining what the app is built with.</span></li>
+                <li><span class="req-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><code>*</code> &mdash; 404 page for any other URL, showing the path you tried and a link back to Home.</span></li>
+                <li><span class="req-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><b>Bonus</b> &mdash; The navbar uses <code>NavLink</code>, which adds the <code>active</code> class to the current page&rsquo;s link. Home has <code>end</code> so it isn&rsquo;t highlighted on every page.</span></li>
+            </ul>
+        </section>
+
+        <section class="section-box" aria-labelledby="code-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+                    <div>
+                        <h2 id="code-heading" class="section-heading">The Code</h2>
+                        <p class="section-sub">This is the exact code running the app above. Use the tabs (or the arrow keys) to switch.</p>
+                    </div>
+                </div>
+                <span class="pill pill--emerald pill--upper">React · JSX</span>
+            </div>
+
+            <div class="code-tabs-header" role="tablist" aria-label="Source code">
+                <button type="button" class="tab-btn" role="tab" id="btn-data" aria-selected="true" aria-controls="tab-data">courses</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-layout" aria-selected="false" aria-controls="tab-layout" tabindex="-1">Layout + Navbar</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-pages" aria-selected="false" aria-controls="tab-pages" tabindex="-1">Home · Courses · About</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-detail" aria-selected="false" aria-controls="tab-detail" tabindex="-1">CourseDetail</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-app" aria-selected="false" aria-controls="tab-app" tabindex="-1">NotFound + App</button>
+            </div>
+
+            <div class="tab-pane" id="tab-data" role="tabpanel" aria-labelledby="btn-data">
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>courses data</span>
+                        <span>The 5 courses every page reads from</span>
+                    </div>
+                    <pre><code data-src="src-data"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-layout" role="tabpanel" aria-labelledby="btn-layout" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>Layout, Navbar, AddressBar</span>
+                        <span>Shared layout with NavLink highlighting</span>
+                    </div>
+                    <pre><code data-src="src-layout"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-pages" role="tabpanel" aria-labelledby="btn-pages" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>Home, Courses, About</span>
+                        <span>The three simple pages</span>
+                    </div>
+                    <pre><code data-src="src-pages"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-detail" role="tabpanel" aria-labelledby="btn-detail" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>CourseDetail</span>
+                        <span>useParams() + find by id</span>
+                    </div>
+                    <pre><code data-src="src-detail"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-app" role="tabpanel" aria-labelledby="btn-app" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>NotFound, App</span>
+                        <span>HashRouter and every route</span>
+                    </div>
+                    <pre><code data-src="src-app"></code></pre>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script type="text/babel" id="src-data" data-presets="react">
+// The course data. Every page reads from this one array.
+const courses = [
+  {
+    id: 1,
+    code: 'CS301',
+    title: 'Web Programming',
+    instructor: 'Dr. Toshpulatov',
+    credits: 3,
+    schedule: 'Mon & Fri · 10:00–12:00',
+    room: 'IT Building 301',
+    description:
+      'Builds a website from the ground up: HTML and CSS, JavaScript and the DOM, fetching data from APIs, ' +
+      'then React components, state, forms and routing. Every student finishes with a deployed portfolio.',
+    topics: ['HTML & CSS', 'JavaScript & DOM', 'Fetch & APIs', 'Git & GitHub Pages', 'React State & Forms', 'React Router'],
+  },
+  {
+    id: 2,
+    code: 'CS220',
+    title: 'Database Systems',
+    instructor: 'Dr. Kim',
+    credits: 3,
+    schedule: 'Tue & Thu · 13:00–14:30',
+    room: 'Engineering Hall 105',
+    description:
+      'How data is modelled, stored and queried. Covers entity-relationship design, SQL, normalisation, ' +
+      'indexes and transactions, with a team project that designs a database for a real use case.',
+    topics: ['ER Modelling', 'SQL Queries', 'Normalisation', 'Indexes', 'Transactions'],
+  },
+  {
+    id: 3,
+    code: 'CS340',
+    title: 'Mobile App Dev',
+    instructor: 'Dr. Lee',
+    credits: 2,
+    schedule: 'Wed · 14:00–16:00',
+    room: 'IT Building 204',
+    description:
+      'Designing and building apps for phones: layouts for small screens, navigation between screens, ' +
+      'storing data on the device and calling web APIs, ending with an app published to a test store.',
+    topics: ['Mobile UI Design', 'Screen Navigation', 'Local Storage', 'Web APIs', 'App Publishing'],
+  },
+  {
+    id: 4,
+    code: 'CS210',
+    title: 'Data Structures',
+    instructor: 'Dr. Park',
+    credits: 3,
+    schedule: 'Mon & Wed · 09:00–10:30',
+    room: 'Science Hall 112',
+    description:
+      'The building blocks behind fast programs: arrays, linked lists, stacks, queues, trees, hash tables ' +
+      'and graphs, plus how to compare algorithms with Big-O notation.',
+    topics: ['Big-O', 'Linked Lists', 'Stacks & Queues', 'Trees', 'Hash Tables', 'Graphs'],
+  },
+  {
+    id: 5,
+    code: 'AI310',
+    title: 'Intro to Machine Learning',
+    instructor: 'Dr. Choi',
+    credits: 3,
+    schedule: 'Thu · 10:00–13:00',
+    room: 'AI Centre 2F',
+    description:
+      'Teaching computers to learn from data. Covers regression, classification, decision trees and ' +
+      'model evaluation in Python, with a final project on a dataset of your choice.',
+    topics: ['Python & pandas', 'Regression', 'Classification', 'Decision Trees', 'Model Evaluation'],
+  },
+];
+</script>
+
+    <script type="text/babel" id="src-layout" data-presets="react">
+// Shared Layout: the navbar stays on screen and <Outlet /> swaps in the current page.
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, useParams, useLocation, useNavigate } = ReactRouterDOM;
+
+function Navbar() {
+  return (
+    <nav className="cc-nav" aria-label="Course Catalog">
+      <Link to="/" className="cc-logo">Course<span>Catalog</span></Link>
+      <ul className="cc-links">
+        {/* NavLink adds class="active" to the link for the current page (the bonus).
+            "end" stops Home staying active on /courses and /about. */}
+        <li><NavLink to="/" end>Home</NavLink></li>
+        <li><NavLink to="/courses">Courses</NavLink></li>
+        <li><NavLink to="/about">About</NavLink></li>
+      </ul>
+    </nav>
+  );
+}
+
+// Browser-style bar that shows the current route, with back and forward buttons
+function AddressBar() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  return (
+    <div className="cc-bar">
+      <div className="cc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <button type="button" className="cc-histbtn" onClick={() => navigate(-1)} aria-label="Back">‹</button>
+      <button type="button" className="cc-histbtn" onClick={() => navigate(1)} aria-label="Forward">›</button>
+      <div className="cc-url" aria-live="polite">course-catalog<b>{pathname}</b></div>
+    </div>
+  );
+}
+
+function Layout() {
+  return (
+    <div className="cc-browser">
+      <AddressBar />
+      <Navbar />
+      <main className="cc-page">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+</script>
+
+    <script type="text/babel" id="src-pages" data-presets="react">
+// "/" : welcome message with links to Courses and About
+function Home() {
+  const totalCredits = courses.reduce((sum, c) => sum + c.credits, 0);
+  const instructors = new Set(courses.map((c) => c.instructor)).size;
+  return (
+    <>
+      <span className="cc-kicker">Fall Semester</span>
+      <h2>Welcome to the Course Catalog</h2>
+      <p className="cc-lead">
+        Browse this semester's computing courses, see who teaches them, and open any course for its schedule,
+        room and topics.
+      </p>
+      <div className="cc-actions">
+        <Link to="/courses" className="cc-btn">Browse Courses →</Link>
+        <Link to="/about" className="cc-btn cc-btn--ghost">About this App</Link>
+      </div>
+      <div className="cc-stats">
+        <div className="cc-stat"><strong>{courses.length}</strong><span>Courses</span></div>
+        <div className="cc-stat"><strong>{instructors}</strong><span>Instructors</span></div>
+        <div className="cc-stat"><strong>{totalCredits}</strong><span>Total credits</span></div>
+      </div>
+    </>
+  );
+}
+
+// "/courses" : all 5 courses with title, instructor and a link to the detail page
+function Courses() {
+  return (
+    <>
+      <h2>All Courses</h2>
+      <p className="cc-lead">{courses.length} courses this semester. Pick one to see the full details.</p>
+      <ul className="cc-list">
+        {courses.map((course) => (
+          <li key={course.id} className="cc-course">
+            <span className="cc-code">{course.code}</span>
+            <div>
+              <h3>{course.title}</h3>
+              <p>{course.instructor} · {course.credits} credits</p>
+            </div>
+            <Link to={`/courses/${course.id}`} className="cc-more">View details →</Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+// "/about" : simple about page
+function About() {
+  return (
+    <>
+      <h2>About</h2>
+      <p className="cc-lead">
+        A small single-page app for the Week 13 React Router practice. Every page above is a route: React Router
+        swaps the page inside the same layout without reloading, and the browser's back and forward buttons
+        still work.
+      </p>
+      <p className="cc-lead">
+        Built with React 18 and React Router v6 (<code>HashRouter</code>, <code>Routes</code>, <code>NavLink</code>,{' '}
+        <code>useParams</code>). The course data is one array that every page reads from.
+      </p>
+      <Link to="/courses" className="cc-btn">See the Courses →</Link>
+    </>
+  );
+}
+</script>
+
+    <script type="text/babel" id="src-detail" data-presets="react">
+// "/courses/:id" : full info for one course
+function CourseDetail() {
+  const { id } = useParams();                 // the :id part of the URL, always a string
+  const index = courses.findIndex((c) => c.id === Number(id));
+  const course = courses[index];
+
+  // e.g. /courses/99 or /courses/abc
+  if (!course) {
+    return (
+      <div className="cc-404">
+        <div className="cc-big">?</div>
+        <h2>Course not found</h2>
+        <p className="cc-lead">There is no course with the id <code>{id}</code>.</p>
+        <div className="cc-actions">
+          <Link to="/courses" className="cc-btn">Back to Courses</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const prev = courses[index - 1];
+  const next = courses[index + 1];
+
+  return (
+    <>
+      <Link to="/courses" className="cc-back">← All courses</Link>
+      <span className="cc-kicker">{course.code}</span>
+      <h2>{course.title}</h2>
+      <p className="cc-lead">{course.description}</p>
+
+      <dl className="cc-meta">
+        <div><dt>Instructor</dt><dd>{course.instructor}</dd></div>
+        <div><dt>Credits</dt><dd>{course.credits}</dd></div>
+        <div><dt>Schedule</dt><dd>{course.schedule}</dd></div>
+        <div><dt>Room</dt><dd>{course.room}</dd></div>
+      </dl>
+
+      <h3 className="cc-sub">What you'll learn</h3>
+      <ul className="cc-topics">
+        {course.topics.map((topic) => <li key={topic}>{topic}</li>)}
+      </ul>
+
+      <div className="cc-pager">
+        {prev ? <Link to={`/courses/${prev.id}`} className="cc-btn cc-btn--ghost">← {prev.title}</Link> : <span />}
+        {next && <Link to={`/courses/${next.id}`} className="cc-btn cc-btn--ghost">{next.title} →</Link>}
+      </div>
+    </>
+  );
+}
+</script>
+
+    <script type="text/babel" id="src-app" data-presets="react">
+// "*" : any URL that doesn't match a route
+function NotFound() {
+  const { pathname } = useLocation();
+  return (
+    <div className="cc-404">
+      <div className="cc-big">404</div>
+      <h2>Page not found</h2>
+      <p className="cc-lead">Nothing lives at <code>{pathname}</code>.</p>
+      <div className="cc-actions">
+        <Link to="/" className="cc-btn">Back to Home</Link>
+      </div>
+    </div>
+  );
+}
+
+// All the routes. Every page is nested inside <Layout>, so the navbar is shared.
+function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="courses" element={<Courses />} />
+          <Route path="courses/:id" element={<CourseDetail />} />
+          <Route path="about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('catalog-root')).render(<App />);
+</script>
+
+    <!-- Syntax highlighter for the code viewer -->
+    <script>
+        (function () {
+            const KEYWORDS = new Set(['import', 'from', 'export', 'default', 'function', 'const', 'let', 'return', 'if', 'else', 'try', 'catch', 'finally', 'throw', 'new', 'async', 'await', 'class', 'extends', 'super', 'this', 'null', 'true', 'false', 'undefined']);
+            const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            function highlight(src) {
+                let out = '';
+                let last = 0;
+                let m;
+                TOKEN.lastIndex = 0;
+                while ((m = TOKEN.exec(src))) {
+                    out += esc(src.slice(last, m.index));
+                    last = TOKEN.lastIndex;
+                    const [tok, com, str, num, word] = m;
+                    let cls = null;
+                    if (com) cls = 'c-com';
+                    else if (str) cls = 'c-str';
+                    else if (num) cls = 'c-num';
+                    else if (word) {
+                        const before = src.slice(Math.max(0, m.index - 2), m.index);
+                        const after = src.slice(last).match(/^\s*(.)/);
+                        if (KEYWORDS.has(word)) cls = 'c-kw';
+                        else if (/<\/?$/.test(before)) cls = 'c-kw'; // JSX tag name
+                        else if (after && after[1] === '(') cls = 'c-fn';
+                    }
+                    out += cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok);
+                }
+                return out + esc(src.slice(last));
+            }
+
+            document.querySelectorAll('code[data-src]').forEach((el) => {
+                const src = document.getElementById(el.dataset.src).textContent.replace(/\\x3c/g, '<').replace(/^\n/, '').replace(/\s+$/, '');
+                el.innerHTML = highlight(src);
+            });
+        })();
+    </script>
+
+    <!-- Tab Switching Script (click + arrow-key navigation) -->
+    <script>
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+        function selectTab(tab, moveFocus) {
+            tabs.forEach((t) => {
+                const selected = t === tab;
+                t.setAttribute('aria-selected', String(selected));
+                t.tabIndex = selected ? 0 : -1;
+                document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+            });
+            if (moveFocus) tab.focus();
+        }
+
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => selectTab(tab, false));
+            tab.addEventListener('keydown', (e) => {
+                const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+                if (!(e.key in keys)) return;
+                e.preventDefault();
+                selectTab(tabs[(keys[e.key] + tabs.length) % tabs.length], true);
+            });
+        });
+    </script>
+</body>
+</html>

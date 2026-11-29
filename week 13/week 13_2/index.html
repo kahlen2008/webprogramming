@@ -704,7 +704,7 @@
         <section class="hw-section" aria-labelledby="hw-heading">
             <div class="hw-section-title" id="hw-heading">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                Homework
+                Homework &amp; Practice Challenge
             </div>
 
             <div class="hero-card">
@@ -742,7 +742,87 @@
                     </a>
                 </div>
             </div>
+
+            <div class="hero-card" style="background: linear-gradient(135deg, rgba(6, 78, 59, 0.3) 0%, rgba(18, 24, 38, 0.95) 100%); border-color: rgba(16, 185, 129, 0.35);">
+                <div class="hero-content">
+                    <span class="hero-tag" style="color: #34d399;">🎯 Practice Challenge · React Router</span>
+                    <h2 class="hero-title">Course Catalog App</h2>
+                    <p class="hero-desc">
+                        Five routes in one React app: a home page linking to Courses and About, a list of 5 courses with their instructors, a detail page for each course at <code>/courses/:id</code> read with <code>useParams()</code>, an about page and a 404 page with a link home. Bonus: a <code>NavLink</code> navbar that highlights the current&nbsp;page.
+                    </p>
+                </div>
+                <div class="hero-actions">
+                    <a href="practice-course-catalog.html" class="btn-launch-hero" style="background: linear-gradient(135deg, #059669, #34d399); color: #022c22;">
+                        Open Practice
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
         </section>
+
+        <!-- Content Grid: Practice Exercises -->
+        <div class="content-grid single">
+
+            <!-- Practice Exercises -->
+            <section class="section-card" aria-labelledby="exercises-head">
+                <div class="hw-section-title" id="exercises-head" style="color: #60a5fa;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Practice Exercises
+                </div>
+
+                <ul class="topics-list">
+                    <li>
+                        <a href="e1-link-vs-a.html" class="exercise-item">
+                            <div class="item-left">
+                                <span class="item-num exercise-num">E1</span>
+                                <div class="item-text">
+                                    <span class="item-title">Link vs &lt;a href&gt;</span>
+                                    <span class="item-desc"><code>&lt;Link&gt;</code> changes the URL without reloading, so state is kept; <code>&lt;a href&gt;</code> does a full page load. The demo shows both, with a counter that survives one and resets with the&nbsp;other.</span>
+                                </div>
+                            </div>
+                            <svg class="item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="e2-use-params.html" class="exercise-item">
+                            <div class="item-left">
+                                <span class="item-num exercise-num">E2</span>
+                                <div class="item-text">
+                                    <span class="item-title">Reading Two URL Params</span>
+                                    <span class="item-desc"><code>const { productId, reviewId } = useParams();</code> The demo prints what <code>useParams()</code> returns for any <code>/products/:productId/reviews/:reviewId</code>&nbsp;URL.</span>
+                                </div>
+                            </div>
+                            <svg class="item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="e3-redirect-replace.html" class="exercise-item">
+                            <div class="item-left">
+                                <span class="item-num exercise-num">E3</span>
+                                <div class="item-text">
+                                    <span class="item-title">Redirect After Submit</span>
+                                    <span class="item-desc"><code>navigate(&apos;/success&apos;, {&nbsp;replace:&nbsp;true&nbsp;})</code>. The demo shows the history stack with and without <code>replace</code>, and where Back goes in each&nbsp;case.</span>
+                                </div>
+                            </div>
+                            <svg class="item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="e4-outlet.html" class="exercise-item">
+                            <div class="item-left">
+                                <span class="item-num exercise-num">E4</span>
+                                <div class="item-text">
+                                    <span class="item-title">What Outlet Does</span>
+                                    <span class="item-desc"><code>&lt;Outlet /&gt;</code> goes in the parent route&rsquo;s element, like <code>Layout</code>, and renders the matching child route. The demo outlines the Outlet and shows what breaks without&nbsp;it.</span>
+                                </div>
+                            </div>
+                            <svg class="item-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+
+        </div>
 
     </main>
 
