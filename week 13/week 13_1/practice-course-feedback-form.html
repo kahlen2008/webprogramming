@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#090d16">
-    <title>Practice Challenge: Course Evaluation Form — Week 13_1</title>
+    <title>Course Evaluation — Web Programming</title>
+    <meta name="description" content="The end-of-semester course evaluation for Web Programming. About 5–10 minutes; you can answer anonymously.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1573,10 +1574,40 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
         }
+
+        /* ---------- Real evaluation: student-facing intro ---------- */
+        .ev-hero { gap: 14px; }
+        .ev-kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--emerald); }
+        .ev-hero .hero-desc { font-size: 1.05rem; max-width: 760px; }
+        .ev-facts { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+        .ev-facts li {
+            display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sub);
+            background: rgba(2, 6, 23, 0.45); border: 1px solid var(--border); font-size: var(--fs-xs); color: var(--text-sub); line-height: 1.4;
+        }
+        .ev-facts li svg { flex: none; margin-top: 1px; color: var(--emerald); }
+        .ev-facts strong { display: block; font-size: var(--fs-sm); color: var(--text-main); }
+        .ev-req { color: var(--rose); font-weight: 700; }
+        .fb-layout.is-solo { grid-template-columns: minmax(0, 1fr); max-width: 900px; width: 100%; margin: 0 auto; }
+        .fb-done-note { font-size: var(--fs-sm); color: var(--text-sub); text-align: center; }
+
+        details.dev-notes { border: 1px dashed var(--border-strong); border-radius: var(--radius-card); }
+        details.dev-notes > summary {
+            cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+            padding: 16px 22px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-sub);
+        }
+        details.dev-notes > summary::-webkit-details-marker { display: none; }
+        details.dev-notes > summary::before { content: '▸'; margin-right: 4px; transition: transform 0.15s; }
+        details.dev-notes[open] > summary::before { transform: rotate(90deg); }
+        details.dev-notes > summary > span:first-child { flex: 1; }
+        details.dev-notes > summary:hover { color: var(--text-main); }
+        .dev-notes-hint { font-size: var(--fs-xs); color: var(--text-sub); font-weight: 500; }
+        details.dev-notes[open] > .section-box { border: 0; border-top: 1px dashed var(--border-strong); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+        @media (max-width: 900px) { .ev-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 480px) { .ev-facts { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
-    <a href="#main-content" class="skip-link">Skip to Course Feedback Form</a>
+    <a href="#evaluation" class="skip-link">Skip to the evaluation</a>
 
     <div class="container" id="main-content">
 
@@ -1596,48 +1627,59 @@
             </div>
             <span class="pill pill--emerald pill--upper">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <circle cx="12" cy="12" r="6"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
                 </svg>
-                Week 13_1 Practice Challenge
+                Official Course Evaluation
             </span>
         </nav>
 
         <!-- Hero Header -->
-        <header class="hero-card">
-            <h1 class="hero-title">Course Evaluation Form</h1>
+        <header class="hero-card ev-hero">
+            <span class="ev-kicker" id="ev-kicker">Web Programming · End of Semester</span>
+            <h1 class="hero-title">Course Evaluation</h1>
             <p class="hero-desc">
-                The end-of-semester evaluation for Web Programming, split into 4 short steps with Back / Next and built from every common input type: name and a 9-digit student ID (or an anonymous switch that skips both), a 1–5 star overall rating, 14 agreement statements grouped into Course Design, Teaching, Assignments &amp; Feedback and Learning Outcomes, a difficulty slider, pace, study time, what helped most, a recommend question, the semester&rsquo;s 12 topics (Week 2 HTML to Week 13 React Forms) and four comment boxes with live 300-character counters. Submitting validates the form, thanks the student by name and sends the answers to a Google Sheet; only the instructor can see and analyse them. Bonus: Submit stays disabled until every required question is answered.
+                Please tell us honestly how this course went for you. The results will be presented in class and used
+                to improve the course for future semesters, so specific comments are especially helpful.
             </p>
+            <ul class="ev-facts">
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><span><strong>About 5–10 minutes</strong>4 short steps</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span><strong>Anonymous if you prefer</strong>Turn it on in step 1</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span><strong>Only the instructor</strong>sees individual answers</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span><strong>Check before you send</strong>One response per student</span></li>
+            </ul>
         </header>
 
         <!-- Live In-Browser React Application -->
-        <section class="section-box" aria-labelledby="live-app-heading">
+        <section class="section-box" id="evaluation" aria-labelledby="live-app-heading">
             <div class="section-head">
                 <div class="section-title-wrap">
                     <div class="section-icon">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line>
                         </svg>
                     </div>
                     <div>
-                        <h2 id="live-app-heading" class="section-heading">Live Course Evaluation</h2>
+                        <h2 id="live-app-heading" class="section-heading">Your Evaluation</h2>
                         <p class="section-sub">
-                            Fill it in and watch the form state update on the right. Try a 7-digit ID to see the format check, or turn on anonymous to skip it.
+                            Questions marked <span class="ev-req">*</span> are required. You can go back to any step, and you will see all your answers before anything is sent.
                         </p>
                     </div>
                 </div>
-                <span class="pill pill--upper">React 18 · in-browser</span>
             </div>
 
             <!-- React Target Container -->
             <div id="feedback-root">
-                <p class="loading-note">Loading the React app…</p>
+                <p class="loading-note">Loading the evaluation…</p>
             </div>
         </section>
 
-        <!-- Source Code Viewer -->
+        <!-- Source Code Viewer (for the Week 13 assignment; collapsed so students filling in the form are not distracted) -->
+        <details class="dev-notes">
+            <summary>
+                <span>For the Week 13 assignment: view the source code</span>
+                <span class="dev-notes-hint">Not part of the evaluation</span>
+            </summary>
         <section class="section-box" aria-labelledby="code-heading">
             <div class="section-head">
                 <div class="section-title-wrap">
@@ -1682,6 +1724,7 @@
                 </div>
             </div>
         </section>
+        </details>
     </div>
 
     <!-- ================= Source shown in the code viewer (plain text, highlighted at load) ================= -->
@@ -1978,6 +2021,8 @@ export async function loadResults(endpoint, key) {
         const TEXT_WARN = Math.round(TEXT_MAX * 0.9);
         // Until a Google Sheet is connected (no endpoint), responses stay in this browser
         const DEMO_MODE = !EVAL.endpoint;
+        // The live formData panel is a developer tool: add ?debug to the address to see it
+        const SHOW_STATE = /[?&]debug\b/.test(window.location.search);
 
         // Order used for focusing the first problem and for the progress count
         const REQUIRED = ['name', 'studentId', 'rating', ...CATEGORIES.map((c) => c.key), 'pace', 'hours', 'helpful', 'recommend'];
@@ -2689,7 +2734,9 @@ export async function loadResults(endpoint, key) {
                                     )}
                                 </div>
 
-                                <button type="button" className="btn btn-ghost" onClick={reset}>Send Another Response</button>
+                                {DEMO_MODE
+                                    ? <button type="button" className="btn btn-ghost" onClick={reset}>Send Another Response</button>
+                                    : <p className="fb-done-note">You can close this page now. Thank you for helping improve the course.</p>}
                             </div>
                         </div>
                     </div>
@@ -2698,7 +2745,7 @@ export async function loadResults(endpoint, key) {
 
             return (
                 <div className="fb-wrap">
-                    <div className="fb-layout">
+                    <div className={`fb-layout ${SHOW_STATE ? '' : 'is-solo'}`}>
                         {reviewing ? (
                             <Review
                                 formData={formData}
@@ -2748,7 +2795,7 @@ export async function loadResults(endpoint, key) {
                             </h3>
 
                             {step === 0 && (<>
-                            <Section num={1} title="About You" sub="Your name is only used to thank you. Turn on anonymous to leave it out completely.">
+                            <Section num={1} title="About You" sub="Your name and student ID are saved with your answers and only the instructor can see them. They are never shown in the class results. Turn on anonymous to leave them out completely.">
                                 <label className="fb-switch">
                                     <input type="checkbox" role="switch" checked={formData.anonymous} onChange={(e) => update('anonymous', e.target.checked)} />
                                     <span className="fb-switch-track" aria-hidden="true"><span></span></span>
@@ -3028,7 +3075,7 @@ export async function loadResults(endpoint, key) {
                         </form>
                         )}
 
-                        <StatePanel formData={formData} errors={errors} answered={answered} total={required.length} />
+                        {SHOW_STATE && <StatePanel formData={formData} errors={errors} answered={answered} total={required.length} />}
                     </div>
                 </div>
             );
