@@ -13,15 +13,25 @@
  *        Execute as: Me      Who has access: Anyone
  *      Press Deploy and copy the Web app URL (ends in /exec).
  *   5. Paste that URL into `endpoint` in course-evaluation-config.js and publish the site.
- *   6. On course-evaluation-results.html, paste the URL and the results key → Load results.
+ *   6. Open course-evaluation-results.html and enter the results key to unlock it.
  *
- * Privacy: student names and IDs (from non-anonymous responses) stay in the Sheet.
- * The results endpoint only ever returns answers, never names or IDs.
+ * Shortcut: reload the Sheet and use the "Course Evaluation → Open Results Page" menu.
+ *   It opens the results page already unlocked (only people who can edit this Sheet see the menu).
+ *
+ * Updating this script later: paste the new version, Save, then
+ *   Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.
+ *   The web app URL stays the same.
+ *
+ * Each response is one row with readable column titles. The results page reads those
+ * columns back. Privacy: student names and IDs (from non-anonymous responses) stay in
+ * the Sheet; the results endpoint never returns them.
  */
 
 const SHEET_NAME = 'Responses';
-const JSON_HEADER = 'Response JSON';
+const RESULTS_PAGE = 'https://kahlen2008.github.io/webprogramming/week%2013/week%2013_1/course-evaluation-results.html';
 const RECEIVED_HEADER = 'Received';
+// Never sent to the results page
+const PRIVATE_HEADERS = ['Student Name', 'Student ID', 'Response JSON', RECEIVED_HEADER];
 const TEXT_MAX = 300;
 // Set to false to allow more than one response per student ID
 const ONE_RESPONSE_PER_STUDENT_ID = true;
@@ -37,6 +47,36 @@ function setup() {
   }
   Logger.log('Setup complete. Your RESULTS KEY is: ' + key);
   Logger.log('Keep it private: anyone with the web app URL and this key can read the (anonymised) results.');
+}
+
+/** Adds a "Course Evaluation" menu to this Sheet every time it is opened. */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Course Evaluation')
+    .addItem('Open Results Page', 'openResultsPage')
+    .addToUi();
+}
+
+/** Opens the results page in a new tab, already unlocked with this Sheet's results key. */
+function openResultsPage() {
+  const key = PropertiesService.getScriptProperties().getProperty('RESULTS_KEY');
+  if (!key) {
+    SpreadsheetApp.getUi().alert('No results key yet. Open Extensions → Apps Script, choose "setup" and press Run first.');
+    return;
+  }
+  const url = RESULTS_PAGE + '#key=' + encodeURIComponent(key);
+  const safe = url.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  // Browsers only allow a new tab from a click, so the dialog has a button as well as trying to open it straight away
+  const html = HtmlService.createHtmlOutput(
+    '<div style="font-family:Arial,sans-serif;font-size:14px;text-align:center;padding-top:6px">' +
+      '<a href="' + safe + '" target="_blank" onclick="setTimeout(function(){google.script.host.close()},300)" ' +
+        'style="display:inline-block;padding:10px 18px;border-radius:8px;background:#0284c7;color:#fff;text-decoration:none;font-weight:bold">' +
+        'Open Results Page</a>' +
+      '<p style="color:#555;margin-top:12px">Opens the results already unlocked.</p>' +
+    '</div>' +
+    '<script>var w = window.open(' + JSON.stringify(url) + ', "_blank"); if (w) google.script.host.close();</script>'
+  ).setWidth(320).setHeight(120);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Course Evaluation Results');
 }
 
 /** Students' browsers POST here when they press Submit. */
@@ -63,16 +103,12 @@ function doPost(e) {
       }
     }
 
-    // Readable columns (same titles as the CSV export), plus the raw answers without name/ID
+    // Readable columns, same titles as the CSV export
     const row = (body.row && typeof body.row === 'object') ? body.row : {};
     const values = {};
     Object.keys(row).slice(0, 80).forEach((k) => { values[String(k).slice(0, 80)] = safeCell_(row[k]); });
     values['Student Name'] = response.anonymous ? 'Anonymous' : safeCell_(response.name);
     values['Student ID'] = response.anonymous ? '' : safeCell_(response.studentId);
-    const shared = Object.assign({}, response);
-    delete shared.name;
-    delete shared.studentId;
-    values[JSON_HEADER] = JSON.stringify(shared);
     values[RECEIVED_HEADER] = new Date();
 
     const head = ensureHeaders_(sheet, Object.keys(values));
@@ -93,16 +129,26 @@ function doGet(e) {
   const key = PropertiesService.getScriptProperties().getProperty('RESULTS_KEY');
   if (!key || p.key !== key) return json_({ ok: false, error: 'unauthorized', message: 'Wrong or missing results key.' });
 
+  // Sends the readable columns as a table (header row first), without names or IDs.
+  // An "Anonymous" column (Yes / No) is added instead, so the results page can count anonymous responses.
   const sheet = getSheet_();
   const head = headers_(sheet);
-  const col = head.indexOf(JSON_HEADER);
-  if (col === -1 || sheet.getLastRow() < 2) return json_({ ok: true, count: 0, responses: [] });
+  if (!head.length || sheet.getLastRow() < 2) return json_({ ok: true, count: 0, table: [] });
 
-  const responses = sheet.getRange(2, col + 1, sheet.getLastRow() - 1, 1).getValues()
-    .map((r) => { try { return JSON.parse(r[0]); } catch (err) { return null; } })
-    .filter(Boolean)
-    .map((r) => { delete r.name; delete r.studentId; return r; });
-  return json_({ ok: true, count: responses.length, responses: responses });
+  const tz = Session.getScriptTimeZone();
+  const keep = head.map((h, i) => i).filter((i) => head[i] !== '' && PRIVATE_HEADERS.indexOf(head[i]) === -1);
+  const nameCol = head.indexOf('Student Name');
+  const idCol = head.indexOf('Student ID');
+  const cell = (v) => (v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd HH:mm') : String(v == null ? '' : v));
+
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, head.length).getValues()
+    .filter((r) => r.some((v) => v !== ''))
+    .map((r) => {
+      const anonymous = (nameCol !== -1 && r[nameCol] === 'Anonymous') || (idCol !== -1 && r[idCol] === '');
+      return keep.map((i) => cell(r[i])).concat(anonymous ? 'Yes' : 'No');
+    });
+  const table = [keep.map((i) => head[i]).concat('Anonymous')].concat(rows);
+  return json_({ ok: true, count: rows.length, table: table });
 }
 
 // ---------- helpers ----------

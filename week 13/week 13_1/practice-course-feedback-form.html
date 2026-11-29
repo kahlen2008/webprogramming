@@ -1345,6 +1345,58 @@
             line-height: 1.5;
         }
         .fb-send-error svg { flex: none; margin-top: 2px; }
+
+        /* ---------- Review screen (shown before the evaluation is sent) ---------- */
+        .fb-review { display: flex; flex-direction: column; }
+        .fb-rv-head {
+            display: flex; gap: 16px; align-items: flex-start; padding: 24px;
+            background: linear-gradient(135deg, var(--emerald-soft), transparent 70%); border-bottom: 1px solid var(--border);
+        }
+        .fb-rv-icon { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--emerald); background: var(--emerald-soft); border: 1px solid var(--emerald-line); }
+        .fb-rv-title { font-size: var(--fs-xl); outline: none; }
+        .fb-rv-sub { color: var(--text-sub); font-size: var(--fs-sm); margin-top: 4px; }
+        .fb-rv-block { display: flex; flex-direction: column; gap: 14px; padding: 20px 24px; }
+        .fb-rv-block + .fb-rv-block { border-top: 1px solid var(--border); }
+        .fb-rv-block-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .fb-rv-block-head h4 { display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); }
+        .fb-rv-num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 800; color: #022c22; background: linear-gradient(135deg, #34d399, #10b981); }
+        .fb-rv-edit {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+            background: transparent; border: 1px solid var(--border-strong); color: var(--text-sub); font-size: var(--fs-xs); font-weight: 700;
+        }
+        .fb-rv-edit:hover { color: #ffffff; border-color: var(--blue-line); background: var(--blue-soft); }
+        .fb-rv-group { display: flex; flex-direction: column; gap: 6px; }
+        .fb-rv-group + .fb-rv-group { margin-top: 6px; }
+        .fb-rv-group h5 { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-sub); }
+        .fb-rv-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-btn); overflow: hidden; }
+        .fb-rv-row { display: grid; grid-template-columns: minmax(150px, 38%) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; font-size: var(--fs-sm); }
+        .fb-rv-row:nth-child(even) { background: rgba(255, 255, 255, 0.025); }
+        .fb-rv-row dt { color: var(--text-sub); }
+        .fb-rv-row dd { color: var(--text-main); font-weight: 600; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .fb-rv-stars { color: #fbbf24; letter-spacing: 1px; }
+        .fb-rv-stars span { color: rgba(255, 255, 255, 0.25); }
+        .fb-rv-chip { display: inline-flex; padding: 2px 10px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; border: 1px solid var(--border-strong); color: var(--text-main); background: rgba(255, 255, 255, 0.05); }
+        .fb-rv-chip.is-good { color: var(--emerald); border-color: var(--emerald-line); background: var(--emerald-soft); }
+        .fb-rv-chip.is-mid { color: var(--amber); border-color: var(--amber-line); background: var(--amber-soft); }
+        .fb-rv-chip.is-bad { color: var(--rose); border-color: var(--rose-line); background: var(--rose-soft); }
+        .fb-rv-likert { display: inline-flex; align-items: center; gap: 8px; }
+        .fb-rv-likert::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); flex: none; }
+        .fb-rv-likert.v1 { --dot: #f87171; } .fb-rv-likert.v2 { --dot: #fb923c; } .fb-rv-likert.v3 { --dot: #94a3b8; }
+        .fb-rv-likert.v4 { --dot: #4ade80; } .fb-rv-likert.v5 { --dot: #22c55e; }
+        .fb-rv-empty { color: var(--text-sub); font-weight: 500; font-style: italic; }
+        .fb-rv-comments { display: flex; flex-direction: column; gap: 12px; }
+        .fb-rv-comment { display: flex; flex-direction: column; gap: 6px; }
+        .fb-rv-q { font-size: var(--fs-sm); color: var(--text-sub); }
+        .fb-rv-comment blockquote {
+            margin: 0; padding: 10px 14px; border-left: 3px solid var(--emerald-line); border-radius: 0 8px 8px 0;
+            background: rgba(255, 255, 255, 0.03); font-size: var(--fs-sm); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+        }
+        .fb-review .fb-send-error { margin: 0 24px 18px; }
+        .fb-review > .fb-actions { background: rgba(255, 255, 255, 0.02); border-top: 1px solid var(--border); }
+        @media (max-width: 640px) {
+            .fb-rv-head, .fb-rv-block { padding-left: 16px; padding-right: 16px; }
+            .fb-rv-row { grid-template-columns: 1fr; gap: 4px; }
+        }
         .fb-form > .fb-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
         .fb-actions-right { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-left: auto; }
         .fb-form { scroll-margin-top: 16px; }
@@ -1704,6 +1756,7 @@ function CourseEvaluationForm() {
   const [formData, setFormData] = useState(INITIAL);
   const [submitted, setSubmitted] = useState(null);
   const [step, setStep] = useState(0);  // formData lives here, so Back never loses answers
+  const [reviewing, setReviewing] = useState(false);  // the "Check Your Answers" screen
 
   const errors = validate(formData);
   // Bonus: Submit stays disabled while any required answer is missing
@@ -1731,6 +1784,11 @@ function CourseEvaluationForm() {
       return;
     }
     if (requiredEmpty || sending) return;
+    setReviewing(true);            // show every answer first; nothing is sent yet
+  }
+
+  // Runs only when the student presses "Confirm & Submit" on the review screen
+  async function confirmSubmit() {
     const response = {
       ...formData,
       // Anonymous responses never store who sent them
@@ -1748,6 +1806,14 @@ function CourseEvaluationForm() {
     } finally {
       setSending(false);
     }
+  }
+
+  if (reviewing) {
+    return (
+      <Review formData={formData} sending={sending} error={sendError}
+        onEdit={(i) => { setReviewing(false); setStep(i); }}   // jump back to that step
+        onConfirm={confirmSubmit} />
+    );
   }
 
   if (submitted) {
@@ -2232,6 +2298,138 @@ export async function loadResults(endpoint, key) {
         }
 
         // ---------- Form ----------
+        // ---------- Review: everything the student entered, shown before it is sent ----------
+        function ReviewBlock({ num, title, onEdit, children }) {
+            return (
+                <section className="fb-rv-block" aria-labelledby={`fb-rv-${num}`}>
+                    <div className="fb-rv-block-head">
+                        <h4 id={`fb-rv-${num}`}><span className="fb-rv-num">{num}</span>{title}</h4>
+                        <button type="button" className="fb-rv-edit" onClick={onEdit} aria-label={`Edit ${title}`}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+                            Edit
+                        </button>
+                    </div>
+                    {children}
+                </section>
+            );
+        }
+
+        function ReviewRow({ label, children }) {
+            return (
+                <div className="fb-rv-row">
+                    <dt>{label}</dt>
+                    <dd>{children}</dd>
+                </div>
+            );
+        }
+
+        function Review({ formData, onEdit, onBack, onConfirm, sending, sendError, headRef }) {
+            const rating = RATINGS.find((r) => String(r.stars) === formData.rating);
+            const order = (list) => TOPIC_NAMES.filter((t) => list.includes(t));
+            const recTone = { Yes: 'is-good', Maybe: 'is-mid', No: 'is-bad' }[formData.recommend] || '';
+            return (
+                <div className="pe-form fb-form fb-review">
+                    <div className="fb-rv-head">
+                        <span className="fb-rv-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                        </span>
+                        <div>
+                            <h3 className="fb-rv-title" ref={headRef} tabIndex={-1}>Check Your Answers</h3>
+                            <p className="fb-rv-sub">Please make sure everything below is right. Once you submit, your evaluation cannot be changed.</p>
+                        </div>
+                    </div>
+
+                    <ReviewBlock num={1} title={STEPS[0].title} onEdit={() => onEdit(0)}>
+                        <dl className="fb-rv-list">
+                            {formData.anonymous ? (
+                                <ReviewRow label="Name & Student ID"><span className="fb-rv-chip">Submitting anonymously</span></ReviewRow>
+                            ) : (<>
+                                <ReviewRow label="Student Name">{formData.name.trim()}</ReviewRow>
+                                <ReviewRow label="Student ID"><span className="is-mono">{formData.studentId}</span></ReviewRow>
+                            </>)}
+                            <ReviewRow label="Overall Rating">
+                                <span className="fb-rv-stars" aria-hidden="true">{'★'.repeat(Number(formData.rating))}<span>{'★'.repeat(5 - Number(formData.rating))}</span></span>
+                                {rating ? `${rating.label} (${rating.stars} of 5)` : ''}
+                            </ReviewRow>
+                        </dl>
+                    </ReviewBlock>
+
+                    <ReviewBlock num={2} title={STEPS[1].title} onEdit={() => onEdit(1)}>
+                        {CATEGORY_GROUPS.map((g) => (
+                            <div key={g} className="fb-rv-group">
+                                <h5>{g}</h5>
+                                <dl className="fb-rv-list">
+                                    {CATEGORIES.filter((c) => c.group === g).map((c) => {
+                                        const v = formData.scores[c.key];
+                                        return (
+                                            <ReviewRow key={c.key} label={<span title={c.question}>{c.label}</span>}>
+                                                <span className={`fb-rv-likert v${v}`}>{LIKERT[v - 1]}</span>
+                                            </ReviewRow>
+                                        );
+                                    })}
+                                </dl>
+                            </div>
+                        ))}
+                    </ReviewBlock>
+
+                    <ReviewBlock num={3} title={STEPS[2].title} onEdit={() => onEdit(2)}>
+                        <dl className="fb-rv-list">
+                            <ReviewRow label="Difficulty">{DIFFICULTY[formData.difficulty - 1]} ({formData.difficulty} of 5)</ReviewRow>
+                            <ReviewRow label="Pace">{formData.pace}</ReviewRow>
+                            <ReviewRow label="Study Time per Week">{formData.hours}</ReviewRow>
+                            <ReviewRow label="Most Helpful Part of Class">{formData.helpful}</ReviewRow>
+                            <ReviewRow label="Would Recommend"><span className={`fb-rv-chip ${recTone}`}>{formData.recommend}</span></ReviewRow>
+                            <ReviewRow label="Taught Well">
+                                {formData.topicsWell.length
+                                    ? <span className="fb-tags">{order(formData.topicsWell).map((t) => <span key={t} className="fb-tag is-good">{t}</span>)}</span>
+                                    : <span className="fb-rv-empty">None picked</span>}
+                            </ReviewRow>
+                            <ReviewRow label="Needs More Time">
+                                {formData.topicsMore.length
+                                    ? <span className="fb-tags">{order(formData.topicsMore).map((t) => <span key={t} className="fb-tag is-more">{t}</span>)}</span>
+                                    : <span className="fb-rv-empty">None picked</span>}
+                            </ReviewRow>
+                        </dl>
+                    </ReviewBlock>
+
+                    <ReviewBlock num={4} title={STEPS[3].title} onEdit={() => onEdit(3)}>
+                        <div className="fb-rv-comments">
+                            {TEXT_FIELDS.map((t) => (
+                                <div key={t.field} className="fb-rv-comment">
+                                    <span className="fb-rv-q">{t.label}</span>
+                                    {formData[t.field].trim()
+                                        ? <blockquote>{formData[t.field].trim()}</blockquote>
+                                        : <span className="fb-rv-empty">Left blank</span>}
+                                </div>
+                            ))}
+                        </div>
+                    </ReviewBlock>
+
+                    {sendError && (
+                        <div className="fb-send-error" role="alert">
+                            <AlertIcon size={16} />
+                            <span>{sendError}</span>
+                        </div>
+                    )}
+
+                    <div className="pe-actions fb-actions">
+                        <button type="button" className="btn btn-ghost" onClick={onBack} disabled={sending}>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            Back to Editing
+                        </button>
+                        <div className="fb-actions-right">
+                            <button type="button" className="btn btn-green fb-confirm" onClick={onConfirm} disabled={sending}>
+                                {sending
+                                    ? <span className="fb-spinner" aria-hidden="true"></span>
+                                    : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>}
+                                {sending ? 'Sending…' : 'Confirm & Submit'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
         function CourseEvaluationForm() {
             const [formData, setFormData] = useState(INITIAL);
             const [touched, setTouched] = useState({});
@@ -2240,6 +2438,8 @@ export async function loadResults(endpoint, key) {
             const [sending, setSending] = useState(false);
             const [sendError, setSendError] = useState('');
             const [step, setStep] = useState(0);
+            const [reviewing, setReviewing] = useState(false);
+            const reviewRef = useRef(null);
             const thanksRef = useRef(null);
             const formRef = useRef(null);
             const stepHeadRef = useRef(null);
@@ -2272,6 +2472,12 @@ export async function loadResults(endpoint, key) {
             useEffect(() => {
                 if (submitted && thanksRef.current) thanksRef.current.focus();
             }, [submitted]);
+            useEffect(() => {
+                if (!reviewing || !reviewRef.current) return;
+                const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                reviewRef.current.closest('.fb-review').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+                reviewRef.current.focus({ preventScroll: true });
+            }, [reviewing]);
 
             // ---- Steps ----
             const isStepValid = (i) => STEPS[i].fields.every((f) => !errors[f]);
@@ -2292,7 +2498,7 @@ export async function loadResults(endpoint, key) {
                 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 formRef.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
                 if (stepHeadRef.current) stepHeadRef.current.focus({ preventScroll: true });
-            }, [step]);
+            }, [step, reviewing]);
 
             async function handleSubmit(e) {
                 e.preventDefault();
@@ -2317,6 +2523,14 @@ export async function loadResults(endpoint, key) {
                     if (el) el.focus();
                     return;
                 }
+                // Everything is answered: show the student what they entered and ask them to confirm
+                setSendError('');
+                setReviewing(true);
+            }
+
+            // Sends the evaluation, only after the student has confirmed it on the review screen
+            async function confirmSubmit() {
+                if (sending) return;
                 const order = (list) => TOPIC_NAMES.filter((t) => list.includes(t));
                 const response = {
                     course: COURSE,
@@ -2366,6 +2580,7 @@ export async function loadResults(endpoint, key) {
                 setSubmitAttempted(false);
                 setSubmitted(null);
                 setSendError('');
+                setReviewing(false);
                 setStep(0);
             }
 
@@ -2484,6 +2699,17 @@ export async function loadResults(endpoint, key) {
             return (
                 <div className="fb-wrap">
                     <div className="fb-layout">
+                        {reviewing ? (
+                            <Review
+                                formData={formData}
+                                headRef={reviewRef}
+                                sending={sending}
+                                sendError={sendError}
+                                onConfirm={confirmSubmit}
+                                onBack={() => { setReviewing(false); setSendError(''); }}
+                                onEdit={(i) => { setReviewing(false); setSendError(''); setStep(i); }}
+                            />
+                        ) : (
                         <form className="pe-form fb-form" ref={formRef} noValidate onSubmit={handleSubmit} aria-label="Course evaluation">
                             <div className="fb-progress">
                                 <div className="fb-progress-top">
@@ -2788,7 +3014,7 @@ export async function loadResults(endpoint, key) {
                                             {sending
                                                 ? <span className="fb-spinner" aria-hidden="true"></span>
                                                 : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>}
-                                            {sending ? 'Sending…' : 'Submit Evaluation'}
+                                            {sending ? 'Sending…' : 'Review & Submit'}
                                         </button>
                                     ) : (
                                         // Looks disabled until the step is complete, but stays clickable so a click (or Enter) shows what is missing
@@ -2800,6 +3026,7 @@ export async function loadResults(endpoint, key) {
                                 </div>
                             </div>
                         </form>
+                        )}
 
                         <StatePanel formData={formData} errors={errors} answered={answered} total={required.length} />
                     </div>

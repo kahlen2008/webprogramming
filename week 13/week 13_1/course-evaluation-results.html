@@ -740,6 +740,11 @@
         .s-detail { font-size: 21px; color: var(--text-sub); line-height: 1.45; }
         .s-chip { font-size: 17px; font-weight: 700; padding: 4px 12px; border-radius: 999px; color: var(--c); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-strong); }
 
+        .s-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 40px 120px; border-radius: 20px; background: rgba(2, 6, 23, 0.55); border: 1px dashed var(--border-strong); }
+        .s-empty-title { font-family: var(--font-heading); font-size: 52px; font-weight: 800; color: #ffffff; }
+        .s-empty.is-good .s-empty-title { color: var(--emerald); }
+        .s-empty p { font-size: 26px; color: var(--text-sub); line-height: 1.45; max-width: 1000px; }
+
         /* Pace */
         .s-pace { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; flex: none; }
         .s-pace-stat { display: flex; flex-direction: column; gap: 2px; padding: 18px 26px; border-radius: 18px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); border-top: 5px solid var(--c); }
@@ -1761,13 +1766,14 @@
                     </div>
                 </div>
             );
-            const strengthCards = (strengths.length ? strengths : [...a.cats].sort((x, y) => y.avg - x.avg).slice(0, 3)).map((c) => (
+            // Only statements that really qualify: never pad the slide with the "next best" ones
+            const strengthCards = strengths.map((c) => (
                 <StatCard key={c.key} tone="good" stat={`${c.agree}%`} unit="agree" title={c.label} detail={`“${c.question}”`} chip={`Average ${fmt1(c.avg)} / 5`} />
             ));
             if (a.helpful[0] && a.helpful[0].count > 0) strengthCards.push(
                 <StatCard key="helpful" tone="good" stat={`${a.helpful[0].pct}%`} unit="chose it" title={a.helpful[0].label} detail="Picked most often as the part of the class that helped students learn the most." />
             );
-            const concernCards = (concerns.length ? concerns : [...a.cats].sort((x, y) => x.avg - y.avg).slice(0, 3)).map((c) => (
+            const concernCards = concerns.map((c) => (
                 <StatCard key={c.key} tone="concern" stat={fmt1(c.avg)} unit="/ 5 avg" title={c.label} detail={`“${c.question}”`} chip={`${c.disagree}% disagree · ${c.agree}% agree`} />
             ));
             if (a.changeThemes[0]) concernCards.push(
@@ -1822,8 +1828,18 @@
                     key: `areas-${k}`, kicker: `Ratings by area (${k + 1} of 2)`, title: `How students rated ${gs.map((g) => g.group).join(' and ')}`,
                     body: <div className="slide-body"><LikertLegend /><LikertChart cats={gs.flatMap((g) => g.items)} groups={gs} compact /></div>,
                 })),
-                { key: 'strengths', kicker: 'Strengths', title: 'What is working well', body: <div className="slide-body"><div className="s-cards">{strengthCards}</div></div> },
-                { key: 'concerns', kicker: 'Areas to improve', title: 'Where students want change', body: <div className="slide-body"><div className="s-cards">{concernCards}</div></div> },
+                { key: 'strengths', kicker: 'Strengths', title: 'What is working well', body: (
+                    <div className="slide-body">
+                        {strengthCards.length
+                            ? <div className="s-cards">{strengthCards}</div>
+                            : <div className="s-empty"><div className="s-empty-title">No clear strengths yet</div><p>No statement averaged 4.0 or higher with at least 70% of students agreeing{a.n < MIN_RELIABLE ? `. With only ${plural(a.n, 'response')} so far, this may change as more students answer.` : '.'}</p></div>}
+                    </div>) },
+                { key: 'concerns', kicker: 'Areas to improve', title: 'Where students want change', body: (
+                    <div className="slide-body">
+                        {concernCards.length
+                            ? <div className="s-cards">{concernCards}</div>
+                            : <div className="s-empty is-good"><div className="s-empty-title">No problem areas stood out</div><p>Every statement averaged 3.5 or higher, and none had 25% or more of students disagreeing{a.n < MIN_RELIABLE ? `. With only ${plural(a.n, 'response')} so far, this may change as more students answer.` : '.'}</p></div>}
+                    </div>) },
                 { key: 'pace', kicker: 'Pace & workload', title: 'Was the pace right?', body: (
                     <div className="slide-body">
                         <div className="s-pace">
@@ -2059,12 +2075,22 @@
         }
 
         // ---------- Lock screen: nothing on this page shows until the Sheet accepts the results key ----------
+        // The "Course Evaluation → Open Results Page" menu in the Google Sheet opens this page with #key=… in the link.
+        // Read it once, then remove it from the address bar so it is not left on screen or in the history.
+        function keyFromLink() {
+            const m = window.location.hash.match(/(?:^#|&)key=([^&]+)/);
+            if (!m) return '';
+            try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* ignore */ }
+            try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
+        }
+
         function LockScreen({ onUnlock }) {
+            const [linkKey] = useState(keyFromLink);
             const saved = store.get('eval-key', '');
-            const [key, setKey] = useState(saved);
+            const [key, setKey] = useState(linkKey || saved);
             const [show, setShow] = useState(false);
             const [remember, setRemember] = useState(!!saved);
-            const [busy, setBusy] = useState(!!saved);
+            const [busy, setBusy] = useState(!!(linkKey || saved));
             const [err, setErr] = useState('');
 
             async function tryKey(k) {
@@ -2079,8 +2105,8 @@
                     setBusy(false);
                 }
             }
-            // Signs straight in on the instructor's own device if they chose "Remember"
-            useEffect(() => { if (saved) tryKey(saved); }, []);
+            // Signs straight in when opened from the Sheet menu, or on a device where "Remember" was ticked
+            useEffect(() => { if (linkKey || saved) tryKey(linkKey || saved); }, []);
 
             return (
                 <section className="lock" aria-labelledby="lock-h">

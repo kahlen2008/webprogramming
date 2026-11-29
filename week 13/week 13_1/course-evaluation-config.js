@@ -233,7 +233,7 @@ window.EVAL_LIB = (function (C) {
             return {
                 course: C.course,
                 submittedAt: Number.isNaN(d.getTime()) ? '' : d.toISOString(),
-                anonymous: get('Student Name') === 'Anonymous' || !get('Student ID'),
+                anonymous: at('Anonymous') !== -1 ? get('Anonymous') === 'Yes' : (get('Student Name') === 'Anonymous' || !get('Student ID')),
                 name: null,
                 studentId: null,
                 rating: get('Overall (1-5)'),
@@ -307,7 +307,8 @@ window.EVAL_LIB = (function (C) {
             err.code = data.error;
             throw err;
         }
-        return data.responses;
+        // New script: a table of the readable columns. Older script: ready-made responses.
+        return Array.isArray(data.table) ? rowsToResponses(data.table) : (data.responses || []);
     }
 
     return { COLUMNS, toRow, toCSV, parseCSV, rowsToResponses, downloadCSV, loadLocal, saveLocal, submitToSheet, loadFromSheet, localDateTime, cleanText };
