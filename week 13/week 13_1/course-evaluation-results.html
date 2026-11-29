@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#090d16">
     <title>Course Evaluation Results — Week 13_1</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +43,7 @@
             --rose-line: rgba(244, 63, 94, 0.35);
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
-            --text-dim: #64748b;
+            --text-dim: #8b9bb2;   /* lifted so small labels pass 4.5:1 on the darkest and lightest card surfaces */
             --grid: rgba(255, 255, 255, 0.08);
             --axis: rgba(255, 255, 255, 0.22);
 
@@ -168,7 +169,7 @@
         .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #041324; }
         .btn-primary:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); }
         .btn-primary:disabled { background: rgba(255, 255, 255, 0.06); border-color: var(--border); color: var(--text-dim); }
-        .btn-green { background: linear-gradient(135deg, #059669, #34d399); color: #022c22; }
+        .btn-green { background: linear-gradient(135deg, #10b981, #34d399); color: #022c22; }
         .btn-green:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
         .btn-ghost { background: transparent; border-color: var(--border-strong); color: var(--text-sub); }
         .btn-ghost:hover:not(:disabled) { color: #ffffff; border-color: var(--blue-line); background: var(--blue-soft); }
@@ -242,9 +243,8 @@
         .tile-value { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; line-height: 1.15; color: #ffffff; }
         .tile-value small { font-size: var(--fs-sm); color: var(--text-dim); font-weight: 500; margin-left: 2px; }
         .tile-note { font-size: var(--fs-xs); color: var(--text-sub); }
-        .tile.is-hero .tile-value { font-size: 3rem; }
         .stars { color: var(--amber); letter-spacing: 1px; font-size: 0.9rem; }
-        .stars .off { color: rgba(255, 255, 255, 0.14); }
+        .stars .off { color: rgba(255, 255, 255, 0.4); }
 
         /* ---------- Findings ---------- */
         .findings { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -319,6 +319,8 @@
             font-size: var(--fs-xs); font-weight: 700; color: #ffffff; white-space: nowrap; overflow: visible;
         }
         .segbar-part:hover, .segbar-part:focus-visible { filter: brightness(1.15); outline: none; }
+        .segbar-part.on-light { color: #0b1220; }   /* 6:1+ on the light blue and light red */
+        .segbar-part.on-mid { color: #ffffff; }     /* 7.5:1 on the grey */
 
         /* Topics diverging */
         .tp { display: flex; flex-direction: column; gap: 6px; }
@@ -395,54 +397,439 @@
         .plan-remove:hover { color: var(--rose); background: var(--rose-soft); }
         .plan-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-        /* ---------- Presentation mode ---------- */
+        /* ---------- Polish: hero ---------- */
+        .hero-card {
+            position: relative; overflow: hidden;
+            display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 40px; align-items: center;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.14), transparent 55%),
+                linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.9));
+        }
+        .hero-main { display: flex; flex-direction: column; gap: 12px; }
+        .hero-kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); }
+        .hero-title { font-size: 2.6rem; }
+        .hero-desc { font-size: var(--fs-lg); max-width: 560px; }
+        .hero-steps { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .hero-steps li {
+            display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sub);
+            background: rgba(2, 6, 23, 0.45); border: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.45;
+        }
+        .hero-steps strong { display: block; color: var(--text-main); font-size: var(--fs-sm); }
+        .hero-step-num {
+            flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+            font-weight: 800; font-size: var(--fs-xs); color: #041324; background: linear-gradient(135deg, #38bdf8, #a78bfa);
+        }
+        .hero-privacy { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--text-sub); padding-top: 14px; border-top: 1px solid var(--border); }
+
+        /* ---------- Polish: loaded-source bar + sticky report bar ---------- */
+        .source-bar {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+            padding: 14px 18px; border-radius: var(--radius-sub); background: var(--bg-card); border: 1px solid var(--border);
+        }
+        .source-bar-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .source-dot { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--emerald); background: var(--emerald-soft); border: 1px solid var(--emerald-line); }
+        .source-bar.is-sample .source-dot { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
+        .source-bar-title { font-weight: 700; font-size: var(--fs-sm); }
+        .source-bar-sub { font-size: var(--fs-xs); color: var(--text-sub); }
+        .source-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .toolbar.report-bar {
+            position: sticky; top: 10px; z-index: 50;
+            padding: 8px 8px 8px 14px; border-radius: 14px;
+            background: rgba(9, 13, 22, 0.82); border: 1px solid var(--border-strong);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .jump { display: flex; gap: 2px; flex-wrap: wrap; }
+        .jump a {
+            padding: 7px 10px; border-radius: 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-sub); text-decoration: none;
+        }
+        .jump a:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+        .jump a.is-active { color: var(--blue); background: var(--blue-soft); }
+        .report-bar .btn { min-height: 36px; }
+        section.section-box { scroll-margin-top: 80px; }
+
+        /* ---------- Polish: section accents ---------- */
+        .section-box { position: relative; }
+        .section-box[data-accent="emerald"] .section-icon { color: var(--emerald); background: var(--emerald-soft); border-color: var(--emerald-line); }
+        .section-box[data-accent="amber"] .section-icon { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
+        .section-box[data-accent="purple"] .section-icon { color: var(--purple); background: var(--purple-soft); border-color: var(--purple-line); }
+        .section-box[data-accent="rose"] .section-icon { color: var(--rose); background: var(--rose-soft); border-color: var(--rose-line); }
+
+        /* ---------- Polish: stat tiles ---------- */
+        .tile { position: relative; overflow: hidden; padding: 18px 18px 16px; gap: 6px; }
+        .tile::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tile-accent, var(--blue)); opacity: 0.9; }
+        .tile-label { display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; }
+        .tile-label svg { color: var(--tile-accent, var(--blue)); }
+        .tile-value small { font-size: 1rem; }
+        .tile-meter { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; display: flex; gap: 2px; margin-top: auto; }
+        .tile-note { margin-bottom: 4px; }
+        .tile-meter i { display: block; height: 100%; }
+
+        /* ---------- Polish: findings grouped by tone ---------- */
+        .fgroups { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 16px; align-items: start; }
+        .fgroup { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .fgroup-head { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 700; padding: 0 2px 4px; }
+        .fgroup-head .count { margin-left: auto; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); font-weight: 500; }
+        .fgroup-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+        .fgroup.is-good .fgroup-dot { background: var(--emerald); }
+        .fgroup.is-concern .fgroup-dot { background: var(--amber); }
+        .fgroup.is-info .fgroup-dot { background: var(--blue); }
+        .fgroup .findings { grid-template-columns: 1fr; }
+        .finding { border-left-width: 3px; padding: 14px 16px 14px 14px; }
+        .finding.is-good { border-left-color: var(--emerald); }
+        .finding.is-concern { border-left-color: var(--amber); }
+        .finding.is-info { border-left-color: var(--blue); }
+        .finding-icon { display: none; }
+        .finding-title { font-size: 0.95rem; line-height: 1.4; margin-top: 3px; }
+
+        /* ---------- Polish: comments ---------- */
+        .cm-wrap { display: flex; flex-direction: column; gap: 18px; }
+        .cm-q { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        .cm-q-btn {
+            display: flex; align-items: center; gap: 10px; padding: 12px 14px; text-align: left;
+            border-radius: var(--radius-sub); border: 1px solid var(--border); background: var(--bg-inset); color: var(--text-sub);
+            font-size: var(--fs-sm); font-weight: 600; transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+        .cm-q-btn:hover { color: #ffffff; border-color: var(--border-strong); }
+        .cm-q-btn[aria-pressed="true"] { color: #ffffff; border-color: var(--purple-line); background: linear-gradient(160deg, var(--purple-soft), rgba(2, 6, 23, 0.6)); }
+        .cm-q-icon { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.05); color: var(--text-sub); }
+        .cm-q-btn[aria-pressed="true"] .cm-q-icon { background: var(--purple-soft); color: var(--purple); }
+        .cm-q-label { flex: 1; min-width: 0; line-height: 1.3; }
+        .cm-q-count { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); }
+        .cm-q-btn[aria-pressed="true"] .cm-q-count { color: var(--purple); }
+
+        .cm-body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+        .cm-side {
+            display: flex; flex-direction: column; gap: 6px; padding: 14px; position: sticky; top: 80px;
+            border-radius: var(--radius-sub); background: var(--bg-inset); border: 1px solid var(--border);
+        }
+        .cm-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 40px; border-radius: var(--radius-btn); border: 1px solid var(--border-strong); background: rgba(2, 6, 23, 0.6); color: var(--text-dim); margin-bottom: 8px; }
+        .cm-search:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-soft); }
+        .cm-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: var(--fs-sm); min-height: 38px; }
+        .cm-side-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); padding: 4px 4px 2px; }
+        .cm-all, .theme {
+            display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 8px 10px; text-align: left;
+            border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-sub); font-size: var(--fs-sm); font-weight: 600;
+        }
+        .cm-all { flex-direction: row; justify-content: space-between; }
+        .cm-all:hover, .theme:hover { background: rgba(255, 255, 255, 0.04); color: #ffffff; }
+        .cm-all[aria-pressed="true"], .theme[aria-pressed="true"] { background: var(--purple-soft); border-color: var(--purple-line); color: #ffffff; }
+        .theme span { margin-left: 0; font-family: inherit; }
+        .theme-top { display: flex; justify-content: space-between; gap: 8px; }
+        .theme .cm-row-count { font-family: var(--font-mono); }
+        .cm-row-count { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-dim); font-weight: 500; }
+        .theme-track { display: block; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+        .theme-track i { display: block; height: 100%; border-radius: 999px; background: var(--purple); opacity: 0.75; }
+        .theme[aria-pressed="true"] .theme-track i { opacity: 1; }
+        .cm-side .hint { padding: 6px 4px 0; }
+
+        .cm-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .cm-main-head { display: flex; flex-direction: column; gap: 2px; }
+        .cm-question { font-size: var(--fs-lg); }
+        .cm-list { max-height: 640px; gap: 10px; }
+        .cm {
+            position: relative; padding: 16px 16px 12px 44px; border-radius: var(--radius-sub); gap: 10px;
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.45), rgba(2, 6, 23, 0.6)); border: 1px solid var(--border);
+            justify-content: space-between; transition: border-color 0.15s;
+        }
+        .cm:hover { border-color: var(--purple-line); }
+        .cm::before {
+            content: '\201C'; position: absolute; left: 14px; top: 6px;
+            font-family: Georgia, serif; font-size: 2.4rem; line-height: 1; color: var(--purple); opacity: 0.55;
+        }
+        .cm-text { font-size: 0.95rem; line-height: 1.55; color: var(--text-main); }
+        .cm-meta { gap: 8px; flex-wrap: wrap; }
+        .cm-rating { display: inline-flex; align-items: baseline; gap: 1px; padding: 2px 8px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; border: 1px solid; }
+        .cm-rating small { font-weight: 500; }
+        .cm-rating.is-hi { color: var(--emerald); background: var(--emerald-soft); border-color: var(--emerald-line); }
+        .cm-rating.is-mid { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
+        .cm-rating.is-lo { color: var(--rose); background: var(--rose-soft); border-color: var(--rose-line); }
+        .cm-dup { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-main); font-weight: 600; font-size: var(--fs-xs); color: var(--purple); background: var(--purple-soft); border: 1px solid var(--purple-line); border-radius: 999px; padding: 2px 9px; margin-left: 0; }
+
+        /* ---------- Polish: action plan ---------- */
+        .plan-summary {
+            display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 20px; align-items: center;
+            padding: 16px 18px; border-radius: var(--radius-sub);
+            background: linear-gradient(160deg, var(--emerald-soft), rgba(2, 6, 23, 0.6)); border: 1px solid var(--emerald-line);
+        }
+        .plan-summary-main { display: flex; align-items: center; gap: 12px; font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.35; }
+        .plan-summary-main strong { color: var(--text-main); }
+        .plan-summary-num { font-family: var(--font-heading); font-size: 2.4rem; font-weight: 800; line-height: 1; color: var(--emerald); }
+        .plan-summary-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+        .plan-summary-hint { grid-column: 1 / -1; display: flex; gap: 8px; align-items: flex-start; font-size: var(--fs-xs); color: var(--text-sub); padding-top: 12px; border-top: 1px solid var(--emerald-line); }
+        .plan-summary-hint svg { flex: none; margin-top: 2px; color: var(--emerald); }
+
+        .plan-group { display: flex; flex-direction: column; gap: 10px; }
+        .plan-group-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 4px 2px 0; }
+        .plan-group-head h3 { font-size: var(--fs-base); display: flex; align-items: center; gap: 8px; }
+        .plan-group-head h3::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+        .plan-group.is-keep .plan-group-head h3::before { background: var(--emerald); }
+        .plan-group.is-custom .plan-group-head h3::before { background: var(--blue); }
+        .plan-group-head p { font-size: var(--fs-xs); color: var(--text-dim); }
+
+        .plan { gap: 8px; }
+        .plan-item {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start;
+            padding: 14px 16px; border-radius: var(--radius-sub); background: var(--bg-inset); border: 1px solid var(--border);
+            transition: border-color 0.15s, opacity 0.15s;
+        }
+        .plan-item::before { content: none; }
+        .plan-item:hover, .plan-item:focus-within { border-color: var(--border-strong); }
+        .plan-item.is-off { opacity: 1; }
+        .plan-item.is-off .plan-main { opacity: 0.75; }
+        .plan-item.is-off .plan-text { text-decoration: line-through; text-decoration-color: var(--text-dim); }
+        .plan-num {
+            width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; margin-top: 2px;
+            font-size: var(--fs-xs); font-weight: 800; color: #022c22; background: linear-gradient(135deg, #34d399, #10b981);
+        }
+        .plan-item.is-off .plan-num { background: rgba(255, 255, 255, 0.06); color: var(--text-dim); }
+        .plan-main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+        .plan-tag { margin-top: 0; font-size: 0.64rem; padding: 2px 8px; }
+        .plan-text { margin-left: -10px; width: calc(100% + 10px); font-size: 0.98rem; font-weight: 600; padding: 6px 10px; resize: none; min-height: 0; }
+        .plan-why { display: flex; gap: 6px; align-items: flex-start; padding: 0; font-size: var(--fs-xs); color: var(--text-sub); line-height: 1.45; }
+        .plan-why svg { flex: none; margin-top: 1px; color: var(--text-dim); }
+        .plan-why-label { font-weight: 700; color: var(--text-sub); }
+        .plan-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+        .plan-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--fs-xs); font-weight: 600; color: var(--text-sub); white-space: nowrap; }
+        .plan-item .plan-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+        .plan-switch-track { position: relative; width: 36px; height: 20px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); transition: background 0.15s; flex: none; }
+        .plan-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; transition: transform 0.15s; }
+        .plan-switch input:checked + .plan-switch-track { background: #10b981; }
+        .plan-switch input:checked + .plan-switch-track::after { transform: translateX(16px); }
+        .plan-switch input:focus-visible + .plan-switch-track { outline: 2px solid var(--blue); outline-offset: 2px; }
+        .plan-switch-label { min-width: 58px; }
+        .plan-remove { display: inline-flex; align-items: center; gap: 4px; }
+        .plan-actions { padding-top: 4px; }
+        .plan-tag[data-area="custom"] { color: var(--blue); border-color: var(--blue-line); background: var(--blue-soft); }
+
+        .plan-tag[data-area="improve"] { color: var(--amber); border-color: var(--amber-line); background: var(--amber-soft); }
+        .plan-tag[data-area="pace"] { color: var(--rose); border-color: var(--rose-line); background: var(--rose-soft); }
+        .plan-tag[data-area="topics"] { color: var(--blue); border-color: var(--blue-line); background: var(--blue-soft); }
+        .plan-tag[data-area="new content"] { color: var(--purple); border-color: var(--purple-line); background: var(--purple-soft); }
+        .plan-tag[data-area="keep"] { color: var(--emerald); border-color: var(--emerald-line); background: var(--emerald-soft); }
+
+        /* ---------- Lock screen ---------- */
+        .lock {
+            max-width: 520px; margin: 8px auto 0; padding: 36px 32px; text-align: center;
+            display: flex; flex-direction: column; align-items: center; gap: 14px;
+            background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-card);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+        .lock-icon { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-line); }
+        .lock h2 { font-size: var(--fs-xl); }
+        .lock-sub { color: var(--text-sub); font-size: var(--fs-sm); max-width: 380px; }
+        .lock-form { display: flex; gap: 10px; width: 100%; margin-top: 6px; }
+        .lock-input { flex: 1; display: flex; align-items: center; min-width: 0; background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: var(--radius-btn); }
+        .lock-input:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+        .lock-input input { flex: 1; min-width: 0; min-height: 42px; padding: 0 12px; background: transparent; border: 0; outline: none; font-family: var(--font-mono); font-size: var(--fs-sm); }
+        .lock-show { background: transparent; border: 0; color: var(--text-sub); font-size: var(--fs-xs); font-weight: 700; padding: 0 12px; min-height: 42px; }
+        .lock-show:hover { color: #ffffff; }
+        .lock .notice { width: 100%; text-align: left; }
+        .lock-note { font-size: var(--fs-xs); color: var(--text-sub); padding-top: 14px; border-top: 1px solid var(--border); width: 100%; }
+        @media (max-width: 480px) { .lock { padding: 28px 18px; } .lock-form { flex-direction: column; } }
+
+        /* ---------- Presentation mode ----------
+           Every slide is laid out on a fixed 1600 × 900 (16:9) canvas, then scaled to fit the screen,
+           so it looks the same on a laptop and on the classroom projector and always fills the space. */
         .deck {
-            position: fixed; inset: 0; z-index: 1500; background: #070b14;
+            position: fixed; inset: 0; z-index: 1500; background: #05080f;
             display: flex; flex-direction: column;
         }
-        .deck-stage { flex: 1; display: grid; place-items: center; padding: 3vh 5vw 1vh; overflow: hidden; }
-        /* Text scales with the screen height, so the slide does too (no fixed max-height) */
+        .deck-stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+        .slide-frame { position: relative; flex: none; }
         .slide {
-            width: min(1680px, 100%); height: 100%;
-            display: flex; flex-direction: column; gap: 3vh;
-            background: linear-gradient(160deg, #0f172a, #0b1120); border: 1px solid var(--border); border-radius: 24px;
-            padding: clamp(24px, 4vh, 48px) clamp(24px, 4vw, 64px); overflow: auto;
+            position: absolute; top: 0; left: 0; width: 1600px; height: 900px; transform-origin: 0 0;
+            display: flex; flex-direction: column; gap: 26px;
+            padding: 56px 72px 0; overflow: auto; font-size: 24px; line-height: 1.4;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.10), transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.10), transparent 45%),
+                linear-gradient(160deg, #0f172a, #0a101e);
+            border: 1px solid var(--border); border-radius: 28px;
         }
         .slide:focus { outline: none; }
-        .slide-kicker { font-size: clamp(0.8rem, 1.4vh, 1rem); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
-        .slide-title { font-size: clamp(1.8rem, 4.6vh, 3rem); letter-spacing: -0.02em; }
-        .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; font-size: clamp(1rem, 2.1vh, 1.35rem); }
-        .slide .tiles { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-        .slide .tile-value { font-size: clamp(2rem, 6vh, 3.6rem); }
-        .slide .tile-label { font-size: clamp(0.8rem, 1.6vh, 1rem); }
-        .slide .tile-note { font-size: clamp(0.75rem, 1.5vh, 0.95rem); }
-        .slide .finding-title { font-size: clamp(1rem, 2.1vh, 1.3rem); }
-        .slide .finding-detail { font-size: clamp(0.9rem, 1.8vh, 1.1rem); }
-        .slide .lk-label, .slide .hb-label, .slide .tp-name { font-size: clamp(0.85rem, 1.8vh, 1.1rem); }
-        .slide-list { list-style: none; display: flex; flex-direction: column; gap: 1.6vh; }
-        .slide-list li { display: flex; gap: 14px; align-items: flex-start; line-height: 1.45; }
-        .slide-num { flex: none; width: 2em; height: 2em; border-radius: 50%; display: grid; place-items: center; font-size: 0.8em; font-weight: 700; background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-line); }
-        .quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vh 2vw; }
-        .quote { border-left: 3px solid var(--blue-line); padding: 1.2vh 1.4vw; background: rgba(255, 255, 255, 0.03); border-radius: 0 10px 10px 0; }
-        .quote p { font-size: clamp(0.95rem, 2vh, 1.25rem); line-height: 1.5; }
-        .quote cite { display: block; margin-top: 0.8vh; font-style: normal; font-size: clamp(0.75rem, 1.5vh, 0.9rem); color: var(--text-dim); }
-        .slide-center { text-align: center; align-items: center; }
-        .big-number { font-family: var(--font-heading); font-size: clamp(3rem, 12vh, 7rem); font-weight: 800; line-height: 1; color: #ffffff; }
+        /* No orphan words: headings are balanced, everything else wraps so the last line never holds a single word */
+        .slide, .slide * { text-wrap: pretty; }
+        .slide h2, .slide h3, .slide-title, .s-hero, .s-title, .s-headline, .finding-title, .s-action-text, .big-number { text-wrap: balance; }
+        .slide-head { display: flex; flex-direction: column; gap: 8px; flex: none; }
+        .slide-kicker { font-size: 18px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
+        .slide-title { font-size: 52px; letter-spacing: -0.02em; line-height: 1.12; }
+        .slide-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 22px; padding-bottom: 26px; }
+        .slide-foot {
+            flex: none; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+            height: 58px; border-top: 1px solid var(--border); font-size: 16px; color: var(--text-sub);
+        }
+        .slide-foot .is-sample { color: var(--amber); font-weight: 700; }
+        .slide-center { text-align: center; align-items: center; justify-content: center; }
+
+        /* Title slide */
+        .s-title-slide { flex-direction: row; align-items: center; gap: 64px; }
+        .s-title-main { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+        .s-hero {
+            font-size: 104px; line-height: 1.02; letter-spacing: -0.03em; font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 45%, #93c5fd); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .s-lead { font-size: 32px; color: var(--text-sub); line-height: 1.35; }
+        .s-meta { font-size: 22px; color: var(--text-sub); }
+        .s-title-stats { flex: none; width: 400px; display: flex; flex-direction: column; gap: 18px; }
+        .s-mini { display: flex; flex-direction: column; gap: 2px; padding: 24px 28px; border-radius: 22px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); border-left: 6px solid var(--c, var(--blue)); }
+        .s-mini.is-blue { --c: var(--blue); } .s-mini.is-amber { --c: var(--amber); } .s-mini.is-emerald { --c: var(--emerald); }
+        .s-mini-num { font-family: var(--font-heading); font-size: 76px; font-weight: 800; line-height: 1; color: #ffffff; }
+        .s-mini-num small { font-size: 32px; color: var(--text-sub); font-weight: 600; margin-left: 4px; }
+        .s-mini-label { font-size: 20px; color: var(--text-sub); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+
+        /* At a glance */
+        .slide .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; flex: none; }
+        .slide .tile { padding: 26px 26px 24px; gap: 10px; border-radius: 20px; }
+        .slide .tile::before { height: 5px; }
+        .slide .tile-label { font-size: 16px; }
+        .slide .tile-label svg { width: 18px; height: 18px; }
+        .slide .tile-value { font-size: 78px; line-height: 1; }
+        .slide .tile-value small { font-size: 28px; }
+        .slide .tile-note { font-size: 18px; }
+        .slide .stars { font-size: 26px; }
+        .slide .tile-meter { height: 10px; }
+        .s-row { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .s-panel { display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; border-radius: 20px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); min-height: 0; }
+        .s-panel.is-headline { border-left: 6px solid var(--emerald); }
+        .s-panel-title { font-size: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-sub); }
+        .s-panel-title span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+        .s-headline { font-family: var(--font-heading); font-size: 38px; font-weight: 700; line-height: 1.2; color: #ffffff; }
+        .s-panel-text { font-size: 22px; color: var(--text-sub); line-height: 1.45; }
+        .s-areas { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+        .s-area { display: grid; grid-template-columns: 300px minmax(0, 1fr) 60px; gap: 18px; align-items: center; font-size: 23px; }
+        .s-area-track { height: 22px; border-radius: 0 6px 6px 0; background: rgba(255, 255, 255, 0.06); border-left: 2px solid var(--axis); overflow: hidden; }
+        .s-area-track i { display: block; height: 100%; background: var(--series-1); border-radius: 0 6px 6px 0; }
+        .s-area b { font-family: var(--font-mono); font-size: 24px; text-align: right; }
+
+        /* Key findings: 2 × 3 grid that fills the slide */
+        .slide .findings { flex: 1; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 18px; }
+        .slide .finding { padding: 16px 26px; border-left-width: 6px; border-radius: 18px; align-items: center; min-height: 0; overflow: hidden; }
+        .slide .finding-kind { font-size: 15px; }
+        .slide .finding-title { font-size: 25px; line-height: 1.22; margin-top: 2px; }
+        .slide .finding-detail { font-size: 18px; line-height: 1.4; margin-top: 4px; }
+
+        /* Likert: rows share the height */
+        .slide .legend { font-size: 18px; gap: 8px 26px; flex: none; }
+        .slide .swatch { width: 16px; height: 16px; border-radius: 4px; }
+        .slide .lk { flex: 1; min-height: 0; gap: 0; }
+        .slide .lk-group { font-size: 17px; margin-top: 14px; padding-bottom: 4px; border-bottom: 1px solid var(--border); flex: none; }
+        .slide .lk-group:first-child { margin-top: 0; }
+        .slide .lk-group span { font-size: 17px; }
+        .slide .lk-row { flex: 1; min-height: 0; grid-template-columns: 330px 70px minmax(0, 1fr) 70px 64px; gap: 16px; grid-template-areas: none; }
+        .slide .lk-label { font-size: 25px; white-space: nowrap; }
+        .slide .lk-pct { display: block; font-size: 19px; }
+        .slide .lk-avg { font-size: 23px; }
+        .slide .lk-track { height: 36px; }
+        .slide .seg.is-first { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+        .slide .seg.is-last { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+
+        /* Strengths / areas to improve: big-number cards */
+        .s-cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 18px; }
+        .s-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .s-card { display: flex; align-items: center; gap: 30px; padding: 26px 32px; border-radius: 20px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); border-left: 6px solid var(--c); min-height: 0; }
+        .s-card.is-good { --c: var(--emerald); } .s-card.is-concern { --c: var(--amber); }
+        .s-stat { flex: none; width: 190px; display: flex; flex-direction: column; }
+        .s-num { font-family: var(--font-heading); font-size: 84px; font-weight: 800; line-height: 1; color: var(--c); letter-spacing: -0.02em; }
+        .s-unit { font-size: 18px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 6px; }
+        .s-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+        .s-title { font-family: var(--font-heading); font-size: 32px; font-weight: 700; line-height: 1.2; color: #ffffff; }
+        .s-detail { font-size: 21px; color: var(--text-sub); line-height: 1.45; }
+        .s-chip { font-size: 17px; font-weight: 700; padding: 4px 12px; border-radius: 999px; color: var(--c); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-strong); }
+
+        /* Pace */
+        .s-pace { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; flex: none; }
+        .s-pace-stat { display: flex; flex-direction: column; gap: 2px; padding: 18px 26px; border-radius: 18px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); border-top: 5px solid var(--c); }
+        .s-pace-num { font-family: var(--font-heading); font-size: 64px; font-weight: 800; line-height: 1; color: #ffffff; }
+        .s-pace-label { display: flex; align-items: center; gap: 10px; font-size: 20px; color: var(--text-sub); }
+        .s-pace-label i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+        .slide .segbar { height: 44px; gap: 3px; flex: none; }
+        .slide .segbar-part { font-size: 19px; padding: 0 14px; border-radius: 6px; }
+        .slide .segbar + .legend { display: none; }
+        .s-fill { flex: 1; min-height: 0; gap: 18px; }
+        .slide .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .slide .card { padding: 22px 28px; gap: 12px; border-radius: 18px; min-height: 0; background: rgba(2, 6, 23, 0.55); }
+        .slide .card-title { font-size: 23px; display: flex; align-items: baseline; gap: 12px; }
+        .s-card-sub { font-family: var(--font-main); font-size: 18px; font-weight: 500; color: var(--text-sub); }
+        .slide .card .hb { flex: 1; justify-content: space-around; }
+
+        /* Bars (difficulty, study time, what helped) */
+        .slide .hb { flex: 1; min-height: 0; gap: 0; justify-content: space-around; }
+        .slide .hb-row { grid-template-columns: 420px minmax(0, 1fr); gap: 20px; }
+        .slide .card .hb-row { grid-template-columns: 200px minmax(0, 1fr); }
+        .slide .hb-label { font-size: 24px; }
+        .slide .card .hb-label { font-size: 21px; }
+        .slide .hb-track { height: 40px; gap: 14px; }
+        .slide .hb-bar { height: 36px; border-radius: 0 6px 6px 0; }
+        .slide .card .hb-track { height: 30px; }
+        .slide .card .hb-bar { height: 26px; }
+        .slide .hb-val { font-size: 20px; }
+        .slide .card .hb-val { font-size: 17px; }
+        .s-note { font-size: 20px; color: var(--text-sub); flex: none; }
+
+        /* Topics */
+        .slide .tp { flex: 1; min-height: 0; gap: 0; justify-content: space-between; }
+        .slide .tp-head { grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1fr); font-size: 17px; }
+        .slide .tp-row { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 330px minmax(0, 1fr); }
+        .slide .tp-side { height: 30px; gap: 10px; }
+        .slide .tp-bar { height: 26px; }
+        .slide .tp-side.is-left .tp-bar { border-radius: 6px 0 0 6px; }
+        .slide .tp-side.is-right .tp-bar { border-radius: 0 6px 6px 0; }
+        .slide .tp-num { font-size: 18px; }
+        .slide .tp-name { font-size: 21px; white-space: nowrap; display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+        .slide .tp-name small { display: inline; font-size: 15px; color: var(--text-sub); }
+
+        /* Student voices */
+        .quote-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 18px; }
+        .quote {
+            position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+            padding: 24px 32px 24px 78px; border-radius: 20px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); border-left: 6px solid var(--c, var(--blue));
+        }
+        .quote.is-best { --c: var(--emerald); } .quote.is-improve { --c: var(--amber); }
+        .quote::before { content: '\201C'; position: absolute; left: 24px; top: 14px; font-family: Georgia, serif; font-size: 80px; line-height: 1; color: var(--c, var(--blue)); opacity: 0.8; }
+        .quote p { font-size: 26px; line-height: 1.4; color: var(--text-main); }
+        .quote cite { font-style: normal; font-size: 17px; font-weight: 600; color: var(--text-sub); }
+
+        /* Action plan */
+        .s-actions { list-style: none; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 18px; }
+        .s-action { display: flex; align-items: center; gap: 22px; padding: 24px 28px; border-radius: 20px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border); min-height: 0; }
+        .s-action-num { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: #022c22; background: linear-gradient(135deg, #34d399, #10b981); }
+        .s-action-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+        .slide .plan-tag { font-size: 14px; padding: 3px 12px; }
+        .s-action-text { font-size: 25px; font-weight: 600; line-height: 1.35; color: #ffffff; }
+        .s-action-why { font-size: 18px; color: var(--text-sub); line-height: 1.4; }
+
+        /* Thank you */
+        .s-thanks { gap: 26px; }
+        .big-number { font-family: var(--font-heading); font-size: 150px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: #ffffff; }
+        .s-thanks-chips { display: flex; gap: 14px; margin-top: 14px; }
+        .s-thanks-chips span { font-size: 22px; font-weight: 600; padding: 10px 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-strong); color: var(--text-main); }
+
         .deck-bar {
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
-            padding: 10px 5vw 16px; color: var(--text-sub); font-size: var(--fs-sm);
+            padding: 8px 24px 12px; color: var(--text-sub); font-size: var(--fs-sm); flex: none;
         }
         .deck-dots { display: flex; gap: 6px; flex-wrap: wrap; }
         .deck-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); border: 0; padding: 0; }
         .deck-dot[aria-current="true"] { background: var(--blue); width: 22px; border-radius: 999px; }
         .deck-controls { display: flex; gap: 8px; align-items: center; }
+        .deck:fullscreen .deck-bar { opacity: 0; transition: opacity 0.2s; }
+        .deck:fullscreen .deck-bar:hover, .deck:fullscreen .deck-bar:focus-within { opacity: 1; }
 
         /* ---------- Responsive ---------- */
         @media (max-width: 1100px) {
             .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .jump { display: none; }
         }
         @media (max-width: 900px) {
-            .grid-2, .findings, .cm-list { grid-template-columns: 1fr; }
+            .grid-2, .findings, .cm-list, .fgroups { grid-template-columns: 1fr; }
+            .cm-body { grid-template-columns: 1fr; }
+            .cm-side { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cm-side > .cm-search, .cm-side > .cm-side-title, .cm-side > .cm-all, .cm-side > .hint { grid-column: 1 / -1; }
+            .hero-card { grid-template-columns: 1fr; }
             .lk-row, .lk-head { grid-template-columns: 130px 36px minmax(0, 1fr) 36px 38px; gap: 6px; }
             .quote-grid { grid-template-columns: 1fr; }
         }
@@ -464,8 +851,15 @@
             .hb-row { grid-template-columns: 1fr; gap: 4px; }
             .tp-row, .tp-head { grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); }
             .card { padding: 14px; }
-            .plan-item { grid-template-columns: auto minmax(0, 1fr); }
-            .plan-tag { display: none; }
+            .plan-item { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; }
+            .plan-side { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
+            .plan-summary { grid-template-columns: 1fr; }
+            .plan-summary-tags { justify-content: flex-start; }
+            .cm-q { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cm-q-btn { padding: 10px; gap: 8px; }
+            .cm-q-icon { display: none; }
+            .toolbar.report-bar { top: 6px; }
+            .report-bar .btn span.lbl { display: none; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
@@ -478,6 +872,12 @@
                 --bg-body: #ffffff; --bg-card: #ffffff; --bg-card-sub: #ffffff; --bg-inset: #f8fafc; --surface-chart: #ffffff;
                 --border: #e2e8f0; --border-strong: #cbd5e1; --text-main: #0f172a; --text-sub: #475569; --text-dim: #64748b;
                 --axis: #94a3b8; --div-mid: #cbd5e1;
+                --text-dim: #5b6b80;
+                --blue: #0369a1; --blue-soft: #e0f2fe; --blue-line: #7dd3fc;
+                --emerald: #047857; --emerald-soft: #d1fae5; --emerald-line: #6ee7b7;
+                --amber: #92400e; --amber-soft: #fef3c7; --amber-line: #fcd34d;
+                --rose: #be123c; --rose-soft: #ffe4e6; --rose-line: #fda4af;
+                --purple: #7e22ce; --purple-soft: #f3e8ff; --purple-line: #d8b4fe;
             }
             body { background: #ffffff; padding: 0; }
             h1, h2, h3, h4 { color: #0f172a; }
@@ -493,6 +893,21 @@
             .hero-card { background: #ffffff; }
             .tile-value, .big-number, .loaded strong { color: #0f172a; }
             .cm mark { background: #ede9fe; color: #4c1d95; }
+            .segbar-part.on-mid { color: #0f172a; }
+            .cm-q-btn, .cm-q-btn[aria-pressed="true"] { background: #ffffff; color: #0f172a; }
+            .cm-q-btn:not([aria-pressed="true"]) { display: none; }
+            .cm-q-btn[aria-pressed="true"] .cm-q-icon { background: var(--purple-soft); }
+            .cm::before { color: #7e22ce; }
+            .source-bar, .hero-steps, .plan-switch, .cm-side, .cm-search { display: none !important; }
+            .cm-body { grid-template-columns: 1fr; }
+            .cm, .plan-summary { background: #ffffff; }
+            .plan-num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .hero-card { display: block; }
+            .hero-privacy { margin-top: 12px; }
+            .tile.is-hero { background: #f8fafc; }
+            .hero-desc { color: #475569; }
+            .plan-item::before { color: #0f172a; }
+            .tile::before, .finding, .plan-tag, .tile-meter i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .seg, .tp-bar, .hb-bar, .segbar-part, .swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
@@ -513,12 +928,22 @@
         </nav>
 
         <header class="hero-card">
-            <h1 class="hero-title">Course Evaluation Results</h1>
-            <p class="hero-desc">
-                Every response to the course evaluation, analysed: ratings for each part of the course, pace and workload,
-                topics, what helped students most and what they said in their own words. The page turns the numbers into key
-                findings and a draft action plan for next semester, and can present them as slides in class or print them as a report.
-                Student names and IDs are never shown here.
+            <div class="hero-main">
+                <span class="hero-kicker" id="hero-kicker">Course Evaluation</span>
+                <h1 class="hero-title">Course Evaluation Results</h1>
+                <p class="hero-desc">
+                    Every answer from the evaluation form, turned into key findings and an action plan for next semester,
+                    ready to present in class or print as a report.
+                </p>
+            </div>
+            <ol class="hero-steps" aria-label="How it works">
+                <li><span class="hero-step-num">1</span><span><strong>Collect</strong>Students submit the form; answers go to the Google Sheet.</span></li>
+                <li><span class="hero-step-num">2</span><span><strong>Analyse</strong>Ratings, pace, topics and comments are summarised here.</span></li>
+                <li><span class="hero-step-num">3</span><span><strong>Act</strong>Present the findings and agree the changes for next semester.</span></li>
+            </ol>
+            <p class="hero-privacy">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                Student names and IDs are never shown on this page.
             </p>
         </header>
 
@@ -806,6 +1231,16 @@
             if (name === 'x') return <svg {...p}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>;
             if (name === 'left') return <svg {...p}><polyline points="15 18 9 12 15 6"></polyline></svg>;
             if (name === 'right') return <svg {...p}><polyline points="9 18 15 12 9 6"></polyline></svg>;
+            if (name === 'users') return <svg {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>;
+            if (name === 'star') return <svg {...p}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>;
+            if (name === 'heart') return <svg {...p}><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>;
+            if (name === 'clock') return <svg {...p}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+            if (name === 'lock') return <svg {...p}><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>;
+            if (name === 'thumb') return <svg {...p}><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>;
+            if (name === 'tool') return <svg {...p}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>;
+            if (name === 'bulb') return <svg {...p}><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>;
+            if (name === 'search') return <svg {...p}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>;
+            if (name === 'edit') return <svg {...p}><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>;
             if (name === 'expand') return <svg {...p}><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>;
             return null;
         }
@@ -815,9 +1250,9 @@
             return <span className="stars" aria-hidden="true">{'★'.repeat(full)}<span className="off">{'★'.repeat(5 - full)}</span></span>;
         }
 
-        function Section({ icon, title, sub, children, right, id }) {
+        function Section({ icon, title, sub, children, right, id, accent }) {
             return (
-                <section className="section-box" aria-labelledby={`${id}-h`} id={id}>
+                <section className="section-box" aria-labelledby={`${id}-h`} id={id} data-accent={accent}>
                     <div className="section-head">
                         <div className="section-title-wrap">
                             <div className="section-icon"><Icon name={icon} size={20} /></div>
@@ -983,7 +1418,7 @@
                             const idx = items.indexOf(it);
                             const dark = colors[idx] === 'var(--div-mid)';
                             return (
-                                <span key={it.value} className="segbar-part" style={{ flex: `${share} 1 0`, background: colors[idx], color: dark ? '#ffffff' : '#ffffff' }} {...tip(it.label, `${plural(it.count, 'student')} (${Math.round(share)}%)`)}>
+                                <span key={it.value} className={`segbar-part ${dark ? 'on-mid' : 'on-light'}`} style={{ flex: `${share} 1 0`, background: colors[idx] }} {...tip(it.label, `${plural(it.count, 'student')} (${Math.round(share)}%)`)}>
                                     {share >= 12 ? `${Math.round(share)}%` : ''}
                                 </span>
                             );
@@ -1034,35 +1469,61 @@
             );
         }
 
+        function FindingGroups({ list }) {
+            const groups = [
+                { tone: 'good', title: 'What’s Working' },
+                { tone: 'concern', title: 'Needs Attention' },
+                { tone: 'info', title: 'Other Insights' },
+            ].map((g) => ({ ...g, items: list.filter((f) => f.tone === g.tone) })).filter((g) => g.items.length);
+            return (
+                <div className="fgroups" style={{ '--cols': groups.length }}>
+                    {groups.map((g) => (
+                        <div key={g.tone} className={`fgroup is-${g.tone}`}>
+                            <h3 className="fgroup-head"><span className="fgroup-dot" aria-hidden="true"></span>{g.title}<span className="count">{g.items.length}</span></h3>
+                            <ul className="findings">{g.items.map((f, k) => <Finding key={k} f={['Strength', 'Needs attention'].includes(f.kind) ? { ...f, kind: 'Statement' } : f} />)}</ul>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
         function Tiles({ a, classSize }) {
             const rate = classSize > 0 ? pct(a.n, classSize) : null;
             const fast = a.paceBy['Too Fast'], right = a.paceBy['Just Right'];
+            const slow = a.paceBy['Too Slow'];
+            const Meter = ({ parts }) => (
+                <span className="tile-meter" aria-hidden="true">{parts.filter((x) => x[0] > 0).map(([w, c], k) => <i key={k} style={{ width: `${w}%`, background: c }}></i>)}</span>
+            );
             return (
                 <div className="tiles">
-                    <div className="tile is-hero">
-                        <span className="tile-label">Responses</span>
+                    <div className="tile is-hero" style={{ '--tile-accent': 'var(--blue)' }}>
+                        <span className="tile-label"><Icon name="users" size={14} />Responses</span>
                         <span className="tile-value">{a.n}{classSize > 0 && <small>/ {classSize}</small>}</span>
                         <span className="tile-note">{rate !== null ? `${rate}% response rate` : `${a.anonymousPct}% anonymous`}</span>
+                        {rate !== null && <Meter parts={[[Math.min(100, rate), 'var(--blue)']]} />}
                     </div>
-                    <div className="tile">
-                        <span className="tile-label">Overall rating</span>
+                    <div className="tile" style={{ '--tile-accent': 'var(--amber)' }}>
+                        <span className="tile-label"><Icon name="star" size={14} />Overall rating</span>
                         <span className="tile-value">{fmt1(a.overall)}<small>/ 5</small></span>
                         <Stars value={a.overall} />
                     </div>
-                    <div className="tile">
-                        <span className="tile-label">Would recommend</span>
+                    <div className="tile" style={{ '--tile-accent': 'var(--emerald)' }}>
+                        <span className="tile-label"><Icon name="heart" size={14} />Would recommend</span>
                         <span className="tile-value">{a.rec.Yes.pct}<small>%</small></span>
                         <span className="tile-note">Maybe {a.rec.Maybe.pct}% · No {a.rec.No.pct}%</span>
+                        <Meter parts={[[a.rec.Yes.pct, 'var(--div-pos-2)'], [a.rec.Maybe.pct, 'var(--div-mid)'], [a.rec.No.pct, 'var(--div-neg-2)']]} />
                     </div>
-                    <div className="tile">
-                        <span className="tile-label">Agreement</span>
+                    <div className="tile" style={{ '--tile-accent': 'var(--purple)' }}>
+                        <span className="tile-label"><Icon name="check" size={14} />Agreement</span>
                         <span className="tile-value">{a.agreeAll}<small>%</small></span>
-                        <span className="tile-note">of all statement answers were agree</span>
+                        <span className="tile-note">of all statement answers agreed</span>
+                        <Meter parts={[[a.agreeAll, 'var(--div-pos-2)']]} />
                     </div>
-                    <div className="tile">
-                        <span className="tile-label">Pace</span>
+                    <div className="tile" style={{ '--tile-accent': 'var(--rose)' }}>
+                        <span className="tile-label"><Icon name="clock" size={14} />Pace just right</span>
                         <span className="tile-value">{right.pct}<small>%</small></span>
-                        <span className="tile-note">just right · {fast.pct}% too fast</span>
+                        <span className="tile-note">{slow.pct}% too slow · {fast.pct}% too fast</span>
+                        <Meter parts={[[slow.pct, 'var(--div-pos-2)'], [right.pct, 'var(--div-mid)'], [fast.pct, 'var(--div-neg-2)']]} />
                     </div>
                 </div>
             );
@@ -1075,49 +1536,104 @@
             return String(text).split(re).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
         }
 
+        const QUESTION_UI = {
+            best: { icon: 'thumb', short: 'Keep Doing' },
+            improve: { icon: 'tool', short: 'Change or Improve' },
+            wish: { icon: 'bulb', short: 'Wish We Covered' },
+            comments: { icon: 'chat', short: 'Other Comments' },
+        };
+        const ratingTone = (r) => (r >= 4 ? 'is-hi' : r >= 3 ? 'is-mid' : 'is-lo');
+
         function Comments({ a }) {
             const fields = EVAL.textFields;
             const [field, setField] = useState(fields[1] ? fields[1].field : fields[0].field);
             const [theme, setTheme] = useState(null);
             const [q, setQ] = useState('');
             const list = a.comments[field] || [];
+            const question = fields.find((t) => t.field === field) || fields[0];
             const themes = THEMES.map((th) => ({ ...th, count: list.filter((c) => hasWord(c.text, th.words)).length })).filter((th) => th.count).sort((x, y) => y.count - x.count);
             const active = themes.find((t) => t.id === theme);
-            const shown = list.filter((c) => (!active || hasWord(c.text, active.words)) && (!q || c.text.toLowerCase().includes(q.toLowerCase())));
+            const matching = list.filter((c) => (!active || hasWord(c.text, active.words)) && (!q || c.text.toLowerCase().includes(q.toLowerCase())));
+            // The same comment written by several students is shown once, with a count
+            const shown = Object.values(matching.reduce((acc, c) => {
+                const k = c.text.trim().toLowerCase();
+                if (acc[k]) { acc[k].times += 1; acc[k].ratings.push(c.rating); } else acc[k] = { ...c, times: 1, ratings: [c.rating] };
+                return acc;
+            }, {})).sort((x, y) => y.times - x.times);
+            const pick = (f) => { setField(f); setTheme(null); setQ(''); };
+
             return (
-                <div className="card" style={{ background: 'transparent', border: 0, padding: 0 }}>
-                    <div className="cm-tabs" role="group" aria-label="Question">
-                        {fields.map((t) => (
-                            <button key={t.field} type="button" className="cm-tab" aria-pressed={field === t.field} onClick={() => { setField(t.field); setTheme(null); }}>
-                                {t.label.replace(/\?$/, '')}<span>{(a.comments[t.field] || []).length}</span>
+                <div className="cm-wrap">
+                    <div className="cm-q" role="group" aria-label="Question">
+                        {fields.map((t) => {
+                            const ui = QUESTION_UI[t.field] || { icon: 'chat', short: t.label };
+                            return (
+                                <button key={t.field} type="button" className="cm-q-btn" aria-pressed={field === t.field} onClick={() => pick(t.field)} title={t.label}>
+                                    <span className="cm-q-icon"><Icon name={ui.icon} size={16} /></span>
+                                    <span className="cm-q-label">{ui.short}</span>
+                                    <span className="cm-q-count">{(a.comments[t.field] || []).length}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="cm-body">
+                        <aside className="cm-side" aria-label="Filter comments">
+                            <div className="cm-search no-print">
+                                <Icon name="search" size={15} />
+                                <input type="search" placeholder="Search comments…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search comments" />
+                            </div>
+                            <div className="cm-side-title">Themes in these answers</div>
+                            <button type="button" className="cm-all" aria-pressed={!theme} onClick={() => setTheme(null)}>
+                                <span>All comments</span><span className="cm-row-count">{list.length}</span>
                             </button>
-                        ))}
-                    </div>
-                    <div className="toolbar">
-                        <div className="themes">
-                            <span className="themes-label">Themes:</span>
                             {themes.length ? themes.map((th) => (
-                                <button key={th.id} type="button" className="theme" aria-pressed={theme === th.id} onClick={() => setTheme(theme === th.id ? null : th.id)}>{th.label}<span>{th.count}</span></button>
-                            )) : <span className="hint">none detected</span>}
+                                <button key={th.id} type="button" className="theme" aria-pressed={theme === th.id} onClick={() => setTheme(theme === th.id ? null : th.id)}>
+                                    <span className="theme-top"><span>{th.label}</span><span className="cm-row-count">{th.count}</span></span>
+                                    <span className="theme-track" aria-hidden="true"><i style={{ width: `${pct(th.count, list.length)}%` }}></i></span>
+                                </button>
+                            )) : <p className="hint">No common themes found.</p>}
+                            <p className="hint">Themes are found from keywords, so one comment can count towards more than one theme.</p>
+                        </aside>
+
+                        <div className="cm-main">
+                            <div className="cm-main-head">
+                                <h3 className="cm-question">{question.label}</h3>
+                                <p className="hint" aria-live="polite">
+                                    {matching.length === list.length ? plural(list.length, 'answer') : `${matching.length} of ${plural(list.length, 'answer')}`}
+                                    {active ? ` mentioning ${active.label.toLowerCase()}` : ''}{q ? ` matching “${q}”` : ''}
+                                    {shown.length < matching.length ? ' · identical answers grouped' : ''}
+                                </p>
+                            </div>
+                            {shown.length ? (
+                                <ul className="cm-list">
+                                    {shown.map((c, i) => {
+                                        const avg = c.ratings.reduce((s, r) => s + r, 0) / c.ratings.length;
+                                        return (
+                                            <li className="cm" key={i}>
+                                                <p className="cm-text">{highlight(c.text, active ? active.words : q ? [q] : null)}</p>
+                                                <div className="cm-meta">
+                                                    <span className={`cm-rating ${ratingTone(avg)}`} title={c.times > 1 ? 'Average overall rating from these students' : 'Overall rating this student gave the course'}>★ {c.times > 1 ? fmt1(avg) : c.rating}<small>/5</small></span>
+                                                    {c.times > 1 && <span className="cm-dup"><Icon name="users" size={12} />{c.times} students</span>}
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            ) : <p className="empty">No comments match. Try another theme or clear the search.</p>}
                         </div>
-                        <input className="input no-print" style={{ maxWidth: 240 }} type="search" placeholder="Search comments…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search comments" />
                     </div>
-                    <p className="hint" aria-live="polite">Showing {shown.length} of {plural(list.length, 'comment')}{active ? ` about ${active.label.toLowerCase()}` : ''}.</p>
-                    {shown.length ? (
-                        <ul className="cm-list">
-                            {shown.map((c, i) => (
-                                <li className="cm" key={i}>
-                                    <span>{highlight(c.text, active ? active.words : q ? [q] : null)}</span>
-                                    <span className="cm-meta"><Stars value={c.rating} /> overall {c.rating}/5</span>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : <p className="empty">No comments match.</p>}
                 </div>
             );
         }
 
         // ---------- Action plan (editable, remembered on this device) ----------
+        const PLAN_GROUPS = [
+            { id: 'change', title: 'Change Next Semester', sub: 'Fixes for the weakest areas, the pace and the topics that needed more time.', test: (it) => !it.custom && it.area !== 'Keep' },
+            { id: 'keep', title: 'Keep Doing', sub: 'What worked well and should stay.', test: (it) => !it.custom && it.area === 'Keep' },
+            { id: 'custom', title: 'Your Own Actions', sub: 'Added by the instructor.', test: (it) => it.custom },
+        ];
+
         function ActionPlan({ suggestions, plan, setPlan }) {
             const merged = [
                 ...suggestions.map((s) => ({ ...s, ...(plan.edits[s.id] || {}), custom: false })),
@@ -1128,30 +1644,67 @@
             const edit = (item, patch) => (item.custom ? editCustom(item.id, patch) : editSuggested(item.id, patch));
             const add = () => setPlan((p) => ({ ...p, custom: [...p.custom, { id: `custom-${Date.now()}`, area: 'Custom', text: '', why: 'Added by the instructor', include: true }] }));
             const remove = (id) => setPlan((p) => ({ ...p, custom: p.custom.filter((c) => c.id !== id) }));
-            const reset = () => setPlan({ edits: {}, custom: [] });
+            const reset = () => { if (window.confirm('Undo all your edits and go back to the suggested actions?')) setPlan({ edits: {}, custom: [] }); };
+
+            const isOn = (it) => it.include !== false && String(it.text).trim() !== '';
+            // Numbers match the order on the slides (only included actions are numbered)
+            let n = 0;
+            const numbered = merged.map((it) => ({ ...it, num: isOn(it) ? ++n : null }));
+            const areaCounts = numbered.filter(isOn).reduce((acc, it) => { acc[it.area] = (acc[it.area] || 0) + 1; return acc; }, {});
+
             return (
                 <>
-                    <p className="hint">Generated from the results. Edit any wording, untick what you do not want to present, or add your own. Changes are saved on this device and appear on the slides and in the printed report.</p>
-                    <ul className="plan">
-                        {merged.map((it) => {
-                            const on = it.include !== false;
-                            return (
-                                <li key={it.id} className={`plan-item ${on ? '' : 'is-off'}`}>
-                                    <input type="checkbox" checked={on} onChange={(e) => edit(it, { include: e.target.checked })} aria-label={`Include: ${it.text || 'new action'}`} />
-                                    <div>
-                                        <textarea className="plan-text" rows={2} value={it.text} placeholder="Describe the action…" onChange={(e) => edit(it, { text: e.target.value })} aria-label="Action" />
-                                        <div className="plan-why">{it.why}</div>
-                                    </div>
-                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                                        <span className="plan-tag">{it.area}</span>
-                                        {it.custom && <button type="button" className="plan-remove" onClick={() => remove(it.id)}>Remove</button>}
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                    <div className="plan-summary">
+                        <div className="plan-summary-main">
+                            <span className="plan-summary-num">{n}</span>
+                            <span><strong>action{n === 1 ? '' : 's'} on the slides</strong><br />{merged.length - n > 0 ? `${merged.length - n} left out` : 'all suggestions included'}</span>
+                        </div>
+                        <div className="plan-summary-tags">
+                            {Object.entries(areaCounts).map(([area, c]) => <span key={area} className="plan-tag" data-area={area.toLowerCase()}>{c} {area}</span>)}
+                        </div>
+                        <p className="plan-summary-hint">
+                            <Icon name="edit" size={14} /> Click any action to reword it, switch off what you do not want to present, or add your own. Saved on this device; used on the slides and in the printed report.
+                        </p>
+                    </div>
+
+                    {PLAN_GROUPS.map((g) => {
+                        const items = numbered.filter(g.test);
+                        if (!items.length) return null;
+                        return (
+                            <div key={g.id} className={`plan-group is-${g.id}`}>
+                                <div className="plan-group-head">
+                                    <h3>{g.title}</h3>
+                                    <p>{g.sub}</p>
+                                </div>
+                                <ul className="plan">
+                                    {items.map((it) => {
+                                        const on = it.include !== false;
+                                        return (
+                                            <li key={it.id} className={`plan-item ${on ? '' : 'is-off'}`}>
+                                                <span className="plan-num" aria-hidden="true">{it.num || '–'}</span>
+                                                <div className="plan-main">
+                                                    <span className="plan-tag" data-area={String(it.area).toLowerCase()}>{it.area}</span>
+                                                    <textarea className="plan-text" rows={1} value={it.text} placeholder="Describe the action…" onChange={(e) => edit(it, { text: e.target.value })} aria-label="Action" />
+                                                    <div className="plan-why"><Icon name="chart" size={13} /><span><span className="plan-why-label">Why:</span> {it.why}</span></div>
+                                                </div>
+                                                <div className="plan-side">
+                                                    <label className="plan-switch" title={on ? 'Shown on the slides' : 'Left off the slides'}>
+                                                        <input type="checkbox" checked={on} onChange={(e) => edit(it, { include: e.target.checked })} aria-label={`Show on slides: ${it.text || 'new action'}`} />
+                                                        <span className="plan-switch-track" aria-hidden="true"></span>
+                                                        <span className="plan-switch-label">{on ? 'On slides' : 'Off'}</span>
+                                                    </label>
+                                                    {it.custom && <button type="button" className="plan-remove" onClick={() => remove(it.id)}><Icon name="x" size={12} /> Remove</button>}
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </div>
+                        );
+                    })}
+
                     <div className="plan-actions no-print">
-                        <button type="button" className="btn btn-ghost btn-sm" onClick={add}>+ Add an action</button>
+                        <button type="button" className="btn btn-primary btn-sm" onClick={add}>+ Add an action</button>
                         <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>Reset to suggestions</button>
                     </div>
                 </>
@@ -1178,6 +1731,18 @@
             const [i, setI] = useState(0);
             const slideRef = useRef(null);
             const deckRef = useRef(null);
+            const stageRef = useRef(null);
+            const [scale, setScale] = useState(1);
+            // Fit the 1600 × 900 canvas into whatever space the screen has, keeping 16:9
+            useEffect(() => {
+                const el = stageRef.current;
+                if (!el) return;
+                const fit = () => setScale(Math.max(0.1, Math.min((el.clientWidth - 32) / 1600, (el.clientHeight - 16) / 900)));
+                fit();
+                const ro = new ResizeObserver(fit);
+                ro.observe(el);
+                return () => ro.disconnect();
+            }, []);
             const strengths = strengthsOf(a);
             const concerns = concernsOf(a);
             const actions = includedActions(suggestions, plan);
@@ -1185,15 +1750,71 @@
             const fieldLabel = Object.fromEntries(EVAL.textFields.map((t) => [t.field, t.label.replace(/\?$/, '')]));
             const range = a.firstDate ? `${a.firstDate.toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${a.lastDate.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}` : '';
 
+            const overallF = findings(a).find((f) => f.kind === 'Overall');
+            const StatCard = ({ tone, stat, unit, title, detail, chip }) => (
+                <div className={`s-card is-${tone}`}>
+                    <div className="s-stat"><span className="s-num">{stat}</span>{unit && <span className="s-unit">{unit}</span>}</div>
+                    <div className="s-text">
+                        <div className="s-title">{title}</div>
+                        {detail && <div className="s-detail">{detail}</div>}
+                        {chip && <span className="s-chip">{chip}</span>}
+                    </div>
+                </div>
+            );
+            const strengthCards = (strengths.length ? strengths : [...a.cats].sort((x, y) => y.avg - x.avg).slice(0, 3)).map((c) => (
+                <StatCard key={c.key} tone="good" stat={`${c.agree}%`} unit="agree" title={c.label} detail={`“${c.question}”`} chip={`Average ${fmt1(c.avg)} / 5`} />
+            ));
+            if (a.helpful[0] && a.helpful[0].count > 0) strengthCards.push(
+                <StatCard key="helpful" tone="good" stat={`${a.helpful[0].pct}%`} unit="chose it" title={a.helpful[0].label} detail="Picked most often as the part of the class that helped students learn the most." />
+            );
+            const concernCards = (concerns.length ? concerns : [...a.cats].sort((x, y) => x.avg - y.avg).slice(0, 3)).map((c) => (
+                <StatCard key={c.key} tone="concern" stat={fmt1(c.avg)} unit="/ 5 avg" title={c.label} detail={`“${c.question}”`} chip={`${c.disagree}% disagree · ${c.agree}% agree`} />
+            ));
+            if (a.changeThemes[0]) concernCards.push(
+                <StatCard key="theme" tone="concern" stat={a.changeThemes[0].count} unit="comments" title={`Most common request: ${a.changeThemes[0].label.toLowerCase()}`} detail={a.changeThemes.slice(1, 4).length ? `Also mentioned: ${a.changeThemes.slice(1, 4).map((t) => `${t.label.toLowerCase()} (${t.count})`).join(', ')}.` : ''} />
+            );
+            const PACE_COLORS = ['var(--div-pos-2)', 'var(--div-mid)', 'var(--div-neg-2)'];
+
             const slides = [
                 { key: 'title', body: (
-                    <div className="slide-body slide-center">
-                        <div className="slide-kicker">{EVAL.course} · {EVAL.semester}</div>
-                        <h2 className="slide-title" style={{ fontSize: 'clamp(2.2rem, 7vh, 4.4rem)' }}>Course Evaluation Results</h2>
-                        <p style={{ color: 'var(--text-sub)' }}>{plural(a.n, 'student response')}{classSize > 0 ? ` (${pct(a.n, classSize)}% of the class)` : ''}{range ? ` · ${range}` : ''}</p>
-                        <p style={{ color: 'var(--text-dim)', fontSize: '0.8em' }}>What you told us, and what will change next semester.</p>
+                    <div className="slide-body s-title-slide">
+                        <div className="s-title-main">
+                            <div className="slide-kicker">{EVAL.course} · {EVAL.semester}</div>
+                            <h2 className="s-hero">Course<br />Evaluation Results</h2>
+                            <p className="s-lead">What you told us, and what will change next semester.</p>
+                            <p className="s-meta">{plural(a.n, 'student response')}{classSize > 0 ? ` · ${pct(a.n, classSize)}% of the class` : ''}{range ? ` · ${range}` : ''}</p>
+                        </div>
+                        <div className="s-title-stats">
+                            <div className="s-mini is-blue"><span className="s-mini-num">{a.n}</span><span className="s-mini-label">responses</span></div>
+                            <div className="s-mini is-amber"><span className="s-mini-num">{fmt1(a.overall)}<small>/5</small></span><span className="s-mini-label">overall rating</span></div>
+                            <div className="s-mini is-emerald"><span className="s-mini-num">{a.rec.Yes.pct}<small>%</small></span><span className="s-mini-label">would recommend</span></div>
+                        </div>
                     </div>) },
-                { key: 'glance', kicker: 'At a glance', title: 'How the course did overall', body: <div className="slide-body"><Tiles a={a} classSize={classSize} /></div> },
+                { key: 'glance', kicker: 'At a glance', title: 'How the course did overall', body: (
+                    <div className="slide-body">
+                        <Tiles a={a} classSize={classSize} />
+                        <div className="s-row">
+                            {overallF && (
+                                <div className="s-panel is-headline">
+                                    <div className="s-panel-title">Headline</div>
+                                    <div className="s-headline">{overallF.title}</div>
+                                    <p className="s-panel-text">{overallF.detail}</p>
+                                </div>
+                            )}
+                            <div className="s-panel">
+                                <div className="s-panel-title">Average agreement by area <span>(1–5)</span></div>
+                                <div className="s-areas">
+                                    {a.groups.map((g) => (
+                                        <div className="s-area" key={g.group}>
+                                            <span className="s-area-name">{g.group}</span>
+                                            <span className="s-area-track"><i style={{ width: `${(g.avg / 5) * 100}%` }}></i></span>
+                                            <b>{fmt1(g.avg)}</b>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>) },
                 { key: 'findings', kicker: 'Key findings', title: 'What the results show', body: (
                     <div className="slide-body"><ul className="findings">{keyFindings(a).map((f, k) => <Finding key={k} f={f} />)}</ul></div>) },
                 // 14 statements do not fit one slide: two areas per slide
@@ -1201,49 +1822,61 @@
                     key: `areas-${k}`, kicker: `Ratings by area (${k + 1} of 2)`, title: `How students rated ${gs.map((g) => g.group).join(' and ')}`,
                     body: <div className="slide-body"><LikertLegend /><LikertChart cats={gs.flatMap((g) => g.items)} groups={gs} compact /></div>,
                 })),
-                { key: 'strengths', kicker: 'Strengths', title: 'What is working well', body: (
-                    <div className="slide-body">
-                        <ul className="slide-list">
-                            {(strengths.length ? strengths : [...a.cats].sort((x, y) => y.avg - x.avg).slice(0, 3)).map((c) => (
-                                <li key={c.key}><span className="slide-num"><Icon name="check" size={14} /></span><div><strong>{c.label}</strong>: {c.agree}% agree, average {fmt1(c.avg)} / 5<div style={{ color: 'var(--text-sub)', fontSize: '0.85em' }}>“{c.question}”</div></div></li>
-                            ))}
-                            {a.helpful[0] && a.helpful[0].count > 0 && <li><span className="slide-num"><Icon name="check" size={14} /></span><div><strong>{a.helpful[0].label}</strong> helped students learn the most ({a.helpful[0].pct}%)</div></li>}
-                        </ul>
-                    </div>) },
-                { key: 'concerns', kicker: 'Areas to improve', title: 'Where students want change', body: (
-                    <div className="slide-body">
-                        <ul className="slide-list">
-                            {(concerns.length ? concerns : [...a.cats].sort((x, y) => x.avg - y.avg).slice(0, 3)).map((c) => (
-                                <li key={c.key}><span className="slide-num" style={{ background: 'var(--amber-soft)', color: 'var(--amber)', borderColor: 'var(--amber-line)' }}><Icon name="alert" size={14} /></span><div><strong>{c.label}</strong>: average {fmt1(c.avg)} / 5, {c.disagree}% disagree<div style={{ color: 'var(--text-sub)', fontSize: '0.85em' }}>“{c.question}”</div></div></li>
-                            ))}
-                            {a.changeThemes[0] && <li><span className="slide-num" style={{ background: 'var(--amber-soft)', color: 'var(--amber)', borderColor: 'var(--amber-line)' }}><Icon name="chat" size={14} /></span><div>Most common request in comments: <strong>{a.changeThemes[0].label.toLowerCase()}</strong> ({plural(a.changeThemes[0].count, 'comment')})</div></li>}
-                        </ul>
-                    </div>) },
+                { key: 'strengths', kicker: 'Strengths', title: 'What is working well', body: <div className="slide-body"><div className="s-cards">{strengthCards}</div></div> },
+                { key: 'concerns', kicker: 'Areas to improve', title: 'Where students want change', body: <div className="slide-body"><div className="s-cards">{concernCards}</div></div> },
                 { key: 'pace', kicker: 'Pace & workload', title: 'Was the pace right?', body: (
                     <div className="slide-body">
-                        <SegmentBar items={a.pace} colors={['var(--div-pos-2)', 'var(--div-mid)', 'var(--div-neg-2)']} label="Pace" />
-                        <div className="grid-2">
-                            <div className="card"><h3 className="card-title">Difficulty</h3><BarList items={a.difficultyDist} total={a.n} /></div>
-                            <div className="card"><h3 className="card-title">Study time per week</h3><BarList items={a.hours} total={a.n} /></div>
+                        <div className="s-pace">
+                            {a.pace.map((p, k) => (
+                                <div className="s-pace-stat" key={p.value} style={{ '--c': PACE_COLORS[k] }}>
+                                    <span className="s-pace-num">{p.pct}%</span>
+                                    <span className="s-pace-label"><i></i>{p.label} · {plural(p.count, 'student')}</span>
+                                </div>
+                            ))}
+                        </div>
+                        <SegmentBar items={a.pace} colors={PACE_COLORS} label="Pace" />
+                        <div className="grid-2 s-fill">
+                            <div className="card"><h3 className="card-title">Difficulty <span className="s-card-sub">average {fmt1(a.difficultyAvg)} / 5</span></h3><BarList items={a.difficultyDist} total={a.n} /></div>
+                            <div className="card"><h3 className="card-title">Study time outside class per week</h3><BarList items={a.hours} total={a.n} /></div>
                         </div>
                     </div>) },
-                { key: 'topics', kicker: 'Topics', title: 'Which topics need more time?', body: <div className="slide-body"><TopicChart topics={a.topics} n={a.n} /></div> },
-                { key: 'helped', kicker: 'Teaching methods', title: 'What helped students learn the most', body: <div className="slide-body"><BarList items={a.helpful} total={a.n} /></div> },
+                { key: 'topics', kicker: 'Topics', title: 'Which topics need more time?', body: (
+                    <div className="slide-body">
+                        <div className="legend" aria-hidden="true"><span><i className="swatch" style={{ background: 'var(--div-neg-2)' }}></i>Needs more time</span><span><i className="swatch" style={{ background: 'var(--div-pos-2)' }}></i>Taught well</span><span>Number of students who picked each topic</span></div>
+                        <TopicChart topics={a.topics} n={a.n} />
+                    </div>) },
+                { key: 'helped', kicker: 'Teaching methods', title: 'What helped students learn the most', body: (
+                    <div className="slide-body">
+                        <p className="s-note">One choice per student · {plural(a.n, 'response')}</p>
+                        <BarList items={a.helpful} total={a.n} />
+                    </div>) },
                 ...(quotes.length ? [{ key: 'voices', kicker: 'Student voices', title: 'In their own words', body: (
-                    <div className="slide-body"><div className="quote-grid">{quotes.map((qt, k) => <blockquote className="quote" key={k}><p>“{qt.text}”</p><cite>{fieldLabel[qt.field]}</cite></blockquote>)}</div></div>) }] : []),
+                    <div className="slide-body"><div className="quote-grid">{quotes.map((qt, k) => <blockquote className={`quote is-${qt.field}`} key={k}><p>{qt.text}</p><cite>{fieldLabel[qt.field]}</cite></blockquote>)}</div></div>) }] : []),
                 // Up to 6 actions per slide so the text stays large enough to read from the back of the room
                 ...(actions.length ? Array.from({ length: Math.ceil(actions.length / 6) }, (_, p) => p) : [0]).map((p, _, pages) => ({
                     key: `plan-${p}`, kicker: 'Next semester', title: pages.length > 1 ? `Action plan (${p + 1} of ${pages.length})` : 'Action plan', body: (
                         <div className="slide-body">
                             {actions.length
-                                ? <ol className="slide-list">{actions.slice(p * 6, p * 6 + 6).map((x, k) => <li key={x.id}><span className="slide-num">{p * 6 + k + 1}</span><div>{x.text}<div style={{ color: 'var(--text-dim)', fontSize: '0.75em' }}>{x.why}</div></div></li>)}</ol>
-                                : <p style={{ color: 'var(--text-sub)' }}>No actions selected yet. Add them in the Action Plan section.</p>}
+                                ? <ol className="s-actions">{actions.slice(p * 6, p * 6 + 6).map((x, k) => (
+                                    <li key={x.id} className="s-action">
+                                        <span className="s-action-num">{p * 6 + k + 1}</span>
+                                        <div className="s-action-body">
+                                            <span className="plan-tag" data-area={String(x.area).toLowerCase()}>{x.area}</span>
+                                            <div className="s-action-text">{x.text}</div>
+                                            <div className="s-action-why">{x.why}</div>
+                                        </div>
+                                    </li>))}</ol>
+                                : <p className="s-note">No actions selected yet. Add them in the Action Plan section.</p>}
                         </div>),
                 })),
                 { key: 'thanks', body: (
-                    <div className="slide-body slide-center">
+                    <div className="slide-body slide-center s-thanks">
                         <div className="big-number">Thank you</div>
-                        <p style={{ color: 'var(--text-sub)' }}>for taking the time to give honest feedback.</p>
+                        <p className="s-lead">for taking the time to give honest feedback.</p>
+                        <div className="s-thanks-chips">
+                            <span>{plural(a.n, 'response')}</span>
+                            <span>{plural(actions.length, 'action')} for next semester</span>
+                        </div>
                     </div>) },
             ];
             const last = slides.length - 1;
@@ -1275,12 +1908,22 @@
             const s = slides[i];
             return (
                 <div className="deck" role="dialog" aria-modal="true" aria-label="Presentation" tabIndex={-1} ref={deckRef} onKeyDown={onKey}>
-                    <div className="deck-stage">
-                        <article className="slide" ref={slideRef} aria-roledescription="slide" aria-label={`Slide ${i + 1} of ${slides.length}${s.title ? `: ${s.title}` : ''}`}>
-                            {s.kicker && <div className="slide-kicker">{s.kicker}</div>}
-                            {s.title && <h2 className="slide-title">{s.title}</h2>}
-                            {s.body}
-                        </article>
+                    <div className="deck-stage" ref={stageRef}>
+                        <div className="slide-frame" style={{ width: 1600 * scale, height: 900 * scale }}>
+                            <article className="slide" ref={slideRef} style={{ transform: `scale(${scale})` }} aria-roledescription="slide" aria-label={`Slide ${i + 1} of ${slides.length}${s.title ? `: ${s.title}` : ''}`}>
+                                {(s.kicker || s.title) && (
+                                    <header className="slide-head">
+                                        {s.kicker && <div className="slide-kicker">{s.kicker}</div>}
+                                        {s.title && <h2 className="slide-title">{s.title}</h2>}
+                                    </header>
+                                )}
+                                {s.body}
+                                <footer className="slide-foot">
+                                    <span>Course Evaluation · {EVAL.course} · {EVAL.semester}</span>
+                                    <span>{sourceLabel === 'sample' && <span className="is-sample">Sample data · </span>}{i + 1} / {slides.length}</span>
+                                </footer>
+                            </article>
+                        </div>
                     </div>
                     <div className="deck-bar">
                         <span>{sourceLabel === 'sample' ? 'Sample data · ' : ''}{i + 1} / {slides.length}</span>
@@ -1332,10 +1975,10 @@
             );
         }
 
-        function DataSource({ onLoad, loading, error, source }) {
+        function DataSource({ onLoad, loading, error, source, onCancel, initialKey }) {
             const [tab, setTab] = useState(EVAL.endpoint || store.get('eval-endpoint', '') ? 'sheet' : 'sample');
             const [endpoint, setEndpoint] = useState(EVAL.endpoint || store.get('eval-endpoint', ''));
-            const [key, setKey] = useState(store.get('eval-key', ''));
+            const [key, setKey] = useState(initialKey || store.get('eval-key', ''));
             const [remember, setRemember] = useState(!!store.get('eval-key', ''));
             const [drag, setDrag] = useState(false);
             const local = LIB.loadLocal();
@@ -1357,9 +2000,10 @@
                 { id: 'csv', label: 'Import CSV' },
                 { id: 'local', label: `This browser (${local.length})` },
                 { id: 'sample', label: 'Sample data' },
-            ];
+            // "This browser" only matters in demo mode: with a Sheet connected the form never saves answers locally
+            ].filter((t) => t.id !== 'local' || !EVAL.endpoint || local.length > 0);
             return (
-                <Section id="source" icon="db" title="Load Responses" sub="Choose where the evaluation answers come from.">
+                <Section id="source" icon="db" title="Load Responses" sub="Choose where the evaluation answers come from." right={onCancel && <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}><Icon name="x" size={14} /> Cancel</button>}>
                     <div className="src-tabs" role="tablist" aria-label="Data source">
                         {tabs.map((t) => (
                             <button key={t.id} type="button" role="tab" className="src-tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
@@ -1414,6 +2058,52 @@
             );
         }
 
+        // ---------- Lock screen: nothing on this page shows until the Sheet accepts the results key ----------
+        function LockScreen({ onUnlock }) {
+            const saved = store.get('eval-key', '');
+            const [key, setKey] = useState(saved);
+            const [show, setShow] = useState(false);
+            const [remember, setRemember] = useState(!!saved);
+            const [busy, setBusy] = useState(!!saved);
+            const [err, setErr] = useState('');
+
+            async function tryKey(k) {
+                setBusy(true); setErr('');
+                try {
+                    const list = await LIB.loadFromSheet(EVAL.endpoint, k);
+                    if (remember || k === saved) store.set('eval-key', k); else store.del('eval-key');
+                    onUnlock(list, k);
+                } catch (e) {
+                    if (e.code === 'unauthorized') { store.del('eval-key'); setErr('That key is not right. Only the instructor has the results key.'); }
+                    else setErr(e.message === 'Failed to fetch' ? 'Could not reach the Google Sheet. Check the internet connection and try again.' : e.message);
+                    setBusy(false);
+                }
+            }
+            // Signs straight in on the instructor's own device if they chose "Remember"
+            useEffect(() => { if (saved) tryKey(saved); }, []);
+
+            return (
+                <section className="lock" aria-labelledby="lock-h">
+                    <div className="lock-icon"><Icon name="lock" size={26} /></div>
+                    <h2 id="lock-h">Instructor Access Only</h2>
+                    <p className="lock-sub">These are the course evaluation results. Enter the results key to view them.</p>
+                    <form className="lock-form" onSubmit={(e) => { e.preventDefault(); if (key.trim()) tryKey(key.trim()); }}>
+                        <label htmlFor="lock-key" className="sr-only">Results key</label>
+                        <div className="lock-input">
+                            <input id="lock-key" type={show ? 'text' : 'password'} autoComplete="off" spellCheck="false" placeholder="Results key" value={key} onChange={(e) => setKey(e.target.value)} disabled={busy} autoFocus />
+                            <button type="button" className="lock-show" onClick={() => setShow(!show)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+                        </div>
+                        <button type="submit" className="btn btn-primary" disabled={busy || !key.trim()}>
+                            {busy ? <span className="spinner" aria-hidden="true"></span> : <Icon name="lock" size={15} />} {busy ? 'Checking…' : 'Unlock'}
+                        </button>
+                    </form>
+                    <label className="check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember on this device (only on your own computer)</label>
+                    {err && <div className="notice is-error" role="alert"><Icon name="alert" />{err}</div>}
+                    <p className="lock-note">Students: thank you for taking part. Your answers are only visible to the instructor.</p>
+                </section>
+            );
+        }
+
         // ---------- App ----------
         function App() {
             const [responses, setResponses] = useState(null);
@@ -1425,6 +2115,19 @@
             const [presenting, setPresenting] = useState(false);
             const [classSize, setClassSize] = useState(store.get('eval-class-size', 0));
             const [plan, setPlanState] = useState(store.get('eval-action-plan', { edits: {}, custom: [] }));
+            const [showSource, setShowSource] = useState(true);
+            const [activeSec, setActiveSec] = useState('overview');
+            const LOCKED = !!EVAL.endpoint;   // with a Sheet connected, everything stays hidden until the key is accepted
+            const [unlocked, setUnlocked] = useState(!LOCKED);
+            const [sessionKey, setSessionKey] = useState('');
+            function unlock(list, key) {
+                setSessionKey(key);
+                setResponses(list);
+                setSource('sheet');
+                setSourceNote(`Google Sheet · loaded ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`);
+                setShowSource(!list.length);
+                setUnlocked(true);
+            }
             const setPlan = (fn) => setPlanState((p) => { const next = typeof fn === 'function' ? fn(p) : fn; store.set('eval-action-plan', next); return next; });
 
             async function load(kind, opts = {}) {
@@ -1448,6 +2151,7 @@
                     }
                     setResponses(list);
                     setSource(kind);
+                    if (list.length) setShowSource(false);
                 } catch (err) {
                     setError(err.code === 'unauthorized' ? 'Wrong results key. Check it in the Apps Script log (run setup again to see it).'
                         : err.message === 'Failed to fetch' ? 'Could not reach the web app. Check the URL, and that the deployment allows access for "Anyone".'
@@ -1461,24 +2165,51 @@
             const suggestions = useMemo(() => (a ? suggestActions(a) : []), [a]);
             const updateClassSize = (v) => { const n = Math.max(0, parseInt(v, 10) || 0); setClassSize(n); store.set('eval-class-size', n); };
 
+            const JUMP = [['overview', 'Overview'], ['findings', 'Findings'], ['ratings', 'Ratings'], ['workload', 'Workload'], ['topics', 'Topics'], ['comments', 'Comments'], ['plan', 'Action Plan']];
+            useEffect(() => {
+                if (!a || !('IntersectionObserver' in window)) return;
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach((en) => { if (en.isIntersecting) setActiveSec(en.target.id); });
+                }, { rootMargin: '-20% 0px -70% 0px' });
+                JUMP.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
+                return () => io.disconnect();
+            }, [a]);
+
+            if (!unlocked) return <LockScreen onUnlock={unlock} />;
+
             return (
                 <TipContext.Provider value={setTip}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-                        <div className="no-print"><DataSource onLoad={load} loading={loading} error={error} source={source} /></div>
+                        {(showSource || !a) ? (
+                            <div className="no-print"><DataSource onLoad={load} loading={loading} error={error} source={source} initialKey={sessionKey} onCancel={a ? () => { setError(''); setShowSource(false); } : null} /></div>
+                        ) : (
+                            <div className={`source-bar no-print ${source === 'sample' ? 'is-sample' : ''}`}>
+                                <div className="source-bar-info">
+                                    <span className="source-dot"><Icon name={source === 'sample' ? 'info' : 'check'} size={18} /></span>
+                                    <div>
+                                        <div className="source-bar-title">{plural(a.n, 'response')} loaded{source === 'sample' ? ': sample data, not real students' : ''}</div>
+                                        <div className="source-bar-sub">{sourceNote}</div>
+                                    </div>
+                                </div>
+                                <div className="source-bar-right">
+                                    <label className="class-size">Class size <input type="number" min="0" inputMode="numeric" value={classSize || ''} placeholder="–" onChange={(e) => updateClassSize(e.target.value)} aria-label="Class size, for the response rate" /></label>
+                                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSource(true)}><Icon name="db" size={14} /> Change source</button>
+                                </div>
+                            </div>
+                        )}
 
                         {responses && !a && <div className="notice"><Icon name="info" />No responses yet. Share the evaluation form with the class, then load again.</div>}
 
                         {a && (
                             <>
-                                <div className="toolbar no-print">
-                                    <div className="toolbar-left">
-                                        <span className="loaded"><strong>{plural(a.n, 'response')}</strong> · {sourceNote}</span>
-                                        <label className="class-size">Class size <input type="number" min="0" inputMode="numeric" value={classSize || ''} placeholder="–" onChange={(e) => updateClassSize(e.target.value)} /></label>
-                                    </div>
+                                <div className="toolbar report-bar no-print">
+                                    <nav className="jump" aria-label="Jump to section">
+                                        {JUMP.map(([id, label]) => <a key={id} href={`#${id}`} className={activeSec === id ? 'is-active' : ''}>{label}</a>)}
+                                    </nav>
                                     <div className="toolbar-right">
-                                        <button type="button" className="btn btn-green" onClick={() => setPresenting(true)}><Icon name="play" /> Present</button>
-                                        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Icon name="print" /> Print / PDF</button>
-                                        <button type="button" className="btn btn-ghost" onClick={() => LIB.downloadCSV(responses)}><Icon name="download" /> Export CSV</button>
+                                        <button type="button" className="btn btn-green" onClick={() => setPresenting(true)}><Icon name="play" /> <span className="lbl">Present</span></button>
+                                        <button type="button" className="btn btn-ghost" onClick={() => window.print()}><Icon name="print" /> <span className="lbl">Print / PDF</span></button>
+                                        <button type="button" className="btn btn-ghost" onClick={() => LIB.downloadCSV(responses)}><Icon name="download" /> <span className="lbl">Export CSV</span></button>
                                     </div>
                                 </div>
 
@@ -1488,8 +2219,8 @@
                                     <Tiles a={a} classSize={classSize} />
                                 </Section>
 
-                                <Section id="findings" icon="flag" title="Key Findings" sub="The main conclusions, worked out from the answers below.">
-                                    <ul className="findings">{findings(a).map((f, k) => <Finding key={k} f={f} />)}</ul>
+                                <Section id="findings" accent="emerald" icon="flag" title="Key Findings" sub="The main conclusions, worked out from the answers below.">
+                                    <FindingGroups list={findings(a)} />
                                 </Section>
 
                                 <Section id="ratings" icon="chart" title="Ratings by Statement" sub="How much students agreed with each statement, grouped by area. Hover a bar for counts.">
@@ -1503,7 +2234,7 @@
                                     </ChartCard>
                                 </Section>
 
-                                <Section id="workload" icon="chart" title="Pace & Workload" sub="How the pace, difficulty and weekly study time felt.">
+                                <Section id="workload" accent="rose" icon="clock" title="Pace & Workload" sub="How the pace, difficulty and weekly study time felt.">
                                     <div className="grid-2">
                                         <ChartCard title="Pace of the course" table={<DataTable head={['Answer', 'Students', '%']} rows={a.pace.map((p) => [p.label, p.count, `${p.pct}%`])} />}>
                                             <SegmentBar items={a.pace} colors={['var(--div-pos-2)', 'var(--div-mid)', 'var(--div-neg-2)']} label="Pace" />
@@ -1520,7 +2251,7 @@
                                     </div>
                                 </Section>
 
-                                <Section id="topics" icon="list" title="Topics" sub="Which of this semester’s topics were taught well, and which need more time.">
+                                <Section id="topics" accent="purple" icon="list" title="Topics" sub="Which of this semester’s topics were taught well, and which need more time.">
                                     <div className="grid-2">
                                         <ChartCard
                                             title="Taught well vs. needs more time"
@@ -1536,11 +2267,11 @@
                                     </div>
                                 </Section>
 
-                                <Section id="comments" icon="chat" title="Student Comments" sub="Everything students wrote, grouped by question. Themes are detected from keywords.">
+                                <Section id="comments" accent="purple" icon="chat" title="Student Comments" sub="Everything students wrote, grouped by question. Themes are detected from keywords.">
                                     <Comments a={a} />
                                 </Section>
 
-                                <Section id="plan" icon="flag" title="Action Plan for Next Semester" sub="Draft actions suggested by the findings. Edit them before presenting.">
+                                <Section id="plan" accent="emerald" icon="edit" title="Action Plan for Next Semester" sub="Draft actions suggested by the findings. Edit them before presenting.">
                                     <ActionPlan suggestions={suggestions} plan={plan} setPlan={setPlan} />
                                 </Section>
                             </>
@@ -1551,6 +2282,9 @@
                 </TipContext.Provider>
             );
         }
+
+        const heroKicker = document.getElementById('hero-kicker');
+        if (heroKicker) heroKicker.textContent = `${EVAL.course} · ${EVAL.semester}`;
 
         ReactDOM.createRoot(document.getElementById('results-root')).render(<App />);
     </script>
