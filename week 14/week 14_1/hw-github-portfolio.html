@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090d16">
+    <title>GitHub-Powered Portfolio — Week 14_1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            /* Surfaces */
+            --bg-body: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-card-sub: rgba(30, 41, 59, 0.5);
+            --bg-inset: rgba(2, 6, 23, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --border-hover: rgba(56, 189, 248, 0.45);
+            /* Accents */
+            --blue: #38bdf8;
+            --blue-soft: rgba(56, 189, 248, 0.12);
+            --blue-line: rgba(56, 189, 248, 0.3);
+            --purple: #c084fc;
+            --purple-soft: rgba(168, 85, 247, 0.15);
+            --purple-line: rgba(168, 85, 247, 0.35);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --emerald-line: rgba(16, 185, 129, 0.35);
+            --amber: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.12);
+            --amber-line: rgba(245, 158, 11, 0.35);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.12);
+            --rose-line: rgba(244, 63, 94, 0.35);
+            /* Text */
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-dim: #64748b;
+            /* Shape */
+            --radius-card: 20px;
+            --radius-sub: 14px;
+            --radius-btn: 10px;
+            /* Type: one body face, one display face, one code face */
+            --font-main: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-heading: 'Outfit', var(--font-main);
+            --font-mono: 'Fira Code', ui-monospace, monospace;
+            --fs-xs: 0.75rem;
+            --fs-sm: 0.875rem;
+            --fs-base: 1rem;
+            --fs-lg: 1.125rem;
+            --fs-xl: 1.375rem;
+            --fs-2xl: 2.25rem;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        button, input, select, textarea { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.25;
+            text-wrap: balance;
+        }
+        p { text-wrap: pretty; }
+
+        .skip-link {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 1000;
+            background: var(--blue);
+            color: #041324;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: var(--fs-sm);
+            border-radius: 8px;
+            text-decoration: none;
+            transform: translateY(-200%);
+            opacity: 0;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+        }
+
+        .skip-link:focus-visible {
+            transform: translateY(0);
+            opacity: 1;
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+
+        html {
+            background-color: var(--bg-body);
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--font-main);
+            font-size: var(--fs-base);
+            line-height: 1.5;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        /* ---------- Shared small pieces ---------- */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: var(--fs-xs);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-sub);
+        }
+        .pill--blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+        .pill--purple { background: var(--purple-soft); border-color: var(--purple-line); color: var(--purple); }
+        .pill--upper { text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* ---------- Top navigation ---------- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: var(--fs-sm);
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-btn);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+            border-color: var(--blue);
+            background: var(--blue-soft);
+            transform: translateX(-2px);
+        }
+
+        /* ---------- Hero ---------- */
+        .hero-card {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.85));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 36px 40px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-title {
+            font-size: var(--fs-2xl);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            color: var(--text-sub);
+            font-size: var(--fs-base);
+            line-height: 1.65;
+            max-width: 820px;
+        }
+
+        /* ---------- Section shell ---------- */
+        .section-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-icon {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--blue-soft);
+            border: 1px solid var(--blue-line);
+            display: grid;
+            place-items: center;
+            color: var(--blue);
+        }
+
+        .section-heading { font-size: var(--fs-xl); }
+
+        .section-sub {
+            font-size: var(--fs-sm);
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .loading-note {
+            color: var(--text-sub);
+            text-align: center;
+            padding: 48px 16px;
+            font-size: var(--fs-sm);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-btn);
+            font-size: var(--fs-sm);
+            font-weight: 700;
+            line-height: 1;
+            min-height: 42px;
+            padding: 0 16px;
+            transition: transform 0.15s, filter 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #041324;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.1);
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border);
+            color: var(--text-dim);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border-strong);
+            color: var(--text-sub);
+        }
+
+        .btn-ghost:hover:not(:disabled) { color: #ffffff; border-color: var(--blue-line); background: var(--blue-soft); }
+        .btn-ghost:disabled { color: var(--text-dim); }
+
+        .btn-geo {
+            width: 100%;
+            background: var(--emerald-soft);
+            border-color: var(--emerald-line);
+            color: var(--emerald);
+        }
+
+        .btn-geo:hover:not(:disabled) { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+
+        .btn-sm { min-height: 34px; padding: 0 12px; font-size: var(--fs-xs); }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            animation: spin 0.7s linear infinite;
+            flex: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .pill--emerald { background: var(--emerald-soft); border-color: var(--emerald-line); color: var(--emerald); }
+        .pill--amber { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+
+
+        /* ---------- Portfolio link + changes ---------- */
+        .pf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .pf-item {
+            background: var(--bg-card-sub);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            padding: 18px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .pf-item-icon {
+            flex: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+            color: var(--amber);
+        }
+
+        .pf-item h3 { font-size: var(--fs-base); margin-bottom: 4px; }
+        .pf-item p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.55; }
+
+        .pf-live {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: var(--radius-sub);
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+        }
+
+        .pf-live-text { font-size: var(--fs-sm); color: #fde68a; }
+        .pf-live-text code { font-family: var(--font-mono); color: #ffffff; overflow-wrap: anywhere; }
+
+        .btn-amber {
+            background: #facc15;
+            color: #0a0a0a;
+            text-decoration: none;
+        }
+        .btn-amber:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(250, 204, 21, 0.3); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        /* ---------- Code viewer ---------- */
+        .code-tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px;
+            background: var(--bg-inset);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--blue);
+            background: var(--blue-soft);
+            border-color: var(--blue-line);
+        }
+
+        .tab-pane[hidden] { display: none; }
+
+        .code-block-wrap {
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            overflow: hidden;
+        }
+
+        .code-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: var(--fs-xs);
+            color: var(--text-sub);
+        }
+
+        .code-titlebar > span:first-child {
+            font-family: var(--font-mono);
+            color: var(--text-main);
+        }
+
+        pre {
+            padding: 18px 20px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+            tab-size: 2;
+        }
+
+        code { font-family: var(--font-mono); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .c-kw { color: #f472b6; }
+        .c-fn { color: #38bdf8; }
+        .c-str { color: #34d399; }
+        .c-prop { color: #fbbf24; }
+        .c-com { color: #64748b; font-style: italic; }
+        .c-num { color: #c084fc; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 640px) {
+            body { padding: 16px 16px 60px; }
+            .hero-card { padding: 26px 20px; }
+            .hero-title { font-size: 1.8rem; }
+            .section-box { padding: 20px 16px; }
+            .section-head > .pill { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+        }
+    
+        /* ---------- Week 13_2 additions ---------- */
+        .map-table td a { color: var(--blue); font-weight: 600; text-decoration: none; }
+        .map-table td a:hover { text-decoration: underline; }
+        .map-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-top: 4px; }
+        .map-table th, .map-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .map-table th { color: var(--text-sub); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+        .map-table td code { font-family: var(--font-mono); font-size: 0.85em; color: #e2e8f0; overflow-wrap: anywhere; }
+        .map-table td:first-child code { color: #fde68a; }
+        .map-table td:nth-child(2) code { color: var(--blue); }
+        .table-scroll { overflow-x: auto; }
+        .pf-live-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn-ghost-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border-strong); color: #ffffff; text-decoration: none; font-weight: 600; font-size: var(--fs-sm); transition: all 0.2s ease; }
+        .btn-ghost-link:hover { border-color: var(--border-hover); background: var(--blue-soft); }
+        .code-tabs-header { flex-wrap: wrap; }
+        .code-note { font-size: var(--fs-sm); color: var(--text-sub); margin: 0 0 12px; }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="container" id="main-content">
+
+        <nav class="topbar" aria-label="Navigation Header">
+            <div class="nav-actions">
+                <a href="index.html" class="back-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Week 14_1 Hub</span>
+                </a>
+                <a href="../../index.html" class="back-link">
+                    <span>Course Portal</span>
+                </a>
+            </div>
+            <span class="pill pill--amber pill--upper">Week 14_1 · Homework</span>
+        </nav>
+
+        <header class="hero-card">
+            <h1 class="hero-title">My GitHub-Powered Portfolio</h1>
+            <p class="hero-desc">
+                For this homework, I connected last week&rsquo;s React portfolio to the GitHub API. A custom <code>useFetch</code> hook loads my profile on the About page, all my public repos on the Projects page with a language filter, and each repo&rsquo;s details and latest commits at <code>/projects/:name</code>. Everything updates by itself whenever I push to GitHub. It is deployed to GitHub&nbsp;Pages.
+            </p>
+        </header>
+
+        <section class="section-box" aria-labelledby="live-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>
+                    <div>
+                        <h2 id="live-heading" class="section-heading">Live Site</h2>
+                        <p class="section-sub">The same repo as last week, <code>kahlensreactportfolio</code>, with the new pages added.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">GitHub Pages</span>
+            </div>
+
+            <div class="pf-live">
+                <p class="pf-live-text">Live at <code>https://kahlen2008.github.io/kahlensreactportfolio/</code></p>
+                <div class="pf-live-actions">
+                    <a class="btn btn-amber" href="https://kahlen2008.github.io/kahlensreactportfolio/projects#github-repos" target="_blank" rel="noopener">Open my GitHub repos <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+                    <a class="btn-ghost-link" href="https://github.com/kahlen2008/kahlensreactportfolio" target="_blank" rel="noopener">View the repo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+                </div>
+            </div>
+
+            <div class="table-scroll">
+                <table class="map-table">
+                    <thead><tr><th>Page</th><th>Route</th><th>Data from GitHub</th></tr></thead>
+                    <tbody>
+                        <tr><td><a href="https://kahlen2008.github.io/kahlensreactportfolio/about" target="_blank" rel="noopener">About</a></td><td><code>/about</code></td><td><code>GET /users/kahlen2008</code></td></tr>
+                        <tr><td><a href="https://kahlen2008.github.io/kahlensreactportfolio/projects#github-repos" target="_blank" rel="noopener">Projects</a></td><td><code>/projects</code></td><td><code>GET /users/kahlen2008/repos</code></td></tr>
+                        <tr><td><a href="https://kahlen2008.github.io/kahlensreactportfolio/projects/webprogproject" target="_blank" rel="noopener">Repo detail</a></td><td><code>/projects/:name</code></td><td><code>GET /repos/kahlen2008/:name</code> and <code>/commits</code></td></tr>
+                        <tr><td><a href="https://kahlen2008.github.io/kahlensreactportfolio/projects/case-study/recipeplan" target="_blank" rel="noopener">Case study</a></td><td><code>/projects/case-study/:id</code></td><td>None: written by me in <code>data.js</code></td></tr>
+                        <tr><td><a href="https://kahlen2008.github.io/kahlensreactportfolio/awards" target="_blank" rel="noopener">Awards</a></td><td><code>/awards</code></td><td>None: new page, from <code>data.js</code></td></tr>
+                        <tr><td><a href="https://kahlen2008.github.io/kahlensreactportfolio/life" target="_blank" rel="noopener">Life</a></td><td><code>/life</code></td><td>None: new page</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="how-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></div>
+                    <div>
+                        <h2 id="how-heading" class="section-heading">How I Built It</h2>
+                        <p class="section-sub">Each requirement from the brief, and how I met it.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">GitHub REST API</span>
+            </div>
+
+            <div class="pf-grid">
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>A reusable useFetch hook</h3>
+                        <p><code>src/hooks/useFetch.js</code> takes a URL and returns <code>{ data, loading, error }</code>. The fetch runs in a <code>useEffect</code> that re-runs when the URL changes. Its cleanup calls <code>controller.abort()</code>, so a slow response for an old URL can&rsquo;t overwrite the page I&rsquo;m on&nbsp;now.</p>
+                    </div>
+                </div>
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>About: avatar, bio, followers</h3>
+                        <p>A new &ldquo;On GitHub&rdquo; card under my existing About content calls <code>useFetch</code> with my profile URL and shows <code>avatar_url</code>, <code>bio</code>, <code>followers</code>, <code>following</code> and <code>public_repos</code>, plus a link to my GitHub&nbsp;profile.</p>
+                    </div>
+                </div>
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>Projects: repo list + language filter</h3>
+                        <p>The language buttons are built from the data: I collect each repo&rsquo;s <code>language</code> into a <code>Set</code>, so a new language gets a button automatically. The chosen language is kept in <code>useState</code>, and <code>repos.filter(repo =&gt; repo.language === language)</code> decides which cards&nbsp;show.</p>
+                    </div>
+                </div>
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>Detail page: info + last 3 commits</h3>
+                        <p><code>RepoDetail</code> reads <code>:name</code> with <code>useParams()</code> and calls <code>useFetch</code> twice: once for the repo (language, stars, forks, dates) and once for <code>/commits?per_page=3</code>. Each commit shows the first line of its message, its short hash, the author and the&nbsp;date.</p>
+                    </div>
+                </div>
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>Keeping my case studies</h3>
+                        <p>Swapping my hand-written projects for a plain repo list would have lost the RecipePlan, FactorIQ and Bridgify case studies, so the repo list sits under Featured Projects. A &ldquo;Jump to repos&rdquo; banner at the top of the page scrolls straight to it, and <code>/projects#github-repos</code> opens the page already scrolled there. The case studies moved to <code>/projects/case-study/:id</code> so <code>/projects/:name</code> is free for repos. <code>case-study</code> is a fixed path segment, so React Router matches it before the <code>:name</code>&nbsp;param.</p>
+                    </div>
+                </div>
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>Loading and error states</h3>
+                        <p>A small <code>FetchStatus</code> component shows &ldquo;Loading&hellip; from GitHub&rdquo; while a request is running and a readable message if it fails. A repo name that doesn&rsquo;t exist shows &ldquo;Not found on GitHub&rdquo; instead of a broken&nbsp;page.</p>
+                    </div>
+                </div>
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>Staying under GitHub&rsquo;s rate limit</h3>
+                        <p>Without logging in, the GitHub API allows only 60 requests an hour. <code>useFetch</code> keeps each response in a <code>Map</code> keyed by URL, so going back and forth between pages reuses what was already fetched. If the limit is still hit, the 403 response shows a &ldquo;try again in a little while&rdquo;&nbsp;message.</p>
+                    </div>
+                </div>
+                <div class="pf-item">
+                    <span class="pf-item-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                    <div>
+                        <h3>Extras beyond the brief</h3>
+                        <p>I ported the Awards and Life pages from my original portfolio, so the React site now has every page the old one had. The awards are an array in <code>data.js</code> rendered with <code>map()</code>, like the projects. The <code>webprogproject</code> repo page also links to my RecipePlan case&nbsp;study.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="code-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+                    <div>
+                        <h2 id="code-heading" class="section-heading">The Code</h2>
+                        <p class="section-sub">Copied from the repo. Use the tabs (or the arrow keys) to switch files.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">React · JSX</span>
+            </div>
+
+            <div class="code-tabs-header" role="tablist" aria-label="Source files">
+                <button type="button" class="tab-btn" role="tab" id="btn-hook" aria-selected="true" aria-controls="tab-hook">useFetch.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-github" aria-selected="false" aria-controls="tab-github" tabindex="-1">github.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-about" aria-selected="false" aria-controls="tab-about" tabindex="-1">About.jsx</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-projects" aria-selected="false" aria-controls="tab-projects" tabindex="-1">Projects.jsx</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-detail" aria-selected="false" aria-controls="tab-detail" tabindex="-1">RepoDetail.jsx</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-status" aria-selected="false" aria-controls="tab-status" tabindex="-1">FetchStatus.jsx</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-app" aria-selected="false" aria-controls="tab-app" tabindex="-1">App.jsx</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-awards" aria-selected="false" aria-controls="tab-awards" tabindex="-1">Awards.jsx</button>
+            </div>
+
+            <div class="tab-pane" id="tab-hook" role="tabpanel" aria-labelledby="btn-hook">
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/hooks/useFetch.js</span>
+                        <span>Returns { data, loading, error }</span>
+                    </div>
+                    <pre><code data-src="src-hook"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-github" role="tabpanel" aria-labelledby="btn-github" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/github.js</span>
+                        <span>Every GitHub API URL in one place</span>
+                    </div>
+                    <pre><code data-src="src-github"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-about" role="tabpanel" aria-labelledby="btn-about" hidden>
+                <p class="code-note">The new GitHub card only. The rest of the file is my existing About content and skill tags from last week.</p>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/pages/About.jsx</span>
+                        <span>Avatar, bio, followers</span>
+                    </div>
+                    <pre><code data-src="src-about"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-projects" role="tabpanel" aria-labelledby="btn-projects" hidden>
+                <p class="code-note">The new repo section only. The Featured Projects part above it is unchanged from last week.</p>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/pages/Projects.jsx</span>
+                        <span>Repo list + useState / filter</span>
+                    </div>
+                    <pre><code data-src="src-projects"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-detail" role="tabpanel" aria-labelledby="btn-detail" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/pages/RepoDetail.jsx</span>
+                        <span>/projects/:name → info + last 3 commits</span>
+                    </div>
+                    <pre><code data-src="src-detail"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-status" role="tabpanel" aria-labelledby="btn-status" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/components/FetchStatus.jsx</span>
+                        <span>Loading and error messages</span>
+                    </div>
+                    <pre><code data-src="src-status"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-app" role="tabpanel" aria-labelledby="btn-app" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/App.jsx</span>
+                        <span>New routes: :name, case-study, awards, life</span>
+                    </div>
+                    <pre><code data-src="src-app"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-awards" role="tabpanel" aria-labelledby="btn-awards" hidden>
+                <p class="code-note">The award list itself is the <code>awardGroups</code> array in <code>data.js</code>.</p>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar">
+                        <span>kahlensreactportfolio/src/pages/Awards.jsx</span>
+                        <span>Ported from awards.html</span>
+                    </div>
+                    <pre><code data-src="src-awards"></code></pre>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script type="text/plain" id="src-hook">
+import { useEffect, useState } from 'react'
+
+// Responses we've already fetched, by URL. Moving between pages reuses them
+// instead of asking GitHub again (the API allows only 60 requests an hour
+// without logging in).
+const cache = new Map()
+
+/**
+ * Fetches JSON from a URL and returns { data, loading, error }.
+ *
+ *   const { data, loading, error } = useFetch('https://api.github.com/users/kahlen2008')
+ *
+ * It fetches again whenever the URL changes (e.g. a new repo name in /projects/:name).
+ */
+export default function useFetch(url) {
+  // The last finished request: which URL it was for, and what came back
+  const [result, setResult] = useState({ url: null, data: null, error: null })
+
+  useEffect(() => {
+    if (cache.has(url)) return
+
+    // Cancels the request if the component unmounts or the URL changes
+    // before it finishes, so an old response can't overwrite a newer one.
+    const controller = new AbortController()
+
+    fetch(url, { signal: controller.signal })
+      .then((res) => {
+        if (res.status === 403) throw new Error('GitHub’s hourly request limit was reached. Try again in a little while.')
+        if (res.status === 404) throw new Error('Not found on GitHub.')
+        if (!res.ok) throw new Error(`GitHub returned an error (${res.status}).`)
+        return res.json()
+      })
+      .then((json) => {
+        cache.set(url, json)
+        setResult({ url, data: json, error: null })
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setResult({ url, data: null, error: err })
+      })
+
+    return () => controller.abort()
+  }, [url])
+
+  if (cache.has(url)) return { data: cache.get(url), loading: false, error: null }
+
+  // Still loading until a result arrives for *this* URL
+  const done = result.url === url
+  return { data: done ? result.data : null, loading: !done, error: done ? result.error : null }
+}
+</script>
+
+    <script type="text/plain" id="src-github">
+// Everything the GitHub-powered parts of the site need to know about the API.
+export const GITHUB_USER = 'kahlen2008'
+
+const API = 'https://api.github.com'
+
+export const githubUrls = {
+  profile: `${API}/users/${GITHUB_USER}`,
+  repos: `${API}/users/${GITHUB_USER}/repos?sort=updated&per_page=100`,
+  repo: (name) => `${API}/repos/${GITHUB_USER}/${encodeURIComponent(name)}`,
+  commits: (name) => `${API}/repos/${GITHUB_USER}/${encodeURIComponent(name)}/commits?per_page=3`,
+}
+
+// "2026-11-29T08:12:00Z" -> "29 Nov 2026"
+export const formatDate = (iso) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+</script>
+
+    <script type="text/plain" id="src-about">
+/** Live profile card, fetched from https://api.github.com/users/kahlen2008 */
+function GitHubProfile() {
+  const { data: profile, loading, error } = useFetch(githubUrls.profile)
+
+  return (
+    <div className="github-profile-wrap">
+      <h3 className="about-heading">On GitHub</h3>
+      <FetchStatus loading={loading} error={error} what="my GitHub profile" />
+
+      {profile && (
+        <div className="luxe-card github-profile">
+          <img src={profile.avatar_url} alt={`${profile.login}’s GitHub avatar`} className="github-avatar" />
+          <div className="github-profile-body">
+            <h4>{profile.name || profile.login}</h4>
+            {profile.name && <p className="github-login">@{profile.login}</p>}
+            <p className="github-bio">{profile.bio || 'Applied AI & Analytics student at Nanyang Polytechnic.'}</p>
+            <ul className="github-stats">
+              <li>
+                <strong>{profile.followers}</strong> followers
+              </li>
+              <li>
+                <strong>{profile.following}</strong> following
+              </li>
+              <li>
+                <strong>{profile.public_repos}</strong> public repos
+              </li>
+            </ul>
+          </div>
+          <a href={profile.html_url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+            View on GitHub <i className="fab fa-github" aria-hidden="true"></i>
+          </a>
+        </div>
+      )}
+    </div>
+  )
+}
+</script>
+
+    <script type="text/plain" id="src-projects">
+/**
+ * Every public repo on my GitHub, fetched live from the GitHub API.
+ * The language buttons filter the list with useState + .filter().
+ */
+function GitHubRepos() {
+  const { data: repos, loading, error } = useFetch(githubUrls.repos)
+  const [language, setLanguage] = useState('All')
+
+  const all = repos ?? []
+  const languages = [...new Set(all.map((repo) => repo.language).filter(Boolean))].sort()
+  const shown = language === 'All' ? all : all.filter((repo) => repo.language === language)
+
+  return (
+    <section className="section reveal" id="github-repos" aria-labelledby="repos-heading">
+      <div className="section-title" style={{ marginBottom: '1rem' }}>
+        <h2 id="repos-heading">GitHub Repositories</h2>
+      </div>
+      <p className="repos-intro">
+        Pulled live from the GitHub API, so this list updates itself whenever I create or push to a repo.
+      </p>
+
+      <FetchStatus loading={loading} error={error} what="my repositories" />
+
+      {repos && (
+        <>
+          <div className="filter-bar" role="toolbar" aria-label="Filter repositories by language">
+            {['All', ...languages].map((lang) => (
+              <button
+                type="button"
+                key={lang}
+                className={`filter-btn ${language === lang ? 'active' : ''}`}
+                aria-pressed={language === lang}
+                onClick={() => setLanguage(lang)}
+              >
+                {lang}{' '}
+                <span className="count">
+                  ({lang === 'All' ? all.length : all.filter((repo) => repo.language === lang).length})
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="repo-grid" key={language}>
+            {shown.map((repo) => (
+              <RepoCard repo={repo} key={repo.id} />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+/**
+ * One repo card. Like ProjectCard, the title and "View Details" button
+ * both link to the repo's detail page at /projects/:name.
+ */
+function RepoCard({ repo }) {
+  const detailPath = `/projects/${repo.name}`
+
+  return (
+    <article className="luxe-card repo-card card-enter">
+      <div className="repo-card-top">
+        <i className="fas fa-book-bookmark" aria-hidden="true"></i>
+        <h3>
+          <Link to={detailPath}>{repo.name}</Link>
+        </h3>
+      </div>
+      <p>{repo.description || 'No description yet.'}</p>
+      <div className="repo-meta">
+        {repo.language && <span className="tech-badge">{repo.language}</span>}
+        <span>
+          <i className="fas fa-star" aria-hidden="true"></i> {repo.stargazers_count}
+        </span>
+      </div>
+      <p className="repo-updated">Updated {formatDate(repo.pushed_at)}</p>
+      <div className="repo-card-actions">
+        <Link to={detailPath} className="btn btn-dark btn-sm">
+          View Details <i className="fas fa-arrow-right" aria-hidden="true"></i>
+        </Link>
+        <a
+          href={repo.html_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-outline btn-sm repo-github-btn"
+          aria-label={`${repo.name} on GitHub`}
+          title="View on GitHub"
+        >
+          <i className="fab fa-github" aria-hidden="true"></i>
+        </a>
+      </div>
+    </article>
+  )
+}
+</script>
+
+    <script type="text/plain" id="src-detail">
+import { Link, useParams } from 'react-router-dom'
+import useFetch from '../hooks/useFetch.js'
+import { githubUrls, formatDate, GITHUB_USER } from '../github.js'
+import { projects } from '../data.js'
+import FetchStatus from '../components/FetchStatus.jsx'
+import usePageTitle from '../usePageTitle.js'
+
+/**
+ * /projects/:name
+ * useParams() reads the repo name from the URL, then useFetch() gets
+ * the repo's info and its 3 most recent commits from the GitHub API.
+ */
+export default function RepoDetail() {
+  const { name } = useParams()
+  usePageTitle(name)
+
+  const repo = useFetch(githubUrls.repo(name))
+  const commits = useFetch(githubUrls.commits(name))
+
+  // If one of my case studies is about this repo, link to it
+  const caseStudy = projects.find((p) => p.githubLink?.toLowerCase().endsWith(`/${GITHUB_USER}/${name}`.toLowerCase()))
+
+  return (
+    <section className="section reveal study-wrap repo-detail">
+      <Link to="/projects" className="back-link">
+        <i className="fas fa-arrow-left" aria-hidden="true"></i> Back to Projects
+      </Link>
+
+      <div className="study-hero-text">
+        <span className="kicker">GitHub Repository</span>
+        {/* Repo names are one long word, so shrink longer names to fit on one line
+            instead of letting the browser split them mid-word */}
+        <h1 style={{ fontSize: `clamp(1.25rem, ${(95 / name.length).toFixed(2)}vw, 5rem)` }}>{name}</h1>
+      </div>
+
+      <FetchStatus loading={repo.loading} error={repo.error} what="this repository" />
+
+      {repo.data && (
+        <>
+          <p className="repo-detail-desc">{repo.data.description || 'No description yet.'}</p>
+
+          <div className="study-stats repo-stats">
+            <Stat icon="fas fa-code" label="Language" value={repo.data.language || '—'} />
+            <Stat icon="fas fa-star" label="Stars" value={repo.data.stargazers_count} />
+            <Stat icon="fas fa-code-fork" label="Forks" value={repo.data.forks_count} />
+            <Stat icon="fas fa-calendar" label="Created" value={formatDate(repo.data.created_at)} />
+            <Stat icon="fas fa-clock-rotate-left" label="Last push" value={formatDate(repo.data.pushed_at)} />
+          </div>
+
+          <div className="study-links">
+            <a href={repo.data.html_url} target="_blank" rel="noopener noreferrer" className="btn btn-dark btn-sm">
+              View on GitHub <i className="fab fa-github" aria-hidden="true"></i>
+            </a>
+            {repo.data.homepage && (
+              <a href={repo.data.homepage} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
+                View Live <i className="fas fa-external-link-alt" aria-hidden="true"></i>
+              </a>
+            )}
+            {caseStudy && (
+              <Link to={`/projects/case-study/${caseStudy.id}`} className="btn btn-outline btn-sm">
+                Read the {caseStudy.title} case study <i className="fas fa-arrow-right" aria-hidden="true"></i>
+              </Link>
+            )}
+          </div>
+
+          <h2 className="commits-heading">Latest Commits</h2>
+          <FetchStatus loading={commits.loading} error={commits.error} what="recent commits" />
+          {commits.data && (
+            <ol className="commit-list">
+              {commits.data.slice(0, 3).map((c) => (
+                <li className="luxe-card commit" key={c.sha}>
+                  {/* Only the first line of the message: the rest is the commit body */}
+                  <a href={c.html_url} target="_blank" rel="noopener noreferrer" className="commit-message">
+                    {c.commit.message.split('\n')[0]}
+                  </a>
+                  <div className="commit-meta">
+                    <code>{c.sha.slice(0, 7)}</code>
+                    <span>{c.commit.author.name}</span>
+                    <time dateTime={c.commit.author.date}>{formatDate(c.commit.author.date)}</time>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+function Stat({ icon, label, value }) {
+  return (
+    <div className="study-stat">
+      <div className="study-stat-icon">
+        <i className={icon} aria-hidden="true"></i>
+      </div>
+      <div className="study-stat-label">{label}</div>
+      <div className="study-stat-value">{value}</div>
+    </div>
+  )
+}
+</script>
+
+    <script type="text/plain" id="src-status">
+/**
+ * Shows "Loading…" or an error message for a useFetch() call.
+ * Renders nothing once the data has arrived.
+ */
+export default function FetchStatus({ loading, error, what }) {
+  if (loading) {
+    return (
+      <p className="fetch-status" role="status">
+        <i className="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Loading {what} from GitHub…
+      </p>
+    )
+  }
+  if (error) {
+    return (
+      <p className="fetch-status fetch-status--error" role="alert">
+        <i className="fas fa-triangle-exclamation" aria-hidden="true"></i> Couldn’t load {what}. {error.message}
+      </p>
+    )
+  }
+  return null
+}
+</script>
+
+    <script type="text/plain" id="src-app">
+import { Routes, Route } from 'react-router-dom'
+import Layout from './components/Layout.jsx'
+import Home from './pages/Home.jsx'
+import About from './pages/About.jsx'
+import Projects from './pages/Projects.jsx'
+import ProjectDetail from './pages/ProjectDetail.jsx'
+import RepoDetail from './pages/RepoDetail.jsx'
+import Awards from './pages/Awards.jsx'
+import Life from './pages/Life.jsx'
+import Contact from './pages/Contact.jsx'
+import NotFound from './pages/NotFound.jsx'
+
+// Every page is nested inside <Layout>, which renders the shared
+// navbar + footer and shows the current page through <Outlet />.
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="about" element={<About />} />
+        <Route path="projects" element={<Projects />} />
+        {/* My GitHub repos (live from the API) and my hand-written case studies.
+            "case-study" is a fixed segment, so React Router matches it before :name. */}
+        <Route path="projects/:name" element={<RepoDetail />} />
+        <Route path="projects/case-study/:id" element={<ProjectDetail />} />
+        <Route path="awards" element={<Awards />} />
+        <Route path="life" element={<Life />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
+}
+</script>
+
+    <script type="text/plain" id="src-awards">
+import { awardGroups } from '../data.js'
+import usePageTitle from '../usePageTitle.js'
+
+export default function Awards() {
+  usePageTitle('Awards')
+
+  return (
+    <section className="section reveal">
+      <div className="section-title" style={{ marginBottom: '3rem' }}>
+        <h2>Awards &amp; Honours</h2>
+      </div>
+
+      {awardGroups.map((group) => (
+        <div className="award-group" key={group.title}>
+          <h3 className="award-group-title">
+            {group.title} <span>{group.awards.length}</span>
+          </h3>
+          <ul className="award-list">
+            {group.awards.map((award) => (
+              <li className="award-row" key={award.title}>
+                <span className="award-row-year">{award.year}</span>
+                <span className={`award-row-icon award-row-icon--${award.tone}`} aria-hidden="true">
+                  <i className={award.icon}></i>
+                </span>
+                <div className="award-row-text">
+                  <h4>{award.title}</h4>
+                </div>
+                <span className={`award-row-tag award-row-tag--${award.tone}`}>{award.tag}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )
+}
+</script>
+
+    <!-- Syntax highlighter for the code viewer -->
+    <script>
+        (function () {
+            const KEYWORDS = new Set(['import', 'from', 'export', 'default', 'function', 'const', 'let', 'return', 'if', 'else', 'try', 'catch', 'finally', 'throw', 'new', 'async', 'await', 'class', 'extends', 'super', 'this', 'null', 'true', 'false', 'undefined']);
+            const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            function highlight(src) {
+                let out = '';
+                let last = 0;
+                let m;
+                TOKEN.lastIndex = 0;
+                while ((m = TOKEN.exec(src))) {
+                    out += esc(src.slice(last, m.index));
+                    last = TOKEN.lastIndex;
+                    const [tok, com, str, num, word] = m;
+                    let cls = null;
+                    if (com) cls = 'c-com';
+                    else if (str) cls = 'c-str';
+                    else if (num) cls = 'c-num';
+                    else if (word) {
+                        const before = src.slice(Math.max(0, m.index - 2), m.index);
+                        const after = src.slice(last).match(/^\s*(.)/);
+                        if (KEYWORDS.has(word)) cls = 'c-kw';
+                        else if (/<\/?$/.test(before)) cls = 'c-kw'; // JSX tag name
+                        else if (after && after[1] === '(') cls = 'c-fn';
+                    }
+                    out += cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok);
+                }
+                return out + esc(src.slice(last));
+            }
+
+            document.querySelectorAll('code[data-src]').forEach((el) => {
+                const src = document.getElementById(el.dataset.src).textContent.replace(/\\x3c/g, '<').replace(/^\n/, '').replace(/\s+$/, '');
+                el.innerHTML = highlight(src);
+            });
+        })();
+    </script>
+
+    <!-- Tab Switching Script (click + arrow-key navigation) -->
+    <script>
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+        function selectTab(tab, moveFocus) {
+            tabs.forEach((t) => {
+                const selected = t === tab;
+                t.setAttribute('aria-selected', String(selected));
+                t.tabIndex = selected ? 0 : -1;
+                document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+            });
+            if (moveFocus) tab.focus();
+        }
+
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => selectTab(tab, false));
+            tab.addEventListener('keydown', (e) => {
+                const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+                if (!(e.key in keys)) return;
+                e.preventDefault();
+                selectTab(tabs[(keys[e.key] + tabs.length) % tabs.length], true);
+            });
+        });
+    </script>
+</body>
+</html>
