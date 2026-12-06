@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Aisha Tan",
+    "scores": [
+      95,
+      88,
+      92
+    ],
+    "average": 91.67,
+    "grade": "A"
+  },
+  {
+    "name": "Ben Lim",
+    "scores": [
+      78,
+      85,
+      80
+    ],
+    "average": 81,
+    "grade": "B"
+  },
+  {
+    "name": "Chloe Ng",
+    "scores": [
+      72,
+      68,
+      75
+    ],
+    "average": 71.67,
+    "grade": "C"
+  },
+  {
+    "name": "Daniel Wong",
+    "scores": [
+      60,
+      65,
+      58
+    ],
+    "average": 61,
+    "grade": "D"
+  },
+  {
+    "name": "Emma Lee",
+    "scores": [
+      45,
+      52,
+      60
+    ],
+    "average": 52.33,
+    "grade": "F"
+  }
+]

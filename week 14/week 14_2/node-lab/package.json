@@ -1,0 +1,17 @@
+{
+  "name": "node-lab",
+  "version": "1.0.0",
+  "description": "Week 14_2 lab: a simple Node.js server built with the http module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "kahlen2008",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}
