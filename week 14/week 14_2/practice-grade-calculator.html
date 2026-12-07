@@ -559,6 +559,87 @@
         .out-tab[aria-pressed="true"] { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-line); }
         .gc-note { font-size: var(--fs-sm); color: var(--text-sub); }
         @media (max-width: 900px) { .gc-grid { grid-template-columns: 1fr; } .gc-input { min-height: 220px; } }
+        /* ---------- Prettier grade calculator: one colour per grade, used everywhere ---------- */
+        :root {
+            --g-A: #34d399; --g-A-soft: rgba(52, 211, 153, 0.14); --g-A-line: rgba(52, 211, 153, 0.4);
+            --g-B: #38bdf8; --g-B-soft: rgba(56, 189, 248, 0.14); --g-B-line: rgba(56, 189, 248, 0.4);
+            --g-C: #fbbf24; --g-C-soft: rgba(251, 191, 36, 0.14); --g-C-line: rgba(251, 191, 36, 0.4);
+            --g-D: #fb923c; --g-D-soft: rgba(251, 146, 60, 0.14); --g-D-line: rgba(251, 146, 60, 0.4);
+            --g-F: #fb7185; --g-F-soft: rgba(251, 113, 133, 0.14); --g-F-line: rgba(251, 113, 133, 0.4);
+        }
+        .gA { --g: var(--g-A); --g-soft: var(--g-A-soft); --g-line: var(--g-A-line); }
+        .gB { --g: var(--g-B); --g-soft: var(--g-B-soft); --g-line: var(--g-B-line); }
+        .gC { --g: var(--g-C); --g-soft: var(--g-C-soft); --g-line: var(--g-C-line); }
+        .gD { --g: var(--g-D); --g-soft: var(--g-D-soft); --g-line: var(--g-D-line); }
+        .gF { --g: var(--g-F); --g-soft: var(--g-F-soft); --g-line: var(--g-F-line); }
+
+        /* Grade legend chips */
+        .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px;
+            background: var(--g-soft); border: 1px solid var(--g-line); font-size: var(--fs-xs); color: var(--text-sub);
+        }
+        .chip b {
+            width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+            background: var(--g); color: #04130d; font-family: var(--font-heading); font-weight: 800; font-size: 0.75rem;
+        }
+
+        /* Terminal window dots on code title bars */
+        .code-titlebar > span:first-child { display: inline-flex; align-items: center; gap: 12px; }
+        .code-titlebar > span:first-child::before {
+            content: ''; width: 9px; height: 9px; border-radius: 50%; flex: none;
+            background: #f87171; box-shadow: 14px 0 0 #fbbf24, 28px 0 0 #34d399; margin-right: 30px;
+        }
+        .code-block-wrap { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+
+        /* Report view in Try It */
+        .report { padding: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 120px; }
+        .report[hidden] { display: none; }
+        .dist { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, 0.05); }
+        .dist span { background: var(--g); transition: flex-grow 0.4s ease; }
+        .dist-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--fs-xs); color: var(--text-sub); }
+        .dist-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .dist-legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+        .dist-legend b { color: var(--text-main); font-variant-numeric: tabular-nums; }
+        .report-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+        .report-head h3 { font-size: var(--fs-base); }
+        .report-head span { font-size: var(--fs-xs); color: var(--text-sub); }
+        .report-head b { color: var(--text-main); font-variant-numeric: tabular-nums; }
+        .cards { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .card {
+            display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+            padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border); border-left: 3px solid var(--g);
+            animation: card-in 0.35s ease both;
+        }
+        @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
+        .badge {
+            width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+            background: var(--g-soft); border: 1px solid var(--g-line); color: var(--g);
+            font-family: var(--font-heading); font-weight: 800; font-size: 1.4rem;
+        }
+        .card-main { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+        .card-name { font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .scores { display: flex; flex-wrap: wrap; gap: 5px; }
+        .scores span {
+            font-family: var(--font-mono); font-size: 0.72rem; padding: 1px 7px; border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05); color: var(--text-sub);
+        }
+        .bar { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+        .bar span { display: block; height: 100%; border-radius: inherit; background: var(--g); }
+        .card-avg { text-align: right; font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--text-main); font-variant-numeric: tabular-nums; }
+        .card-avg small { display: block; font-family: var(--font-main); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+        .report-error {
+            padding: 16px; border-radius: 12px; background: var(--g-F-soft); border: 1px solid var(--g-F-line);
+            color: var(--g-F); font-weight: 600; font-size: var(--fs-sm); line-height: 1.55; overflow-wrap: anywhere;
+        }
+        .report-error small { display: block; margin-top: 4px; color: var(--text-sub); font-weight: 500; }
+
+        @media (max-width: 480px) {
+            .card { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+            .badge { width: 40px; height: 40px; font-size: 1.2rem; }
+        }
+        @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
     </style>
 </head>
 <body>
@@ -599,6 +680,14 @@
                     </div>
                 </div>
                 <span class="pill pill--emerald pill--upper">Node v24</span>
+            </div>
+
+            <div class="legend" aria-label="Grade scale">
+                <span class="chip gA"><b>A</b>90 and up</span>
+                <span class="chip gB"><b>B</b>80 to 89.99</span>
+                <span class="chip gC"><b>C</b>70 to 79.99</span>
+                <span class="chip gD"><b>D</b>60 to 69.99</span>
+                <span class="chip gF"><b>F</b>below 60</span>
             </div>
 
             <div class="code-block-wrap">
@@ -672,12 +761,14 @@ Class average: 71.53   A: 1  B: 1  C: 1  D: 1  F: 1
                     <div class="gc-label">
                         <span>Output</span>
                         <div class="out-tabs" role="group" aria-label="Output view">
-                            <button type="button" class="out-tab" data-view="console" aria-pressed="true">Console</button>
+                            <button type="button" class="out-tab" data-view="report" aria-pressed="true">Report</button>
+                            <button type="button" class="out-tab" data-view="console" aria-pressed="false">Console</button>
                             <button type="button" class="out-tab" data-view="file" aria-pressed="false">grades.json</button>
                         </div>
                     </div>
                     <div class="code-block-wrap">
-                        <pre class="term-pre" id="gc-console" aria-live="polite"></pre>
+                        <div class="report" id="gc-report" aria-live="polite"></div>
+                        <pre class="term-pre" id="gc-console" hidden></pre>
                         <pre class="term-pre" id="gc-file" hidden></pre>
                     </div>
                 </div>
@@ -1030,8 +1121,33 @@ function summary(results) {
             const input = document.getElementById('gc-input');
             const consoleOut = document.getElementById('gc-console');
             const fileOut = document.getElementById('gc-file');
+            const reportOut = document.getElementById('gc-report');
             const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const GRADES = ['A', 'B', 'C', 'D', 'F'];
             let lastFile = null;
+
+            // ---------- Report view: grade bar + one card per student ----------
+            function renderReport(results) {
+                const counts = GRADES.map((g) => results.filter((r) => r.grade === g).length);
+                const classAvg = average(results.map((r) => r.average));
+                reportOut.innerHTML =
+                    `<div class="report-head"><h3>${results.length} student${results.length === 1 ? '' : 's'} graded</h3>` +
+                    `<span>Class average <b>${classAvg.toFixed(2)}</b></span></div>` +
+                    `<div class="dist" aria-hidden="true">${GRADES.map((g, i) => `<span class="g${g}" style="flex-grow:${counts[i]}"></span>`).join('')}</div>` +
+                    `<div class="dist-legend">${GRADES.map((g, i) => `<span class="g${g}"><i></i>${g} <b>${counts[i]}</b></span>`).join('')}</div>` +
+                    '<ul class="cards">' + results.map((r, i) =>
+                        `<li class="card g${r.grade}" style="animation-delay:${Math.min(i, 10) * 50}ms">` +
+                        `<span class="badge" aria-label="Grade ${r.grade}">${r.grade}</span>` +
+                        `<div class="card-main"><span class="card-name">${esc(r.name)}</span>` +
+                        `<div class="scores">${r.scores.map((s) => `<span>${s}</span>`).join('')}</div>` +
+                        `<div class="bar" aria-hidden="true"><span style="width:${r.average}%"></span></div></div>` +
+                        `<div class="card-avg">${r.average.toFixed(2)}<small>Average</small></div></li>`
+                    ).join('') + '</ul>';
+            }
+
+            function renderReportError(reason) {
+                reportOut.innerHTML = `<div class="report-error">Error: ${esc(reason)}<small>Exit code 1. grades.json was not written.</small></div>`;
+            }
 
             function run() {
                 const prompt = '<span class="p">$</span> node grades.js\n';
@@ -1044,11 +1160,13 @@ function summary(results) {
                         `\nStudent Grades (${results.length} students)\n\n` + table +
                         `\n\n${esc(summary(results))}\n<span class="ok">Saved to grades.json</span>`;
                     fileOut.textContent = lastFile;
+                    renderReport(results);
                 } catch (err) {
                     // Same messages as the catch block in grades.js
                     const reason = err instanceof SyntaxError ? `students.json is not valid JSON (${err.message})` : err.message;
                     consoleOut.innerHTML = prompt + `<span class="err">Error: ${esc(reason)}</span>\n<span class="dim">(exit code 1, grades.json not written)</span>`;
                     fileOut.textContent = lastFile ? '// Not updated: the last run failed.\n// This is still the file from the previous successful run.\n\n' + lastFile : '// Not written yet.';
+                    renderReportError(reason);
                 }
             }
 
@@ -1061,6 +1179,7 @@ function summary(results) {
 
             document.querySelectorAll('.out-tab').forEach((btn) => btn.addEventListener('click', () => {
                 document.querySelectorAll('.out-tab').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+                reportOut.hidden = btn.dataset.view !== 'report';
                 consoleOut.hidden = btn.dataset.view !== 'console';
                 fileOut.hidden = btn.dataset.view !== 'file';
             }));
