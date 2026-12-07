@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090d16">
+    <title>Node.js on My Portfolio — Week 14_2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            /* Surfaces */
+            --bg-body: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-card-sub: rgba(30, 41, 59, 0.5);
+            --bg-inset: rgba(2, 6, 23, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --border-hover: rgba(56, 189, 248, 0.45);
+            /* Accents */
+            --blue: #38bdf8;
+            --blue-soft: rgba(56, 189, 248, 0.12);
+            --blue-line: rgba(56, 189, 248, 0.3);
+            --purple: #c084fc;
+            --purple-soft: rgba(168, 85, 247, 0.15);
+            --purple-line: rgba(168, 85, 247, 0.35);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --emerald-line: rgba(16, 185, 129, 0.35);
+            --amber: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.12);
+            --amber-line: rgba(245, 158, 11, 0.35);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.12);
+            --rose-line: rgba(244, 63, 94, 0.35);
+            /* Text */
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-dim: #64748b;
+            /* Shape */
+            --radius-card: 20px;
+            --radius-sub: 14px;
+            --radius-btn: 10px;
+            /* Type: one body face, one display face, one code face */
+            --font-main: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-heading: 'Outfit', var(--font-main);
+            --font-mono: 'Fira Code', ui-monospace, monospace;
+            --fs-xs: 0.75rem;
+            --fs-sm: 0.875rem;
+            --fs-base: 1rem;
+            --fs-lg: 1.125rem;
+            --fs-xl: 1.375rem;
+            --fs-2xl: 2.25rem;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        button, input, select, textarea { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.25;
+            text-wrap: balance;
+        }
+        p { text-wrap: pretty; }
+
+        .skip-link {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 1000;
+            background: var(--blue);
+            color: #041324;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: var(--fs-sm);
+            border-radius: 8px;
+            text-decoration: none;
+            transform: translateY(-200%);
+            opacity: 0;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+        }
+
+        .skip-link:focus-visible {
+            transform: translateY(0);
+            opacity: 1;
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+
+        html {
+            background-color: var(--bg-body);
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--font-main);
+            font-size: var(--fs-base);
+            line-height: 1.5;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        /* ---------- Shared small pieces ---------- */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: var(--fs-xs);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-sub);
+        }
+        .pill--blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+        .pill--purple { background: var(--purple-soft); border-color: var(--purple-line); color: var(--purple); }
+        .pill--upper { text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* ---------- Top navigation ---------- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: var(--fs-sm);
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-btn);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+            border-color: var(--blue);
+            background: var(--blue-soft);
+            transform: translateX(-2px);
+        }
+
+        /* ---------- Hero ---------- */
+        .hero-card {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.85));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 36px 40px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-title {
+            font-size: var(--fs-2xl);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            color: var(--text-sub);
+            font-size: var(--fs-base);
+            line-height: 1.65;
+            max-width: 820px;
+        }
+
+        /* ---------- Section shell ---------- */
+        .section-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-icon {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--blue-soft);
+            border: 1px solid var(--blue-line);
+            display: grid;
+            place-items: center;
+            color: var(--blue);
+        }
+
+        .section-heading { font-size: var(--fs-xl); }
+
+        .section-sub {
+            font-size: var(--fs-sm);
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .loading-note {
+            color: var(--text-sub);
+            text-align: center;
+            padding: 48px 16px;
+            font-size: var(--fs-sm);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-btn);
+            font-size: var(--fs-sm);
+            font-weight: 700;
+            line-height: 1;
+            min-height: 42px;
+            padding: 0 16px;
+            transition: transform 0.15s, filter 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #041324;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.1);
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border);
+            color: var(--text-dim);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border-strong);
+            color: var(--text-sub);
+        }
+
+        .btn-ghost:hover:not(:disabled) { color: #ffffff; border-color: var(--blue-line); background: var(--blue-soft); }
+        .btn-ghost:disabled { color: var(--text-dim); }
+
+        .btn-geo {
+            width: 100%;
+            background: var(--emerald-soft);
+            border-color: var(--emerald-line);
+            color: var(--emerald);
+        }
+
+        .btn-geo:hover:not(:disabled) { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+
+        .btn-sm { min-height: 34px; padding: 0 12px; font-size: var(--fs-xs); }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            animation: spin 0.7s linear infinite;
+            flex: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .pill--emerald { background: var(--emerald-soft); border-color: var(--emerald-line); color: var(--emerald); }
+        .pill--amber { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+
+
+        /* ---------- Portfolio link + changes ---------- */
+        .pf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .pf-item {
+            background: var(--bg-card-sub);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            padding: 18px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .pf-item-icon {
+            flex: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+            color: var(--amber);
+        }
+
+        .pf-item h3 { font-size: var(--fs-base); margin-bottom: 4px; }
+        .pf-item p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.55; }
+
+        .pf-live {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: var(--radius-sub);
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+        }
+
+        .pf-live-text { font-size: var(--fs-sm); color: #fde68a; }
+        .pf-live-text code { font-family: var(--font-mono); color: #ffffff; overflow-wrap: anywhere; }
+
+        .btn-amber {
+            background: #facc15;
+            color: #0a0a0a;
+            text-decoration: none;
+        }
+        .btn-amber:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(250, 204, 21, 0.3); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        /* ---------- Code viewer ---------- */
+        .code-tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px;
+            background: var(--bg-inset);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--blue);
+            background: var(--blue-soft);
+            border-color: var(--blue-line);
+        }
+
+        .tab-pane[hidden] { display: none; }
+
+        .code-block-wrap {
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            overflow: hidden;
+        }
+
+        .code-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: var(--fs-xs);
+            color: var(--text-sub);
+        }
+
+        .code-titlebar > span:first-child {
+            font-family: var(--font-mono);
+            color: var(--text-main);
+        }
+
+        pre {
+            padding: 18px 20px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+            tab-size: 2;
+        }
+
+        code { font-family: var(--font-mono); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .c-kw { color: #f472b6; }
+        .c-fn { color: #38bdf8; }
+        .c-str { color: #34d399; }
+        .c-prop { color: #fbbf24; }
+        .c-com { color: #64748b; font-style: italic; }
+        .c-num { color: #c084fc; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 640px) {
+            body { padding: 16px 16px 60px; }
+            .hero-card { padding: 26px 20px; }
+            .hero-title { font-size: 1.8rem; }
+            .section-box { padding: 20px 16px; }
+            .section-head > .pill { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+        }
+    
+        .map-table td a { color: var(--blue); font-weight: 600; text-decoration: none; }
+        .map-table td a:hover { text-decoration: underline; }
+        .map-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-top: 4px; }
+        .map-table th, .map-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .map-table th { color: var(--text-sub); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+        .map-table td code { font-family: var(--font-mono); font-size: 0.85em; color: #e2e8f0; overflow-wrap: anywhere; }
+        .map-table td:first-child code { color: #fde68a; }
+        .map-table td:nth-child(2) code { color: var(--blue); }
+        .table-scroll { overflow-x: auto; }
+        .pf-live-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn-ghost-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border-strong); color: #ffffff; text-decoration: none; font-weight: 600; font-size: var(--fs-sm); transition: all 0.2s ease; }
+        .btn-ghost-link:hover { border-color: var(--border-hover); background: var(--blue-soft); }
+        .code-tabs-header { flex-wrap: wrap; }
+        .code-note { font-size: var(--fs-sm); color: var(--text-sub); margin: 0 0 12px; }
+
+        /* ---------- Week 14_2 additions ---------- */
+        .step-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .step {
+            display: grid;
+            grid-template-columns: 38px 1fr;
+            gap: 14px;
+            padding: 16px 18px;
+            background: var(--bg-card-sub);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            min-width: 0;
+        }
+        .step-num {
+            width: 34px; height: 34px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: var(--blue-soft); border: 1px solid var(--blue-line); color: var(--blue);
+            font-family: var(--font-heading); font-weight: 800;
+        }
+        .step--bonus { background: var(--amber-soft); border-color: var(--amber-line); }
+        .step--bonus .step-num { background: rgba(245, 158, 11, 0.2); border-color: var(--amber-line); color: var(--amber); }
+        .step-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+        .step-body h3 { font-size: var(--fs-base); }
+        .step-body p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.6; }
+        .step-cmd {
+            font-family: var(--font-mono); font-size: 0.8rem; color: #e2e8f0;
+            background: #020617; border: 1px solid var(--border); border-radius: 8px;
+            padding: 8px 12px; overflow-x: auto; white-space: pre;
+        }
+        .step-cmd .prompt { color: var(--emerald); user-select: none; }
+
+        .route-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+        .route-btn {
+            font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600;
+            padding: 8px 14px; border-radius: 8px;
+            background: transparent; border: 1px solid var(--border-strong); color: var(--text-sub);
+            transition: color 0.15s, background 0.15s, border-color 0.15s;
+        }
+        .route-btn:hover { color: #ffffff; border-color: var(--blue-line); }
+        .route-btn[aria-pressed="true"] { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-line); }
+        .route-btn .m { color: var(--emerald); margin-right: 6px; }
+        .route-note { font-size: var(--fs-sm); color: var(--text-sub); }
+        .term { white-space: pre; }
+        .t-cmd { color: #e2e8f0; }
+        .t-prompt { color: var(--emerald); }
+        .t-ok { color: var(--emerald); font-weight: 600; }
+        .t-bad { color: var(--rose); font-weight: 600; }
+        .t-head { color: var(--text-dim); }
+        .t-log { color: var(--amber); }
+
+        /* ---------- Portfolio + Node.js page ---------- */
+        .hero-card .pf-live-actions { margin-top: 18px; }
+
+        .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; }
+        .flow-node {
+            background: var(--bg-card-sub); border: 1px solid var(--border); border-radius: var(--radius-sub);
+            padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+        }
+        .flow-node h3 { font-size: var(--fs-base); }
+        .flow-node p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.55; }
+        .flow-tag { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; }
+        .flow-node--pages { border-color: var(--purple-line); }
+        .flow-node--pages .flow-tag { color: var(--purple); }
+        .flow-node--render { border-color: var(--emerald-line); }
+        .flow-node--render .flow-tag { color: var(--emerald); }
+        .flow-node--fs { border-color: var(--amber-line); }
+        .flow-node--fs .flow-tag { color: var(--amber); }
+        .flow-arrow {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); text-align: center;
+        }
+        .flow-arrow svg { color: var(--blue); }
+        @media (max-width: 820px) {
+            .flow { grid-template-columns: 1fr; }
+            .flow-arrow { flex-direction: row; padding: 2px 0; }
+            .flow-arrow svg { transform: rotate(90deg); }
+        }
+
+        .live-card {
+            display: flex; flex-direction: column; gap: 12px;
+            padding: 18px; border-radius: var(--radius-sub);
+            background: var(--emerald-soft); border: 1px solid var(--emerald-line);
+        }
+        .live-card h3 { font-size: var(--fs-base); }
+        .live-card p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.6; }
+        .live-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+        .live-btn {
+            font: inherit; font-weight: 600; font-size: var(--fs-sm); cursor: pointer;
+            padding: 10px 18px; border-radius: var(--radius-btn);
+            background: var(--emerald); color: #04130d; border: none;
+        }
+        .live-btn:hover { filter: brightness(1.1); }
+        .live-btn:disabled { opacity: 0.6; cursor: wait; }
+        .live-status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-sub); }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+        .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+        .dot.bad { background: var(--rose); }
+        .dot.wait { background: var(--amber); animation: dot-pulse 1.2s ease-in-out infinite; }
+        @keyframes dot-pulse { 50% { opacity: 0.3; } }
+        @media (prefers-reduced-motion: reduce) { .dot.wait { animation: none; } }
+        .live-card [hidden] { display: none; }
+
+        .limit-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .limit-list li {
+            font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.6;
+            padding: 12px 16px; border-left: 3px solid var(--amber-line);
+            background: var(--bg-card-sub); border-radius: 0 10px 10px 0;
+        }
+        .limit-list strong { color: var(--text-main); }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="container" id="main-content">
+
+        <nav class="topbar" aria-label="Navigation Header">
+            <div class="nav-actions">
+                <a href="index.html" class="back-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Week 14_2 Hub</span>
+                </a>
+                <a href="../../index.html" class="back-link">
+                    <span>Course Portal</span>
+                </a>
+            </div>
+            <span class="pill pill--amber pill--upper">Week 14_2 · Personal Page</span>
+        </nav>
+
+        <header class="hero-card">
+            <h1 class="hero-title">Node.js on My Portfolio</h1>
+            <p class="hero-desc">
+                To add Node.js to my personal page, I gave its Contact form a real backend. Before, the form only logged messages to the browser console. Now it sends them to a Node.js server I wrote with the <code>http</code> module, the same way as this week&rsquo;s lab. The server checks each message, saves it with <code>fs</code>, and prints it to the server log. The React site stays on GitHub Pages, which can only host static files, so the server runs on Render. I tested it by sending a real message from the live Contact page.
+            </p>
+            <div class="pf-live-actions">
+                <a class="btn-ghost-link" href="https://kahlen2008.github.io/kahlensreactportfolio/contact" target="_blank" rel="noopener">Live Contact page <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+                <a class="btn-ghost-link" href="https://kahlensreactportfolio-api.onrender.com/api/health" target="_blank" rel="noopener">Live API on Render <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+                <a class="btn-ghost-link" href="https://github.com/kahlen2008/kahlensreactportfolio/tree/main/server" target="_blank" rel="noopener">Server code on GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+            </div>
+        </header>
+
+        <section class="section-box" aria-labelledby="flow-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect><line x1="6" y1="6.5" x2="6.01" y2="6.5"></line><line x1="6" y1="17.5" x2="6.01" y2="17.5"></line></svg></div>
+                    <div>
+                        <h2 id="flow-heading" class="section-heading">How It Fits Together</h2>
+                        <p class="section-sub">What happens when someone presses &ldquo;Send Message&rdquo; on my Contact page.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">GitHub Pages + Render</span>
+            </div>
+
+            <div class="flow">
+                <div class="flow-node flow-node--pages">
+                    <span class="flow-tag">GitHub Pages</span>
+                    <h3>React site</h3>
+                    <p>The Contact form checks the fields in the browser, then sends them with <code>fetch()</code> as JSON.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    POST /api/contact
+                </div>
+                <div class="flow-node flow-node--render">
+                    <span class="flow-tag">Render</span>
+                    <h3>Node.js server.js</h3>
+                    <p>It checks the message again, returns <code>201</code> if it&rsquo;s fine or <code>400</code> with an error for each field, and the form shows the result.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    fs + console.log
+                </div>
+                <div class="flow-node flow-node--fs">
+                    <span class="flow-tag">Storage</span>
+                    <h3>messages.json + Logs</h3>
+                    <p>The message is added to <code>data/messages.json</code> and printed to Render&rsquo;s Logs tab, which is where I read new messages.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="steps-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></div>
+                    <div>
+                        <h2 id="steps-heading" class="section-heading">What I Did, Step by Step</h2>
+                        <p class="section-sub">From an empty folder to a message arriving in my server log.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">8 steps</span>
+            </div>
+
+            <ol class="step-list">
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">1</span>
+                    <div class="step-body">
+                        <h3>A server folder inside my portfolio repo</h3>
+                        <div class="step-cmd"><span class="prompt">$ </span>mkdir server &amp;&amp; cd server &amp;&amp; npm init -y &amp;&amp; npm install dotenv</div>
+                        <p>The server has its own <code>package.json</code>, separate from the React app&rsquo;s. The React app uses <code>"type": "module"</code> for Vite, but the server uses CommonJS (<code>require</code>), like the lab. It also keeps the server&rsquo;s dependencies out of the website build. <code>npm start</code> runs <code>node server.js</code>.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">2</span>
+                    <div class="step-body">
+                        <h3>server.js with the http module</h3>
+                        <p>I built it the same way as the lab: <code>http.createServer()</code>, a <code>sendJson</code> helper, routing on <code>req.method</code> and <code>new URL(req.url, &hellip;).pathname</code>, and a 404 for anything else. It has three routes: <code>GET /api/health</code> to check the server is awake, <code>GET /api/stats</code> for the message count and uptime, and <code>POST /api/contact</code> for the form. <code>PORT</code> comes from <code>.env</code> through <code>dotenv</code>.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">3</span>
+                    <div class="step-body">
+                        <h3>Reading and checking the message</h3>
+                        <p>A POST body arrives in chunks, so <code>readJsonBody</code> collects them from <code>req.on('data')</code> until <code>'end'</code>, then runs <code>JSON.parse</code> on the result. It stops reading and returns <code>413</code> if the body goes over 10&nbsp;KB, and <code>400</code> if it isn&rsquo;t valid JSON. <code>validateMessage</code> uses the same rules as the React form, plus length limits, because anyone can skip the browser and send a request straight to the server. If a field fails, the server returns <code>400</code> with an <code>errors</code> object, and the form shows each error under the right field.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">4</span>
+                    <div class="step-body">
+                        <h3>Saving it with fs</h3>
+                        <p><code>fs/promises</code> reads <code>data/messages.json</code>, adds the new message with an id and a <code>receivedAt</code> time, and writes the file back. If the file doesn&rsquo;t exist yet (<code>ENOENT</code>), it starts from an empty list. <code>data/</code> is in the server&rsquo;s <code>.gitignore</code>, so visitors&rsquo; messages and emails never end up on GitHub. Each message is also printed with <code>console.log</code>, so it shows up in Render&rsquo;s Logs.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">5</span>
+                    <div class="step-body">
+                        <h3>CORS and a rate limit</h3>
+                        <p>My site (<code>kahlen2008.github.io</code>) and the server (<code>onrender.com</code>) are on different origins, so the browser blocks the response unless the server sends <code>Access-Control-Allow-Origin</code>. The server only sends that header for origins listed in <code>ALLOWED_ORIGINS</code>. Sending JSON makes the browser first send an <code>OPTIONS</code> &ldquo;preflight&rdquo; request, which the server answers with <code>204</code>. To stop anyone flooding the form, each IP can send 5 messages per 10 minutes. After that it gets <code>429</code>.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">6</span>
+                    <div class="step-body">
+                        <h3>Deploying to Render</h3>
+                        <div class="step-cmd">rootDir: server · buildCommand: npm install · startCommand: npm start</div>
+                        <p>GitHub Pages only serves static files, so it can&rsquo;t run <code>node</code>. I added a <code>render.yaml</code> Blueprint to the repo that tells Render the server is in <code>server/</code>, how to install and start it, and to use <code>/api/health</code> as its health check. Then I chose New&nbsp;&rarr;&nbsp;Blueprint on Render and picked the repo. Render picks the port itself and puts it in <code>process.env.PORT</code>, which is why the server reads the port from the environment instead of hard-coding&nbsp;4000.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">7</span>
+                    <div class="step-body">
+                        <h3>Connecting the React Contact page</h3>
+                        <p>A new <code>src/api.js</code> holds the server address and two functions, <code>checkHealth()</code> and <code>sendContactMessage()</code>. In <code>Contact.jsx</code>, <code>handleSubmit</code> is now <code>async</code>. It disables the button and shows &ldquo;Sending&hellip;&rdquo;, waits for the server&rsquo;s reply, then shows the thank-you message or the server&rsquo;s error. A status line under the button shows whether the Node.js server is online.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">8</span>
+                    <div class="step-body">
+                        <h3>Testing it live</h3>
+                        <p>I sent a real message from the live Contact page and got &ldquo;Your message reached my Node.js server and has been saved.&rdquo; <code>New message #1</code> then appeared in Render&rsquo;s Logs, and <code>/api/stats</code> now returns <code>"messagesReceived": 1</code>. I also used <code>curl</code> to check the 404, the CORS headers, and that the server rejects a bad message, as shown below.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+        <section class="section-box" aria-labelledby="run-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></div>
+                    <div>
+                        <h2 id="run-heading" class="section-heading">The Live Server</h2>
+                        <p class="section-sub">Responses I recorded from the deployed server with <code>curl -i</code>, sent as if from my site&rsquo;s origin.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">onrender.com</span>
+            </div>
+
+            <div class="live-card">
+                <h3>Check it right now</h3>
+                <p>This page is on GitHub Pages too, so it&rsquo;s allowed to call my server. The button sends a real request to <code>/api/health</code> and <code>/api/stats</code>. If nobody has used the server for 15 minutes, Render&rsquo;s free plan puts it to sleep, and the first request can take up to a minute while it wakes&nbsp;up.</p>
+                <div class="live-row">
+                    <button type="button" class="live-btn" id="live-btn">Ping my server</button>
+                    <span class="live-status" id="live-status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span>Not checked yet</span>
+                </div>
+                <div class="code-block-wrap" id="live-wrap" hidden>
+                    <div class="code-titlebar"><span id="live-title">Live response</span><span id="live-sub"></span></div>
+                    <pre class="term" id="live-out"></pre>
+                </div>
+            </div>
+
+            <p class="route-note">Pick a request to see what the live server sent back.</p>
+            <div class="route-btns" role="group" aria-label="Recorded requests">
+                <button type="button" class="route-btn" data-route="root" aria-pressed="true"><span class="m">GET</span>/</button>
+                <button type="button" class="route-btn" data-route="health" aria-pressed="false"><span class="m">GET</span>/api/health</button>
+                <button type="button" class="route-btn" data-route="stats" aria-pressed="false"><span class="m">GET</span>/api/stats</button>
+                <button type="button" class="route-btn" data-route="preflight" aria-pressed="false"><span class="m">OPTIONS</span>/api/contact</button>
+                <button type="button" class="route-btn" data-route="invalid" aria-pressed="false"><span class="m">POST</span>/api/contact (empty form)</button>
+                <button type="button" class="route-btn" data-route="missing" aria-pressed="false"><span class="m">GET</span>/about</button>
+            </div>
+
+            <div class="code-block-wrap">
+                <div class="code-titlebar"><span id="route-title">curl -i …/</span><span id="route-sub"></span></div>
+                <pre class="term" id="route-out" aria-live="polite"></pre>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="limits-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
+                    <div>
+                        <h2 id="limits-heading" class="section-heading">Free Plan Limits and How I Handled Them</h2>
+                        <p class="section-sub">Render&rsquo;s free plan has two catches, and the code is built around them.</p>
+                    </div>
+                </div>
+            </div>
+            <ul class="limit-list">
+                <li><strong>The server sleeps after 15 idle minutes.</strong> The Contact page calls <code>/api/health</code> as soon as it opens, so the server is usually awake by the time someone finishes typing. If sending takes more than 4 seconds, the form says the server is waking up. If there&rsquo;s no reply after 60 seconds, an <code>AbortController</code> stops the request and the form shows an error instead of spinning forever.</li>
+                <li><strong>Saved files are wiped when Render restarts or redeploys.</strong> That means <code>messages.json</code> doesn&rsquo;t keep messages for good. This is why each message is also printed to Render&rsquo;s Logs, which is where I read them. To keep messages permanently, the next step would be to save them in a database or email them to myself instead of writing to a&nbsp;file.</li>
+            </ul>
+        </section>
+
+        <section class="section-box" aria-labelledby="code-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+                    <div>
+                        <h2 id="code-heading" class="section-heading">The Code</h2>
+                        <p class="section-sub">The server files, plus the React files I changed. Use the tabs (or the arrow keys) to switch files.</p>
+                    </div>
+                </div>
+                <a class="btn-ghost-link" href="https://github.com/kahlen2008/kahlensreactportfolio" target="_blank" rel="noopener">Portfolio repo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+            </div>
+
+            <div class="code-tabs-header" role="tablist" aria-label="Source files">
+                <button type="button" class="tab-btn" role="tab" id="btn-server" aria-selected="true" aria-controls="tab-server">server/server.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-render" aria-selected="false" aria-controls="tab-render" tabindex="-1">render.yaml</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-pkg" aria-selected="false" aria-controls="tab-pkg" tabindex="-1">server/package.json</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-ignore" aria-selected="false" aria-controls="tab-ignore" tabindex="-1">server/.gitignore</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-api" aria-selected="false" aria-controls="tab-api" tabindex="-1">src/api.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-contact" aria-selected="false" aria-controls="tab-contact" tabindex="-1">src/pages/Contact.jsx</button>
+            </div>
+
+            <div class="tab-pane" id="tab-server" role="tabpanel" aria-labelledby="btn-server">
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>server/server.js</span><span>Node.js · http + fs + dotenv</span></div>
+                    <pre><code data-src="src-server"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-render" role="tabpanel" aria-labelledby="btn-render" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>render.yaml</span><span>Render Blueprint</span></div>
+                    <pre><code data-src="src-render"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-pkg" role="tabpanel" aria-labelledby="btn-pkg" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>server/package.json</span><span>npm start → node server.js</span></div>
+                    <pre><code data-src="src-pkg"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-ignore" role="tabpanel" aria-labelledby="btn-ignore" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>server/.gitignore</span><span>Kept off GitHub</span></div>
+                    <pre><code data-src="src-ignore"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-api" role="tabpanel" aria-labelledby="btn-api" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>src/api.js</span><span>React side · fetch helpers</span></div>
+                    <pre><code data-src="src-api"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-contact" role="tabpanel" aria-labelledby="btn-contact" hidden>
+                <p class="code-note">The full Contact page. The parts I changed are the <code>useEffect</code> that calls <code>checkHealth()</code>, the <code>async handleSubmit</code>, and the status line under the button.</p>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>src/pages/Contact.jsx</span><span>React · sends to the server</span></div>
+                    <pre><code data-src="src-contact"></code></pre>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script type="text/plain" id="src-server">
+// Node.js API for my portfolio, hosted on Render.
+// The React site stays on GitHub Pages and calls these routes with fetch():
+//
+//   GET  /api/health   is the server awake? (Render also uses this for health checks)
+//   GET  /api/stats    how many messages have been sent and how long the server has been up
+//   POST /api/contact  the Contact page form: checks the fields and saves the message with fs
+//
+// Run it locally:  npm install, then npm start  (reads PORT from .env)
+
+require('dotenv').config();
+const http = require('http');
+const fs = require('fs/promises');
+const path = require('path');
+
+const PORT = process.env.PORT || 4000;
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,https://kahlen2008.github.io')
+  .split(',')
+  .map((origin) => origin.trim());
+const DATA_FILE = path.join(__dirname, 'data', 'messages.json');
+const MAX_BODY = 10 * 1024; // 10 KB is plenty for a contact message
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const startedAt = new Date();
+
+// ---------- Helpers ----------
+
+function sendJson(res, status, value) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(value));
+}
+
+// Lets only my own site call the API from the browser (CORS)
+function setCors(req, res) {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+}
+
+// Reads the request body as JSON, refusing anything too large
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+      if (body.length > MAX_BODY) {
+        reject(Object.assign(new Error('Message is too long'), { status: 413 }));
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(body || '{}'));
+      } catch {
+        reject(Object.assign(new Error('Body must be valid JSON'), { status: 400 }));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+// Same rules as the form in the React app, checked again on the server
+function validateMessage(body) {
+  const clean = {
+    name: String(body.name ?? '').trim(),
+    email: String(body.email ?? '').trim(),
+    message: String(body.message ?? '').trim(),
+  };
+  const errors = {};
+  if (!clean.name) errors.name = 'Please enter your full name.';
+  else if (clean.name.length > 100) errors.name = 'Name must be 100 characters or less.';
+  if (!clean.email) errors.email = 'Please enter your email address.';
+  else if (!EMAIL_PATTERN.test(clean.email)) errors.email = 'Please enter a valid email address.';
+  if (!clean.message) errors.message = 'Please share a few details about your enquiry.';
+  else if (clean.message.length > 2000) errors.message = 'Message must be 2000 characters or less.';
+  return { clean, errors };
+}
+
+async function loadMessages() {
+  try {
+    return JSON.parse(await fs.readFile(DATA_FILE, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return []; // no messages yet
+    throw err;
+  }
+}
+
+async function saveMessages(messages) {
+  await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
+  await fs.writeFile(DATA_FILE, JSON.stringify(messages, null, 2) + '\n');
+}
+
+// A tiny limit so nobody can flood the form: 5 messages per IP per 10 minutes
+const recentByIp = new Map();
+function tooManyRequests(ip) {
+  const now = Date.now();
+  const recent = (recentByIp.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  if (recent.length >= 5) return true;
+  recentByIp.set(ip, [...recent, now]);
+  return false;
+}
+
+// ---------- Routes ----------
+
+const server = http.createServer(async (req, res) => {
+  const { pathname } = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  console.log(`${new Date().toISOString()} ${req.method} ${pathname}`);
+  setCors(req, res);
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    return res.end();
+  }
+
+  try {
+    if (req.method === 'GET' && pathname === '/') {
+      return sendJson(res, 200, {
+        name: "Kahlen's portfolio API",
+        routes: ['GET /api/health', 'GET /api/stats', 'POST /api/contact'],
+      });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/health') {
+      return sendJson(res, 200, { status: 'ok', time: new Date().toISOString() });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/stats') {
+      const messages = await loadMessages();
+      return sendJson(res, 200, {
+        messagesReceived: messages.length,
+        startedAt: startedAt.toISOString(),
+        uptimeSeconds: Math.round(process.uptime()),
+        node: process.version,
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/contact') {
+      // Render puts the visitor's real IP first in x-forwarded-for
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+      if (tooManyRequests(ip)) {
+        return sendJson(res, 429, { error: 'Too many messages. Please try again in a few minutes.' });
+      }
+
+      const { clean, errors } = validateMessage(await readJsonBody(req));
+      if (Object.keys(errors).length) return sendJson(res, 400, { error: 'Please fix the form.', errors });
+
+      const messages = await loadMessages();
+      const saved = { id: messages.length + 1, ...clean, receivedAt: new Date().toISOString() };
+      messages.push(saved);
+      await saveMessages(messages);
+      // Shows up in Render's Logs tab, which is where I read new messages
+      console.log(`New message #${saved.id} from ${saved.name} <${saved.email}>:\n${saved.message}`);
+
+      return sendJson(res, 201, { ok: true, id: saved.id, name: saved.name, receivedAt: saved.receivedAt });
+    }
+
+    sendJson(res, 404, { error: 'Not found', path: pathname });
+  } catch (err) {
+    console.error(err);
+    sendJson(res, err.status || 500, { error: err.status ? err.message : 'Something went wrong on the server' });
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Portfolio API running on http://localhost:${PORT}`);
+  console.log(`Allowed origins: ${ALLOWED_ORIGINS.join(', ')}`);
+});
+    </script>
+
+    <script type="text/plain" id="src-render">
+# Render Blueprint: tells Render how to run the Node.js API in server/.
+# The React site itself is still built and hosted by GitHub Pages.
+services:
+  - type: web
+    name: kahlensreactportfolio-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://kahlen2008.github.io,http://localhost:5173
+    </script>
+
+    <script type="text/plain" id="src-pkg">
+{
+  "name": "kahlensreactportfolio-api",
+  "version": "1.0.0",
+  "description": "Node.js API for Kahlen's React portfolio: contact form messages and server status",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "kahlen2008",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3"
+  }
+}
+    </script>
+
+    <script type="text/plain" id="src-ignore">
+node_modules/
+.env
+# Messages people send through the contact form stay private
+data/
+    </script>
+
+    <script type="text/plain" id="src-api">
+// The Node.js API in server/, hosted on Render (the React site stays on GitHub Pages).
+// For local work, run the server with `npm start` in server/ and create .env.local with
+//   VITE_API_URL=http://localhost:4000
+export const API_URL = (import.meta.env.VITE_API_URL || 'https://kahlensreactportfolio-api.onrender.com').replace(/\/$/, '')
+
+// fetch() that gives up after `ms` milliseconds
+async function request(path, options = {}, ms = 60000) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), ms)
+  try {
+    return await fetch(`${API_URL}${path}`, { ...options, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// Render's free plan puts the server to sleep after 15 idle minutes, so the
+// Contact page calls this as soon as it opens to start waking it up.
+export async function checkHealth() {
+  const res = await request('/api/health', {}, 60000)
+  if (!res.ok) throw new Error(`Health check failed (${res.status})`)
+  return res.json()
+}
+
+// Resolves with the server's reply, or throws an Error with .fieldErrors when the server rejects a field
+export async function sendContactMessage(message) {
+  const res = await request('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(message),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw Object.assign(new Error(data.error || `The server replied with ${res.status}`), { fieldErrors: data.errors })
+  }
+  return data
+}
+    </script>
+
+    <script type="text/plain" id="src-contact">
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { links } from '../data.js'
+import { asset } from '../asset.js'
+import { checkHealth, sendContactMessage } from '../api.js'
+import usePageTitle from '../usePageTitle.js'
+
+const INITIAL = { name: '', email: '', message: '' }
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+const FIELDS = [
+  { name: 'name', label: 'Full Name', type: 'text', placeholder: 'Your Name', autoComplete: 'name' },
+  { name: 'email', label: 'Email Address', type: 'email', placeholder: 'example@domain.com', autoComplete: 'email' },
+  { name: 'message', label: 'Message', placeholder: 'How can I help you?' },
+]
+
+// Returns { fieldName: errorMessage } for every field with a problem
+function validate(form) {
+  const errors = {}
+  if (!form.name.trim()) errors.name = 'Please enter your full name.'
+  if (!form.email.trim()) errors.email = 'Please enter your email address.'
+  else if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = 'Please enter a valid email address.'
+  if (!form.message.trim()) errors.message = 'Please share a few details about your enquiry.'
+  return errors
+}
+
+/**
+ * React-controlled contact form: every input's value comes from state,
+ * and onChange writes each keystroke back into that state.
+ * On a valid submit the message is POSTed to my Node.js server on Render,
+ * which checks it again and saves it with fs.
+ */
+function ContactForm() {
+  const [form, setForm] = useState(INITIAL)
+  const [errors, setErrors] = useState({})
+  const [sentTo, setSentTo] = useState(null) // sender's name after a successful submit
+  const [sending, setSending] = useState(false)
+  const [slow, setSlow] = useState(false) // true while a sleeping server is waking up
+  const [sendError, setSendError] = useState('')
+  const [server, setServer] = useState('checking') // 'checking' | 'online' | 'offline'
+  const thanksRef = useRef(null)
+
+  // Start waking the Render server as soon as the page opens
+  useEffect(() => {
+    let active = true
+    checkHealth()
+      .then(() => active && setServer('online'))
+      .catch(() => active && setServer('offline'))
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (sentTo) thanksRef.current?.focus()
+  }, [sentTo])
+
+  // One handler for every field: e.target.name picks which key to update
+  function handleChange(e) {
+    const { name, value } = e.target
+    setForm((prev) => ({ ...prev, [name]: value }))
+    setErrors((prev) => ({ ...prev, [name]: '' })) // clear that field's error while typing
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault() // stop the browser reloading the page
+    if (sending) return
+    setSendError('')
+    const found = validate(form)
+    if (Object.keys(found).length) {
+      setErrors(found)
+      const first = FIELDS.find((f) => found[f.name])
+      document.getElementById(first.name).focus()
+      return
+    }
+
+    const submission = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      message: form.message.trim(),
+    }
+
+    setSending(true)
+    const slowTimer = setTimeout(() => setSlow(true), 4000)
+    try {
+      const reply = await sendContactMessage(submission)
+      setServer('online')
+      setSentTo(reply.name)
+      setForm(INITIAL)
+      setErrors({})
+    } catch (err) {
+      if (err.fieldErrors) setErrors(err.fieldErrors)
+      setSendError(
+        err.name === 'AbortError' || err instanceof TypeError
+          ? "Couldn't reach the server. Please try again in a minute, or connect with me on LinkedIn."
+          : err.message,
+      )
+    } finally {
+      clearTimeout(slowTimer)
+      setSending(false)
+      setSlow(false)
+    }
+  }
+
+  function sendAnother() {
+    setSentTo(null)
+    requestAnimationFrame(() => document.getElementById('name')?.focus())
+  }
+
+  if (sentTo) {
+    return (
+      <div className="contact-thanks" role="status">
+        <div className="modal-icon">
+          <i className="fas fa-check" aria-hidden="true">\x3c/i>
+        \x3c/div>
+        <h3 className="modal-title" ref={thanksRef} tabIndex={-1}>
+          Thank you, {sentTo}!
+        \x3c/h3>
+        <p className="modal-text">Your message reached my Node.js server and has been saved. I'll get back to you soon.\x3c/p>
+        <button type="button" className="btn btn-dark contact-btn" onClick={sendAnother}>
+          SEND ANOTHER MESSAGE
+        \x3c/button>
+      \x3c/div>
+    )
+  }
+
+  return (
+    <form id="contactForm" onSubmit={handleSubmit} noValidate className="contact-form">
+      {FIELDS.map((f) => {
+        const error = errors[f.name]
+        const props = {
+          id: f.name,
+          name: f.name,
+          value: form[f.name],
+          onChange: handleChange,
+          placeholder: f.placeholder,
+          'aria-invalid': !!error,
+          'aria-describedby': error ? `${f.name}-error` : undefined,
+        }
+        return (
+          <div className={`form-group ${error ? 'error' : ''}`} key={f.name}>
+            <label htmlFor={f.name}>{f.label}\x3c/label>
+            {f.name === 'message' ? (
+              <textarea rows={4} {...props} />
+            ) : (
+              <input type={f.type} autoComplete={f.autoComplete} {...props} />
+            )}
+            <div className="error-message" id={`${f.name}-error`}>
+              {error}
+            \x3c/div>
+          \x3c/div>
+        )
+      })}
+
+      <button type="submit" className="btn btn-dark contact-btn" disabled={sending}>
+        {sending ? 'SENDING…' : 'SEND MESSAGE'}
+        <i className={`fas ${sending ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`} style={{ marginLeft: 10 }} aria-hidden="true">\x3c/i>
+      \x3c/button>
+
+      <div className="contact-status" role="status" aria-live="polite">
+        {sendError ? (
+          <span className="contact-status-error">{sendError}\x3c/span>
+        ) : slow ? (
+          'Waking up the server. This can take up to a minute after it has been idle…'
+        ) : (
+          <>
+            <span className={`status-dot ${server}`} aria-hidden="true">\x3c/span>
+            {server === 'online'
+              ? 'Node.js server online (Render)'
+              : server === 'offline'
+                ? 'Server is unreachable right now'
+                : 'Connecting to the Node.js server…'}
+          \x3c/>
+        )}
+      \x3c/div>
+    \x3c/form>
+  )
+}
+
+function ResumeModal({ open, onClose }) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open, onClose])
+
+  return (
+    <div className={`modal-overlay ${open ? 'active' : ''}`} style={{ padding: '2rem' }} onClick={onClose}>
+      <div className="modal-content resume-modal" role="dialog" aria-modal="true" aria-label="Resume viewer" onClick={(e) => e.stopPropagation()}>
+        <div className="resume-modal-header">
+          <h3>Kahlen Ong - Resume\x3c/h3>
+          <button type="button" onClick={onClose} aria-label="Close resume viewer">
+            <i className="fas fa-times" aria-hidden="true">\x3c/i>
+          \x3c/button>
+        \x3c/div>
+        {/* Only load the PDF once the modal is opened */}
+        {open && <iframe src={asset(links.resume)} title="Kahlen Ong resume">\x3c/iframe>}
+      \x3c/div>
+    \x3c/div>
+  )
+}
+
+export default function Contact() {
+  usePageTitle('Contact')
+  const [resumeOpen, setResumeOpen] = useState(false)
+  const closeResume = useCallback(() => setResumeOpen(false), [])
+
+  return (
+    <>
+      <section className="section reveal contact-section">
+        <div className="contact-grid">
+          <div>
+            <h2 className="contact-heading">
+              LET'S START <br /> A DIALOGUE.
+            \x3c/h2>
+            <p className="contact-intro">
+              Open for collaborations, technical enquiries, and discussions on the future of AI. Direct communication
+              is the key to engineering successful solutions.
+            \x3c/p>
+
+            <div className="contact-actions">
+              <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+                <i className="fab fa-linkedin-in" aria-hidden="true">\x3c/i>
+                Connect on LinkedIn
+              \x3c/a>
+              <div className="contact-actions-row">
+                <button type="button" className="btn btn-outline" onClick={() => setResumeOpen(true)}>
+                  <i className="fas fa-eye" aria-hidden="true">\x3c/i>
+                  View Resume
+                \x3c/button>
+                <a href={asset(links.resume)} download className="btn btn-outline">
+                  <i className="fas fa-file-download" aria-hidden="true">\x3c/i>
+                  Download My Resume (PDF)
+                \x3c/a>
+              \x3c/div>
+            \x3c/div>
+          \x3c/div>
+
+          <div className="luxe-card" style={{ padding: '3rem' }}>
+            <ContactForm />
+          \x3c/div>
+        \x3c/div>
+      \x3c/section>
+
+      <ResumeModal open={resumeOpen} onClose={closeResume} />
+    \x3c/>
+  )
+}
+    </script>
+
+
+    <!-- Recorded curl responses from the live Render server -->
+    <script>
+        (function () {
+            const API = 'https://kahlensreactportfolio-api.onrender.com';
+            const CORS = 'access-control-allow-headers: Content-Type\naccess-control-allow-methods: GET, POST, OPTIONS\naccess-control-allow-origin: https://kahlen2008.github.io';
+            const JSON_TYPE = 'Content-Type: application/json; charset=utf-8';
+            const ROUTES = {
+                root: {
+                    cmd: 'curl -i ' + API + '/', sub: 'Lists the routes',
+                    status: '200 OK', head: JSON_TYPE + '\n' + CORS,
+                    body: '{"name":"Kahlen\'s portfolio API","routes":["GET /api/health","GET /api/stats","POST /api/contact"]}'
+                },
+                health: {
+                    cmd: 'curl -i ' + API + '/api/health', sub: 'Is the server awake?',
+                    status: '200 OK', head: JSON_TYPE + '\n' + CORS,
+                    body: '{"status":"ok","time":"2026-12-07T09:51:49.411Z"}'
+                },
+                stats: {
+                    cmd: 'curl -i ' + API + '/api/stats', sub: 'After my test message',
+                    status: '200 OK', head: JSON_TYPE + '\n' + CORS,
+                    body: '{"messagesReceived":1,"startedAt":"2026-12-07T09:47:27.952Z","uptimeSeconds":262,"node":"v26.14.0"}'
+                },
+                preflight: {
+                    cmd: 'curl -i -X OPTIONS ' + API + '/api/contact', sub: 'CORS preflight → 204',
+                    status: '204 No Content', head: CORS,
+                    body: ''
+                },
+                invalid: {
+                    cmd: 'curl -i -X POST ' + API + '/api/contact \\\n    -H "Content-Type: application/json" \\\n    -d \'{"name":"","email":"not-an-email","message":""}\'',
+                    sub: 'Rejected → 400 with field errors',
+                    status: '400 Bad Request', head: JSON_TYPE + '\n' + CORS,
+                    body: '{"error":"Please fix the form.","errors":{"name":"Please enter your full name.","email":"Please enter a valid email address.","message":"Please share a few details about your enquiry."}}'
+                },
+                missing: {
+                    cmd: 'curl -i ' + API + '/about', sub: 'No route matches → 404',
+                    status: '404 Not Found', head: JSON_TYPE + '\n' + CORS,
+                    body: '{"error":"Not found","path":"/about"}'
+                }
+            };
+
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const out = document.getElementById('route-out');
+            const title = document.getElementById('route-title');
+            const sub = document.getElementById('route-sub');
+            const buttons = document.querySelectorAll('.route-btn');
+
+            function show(key) {
+                const r = ROUTES[key];
+                const ok = r.status.startsWith('2');
+                title.textContent = r.cmd.split(' \\')[0].replace(API, '…');
+                sub.textContent = r.sub;
+                out.innerHTML =
+                    '<span class="t-prompt">$</span> <span class="t-cmd">' + esc(r.cmd) + '</span>\n' +
+                    '<span class="' + (ok ? 't-ok' : 't-bad') + '">HTTP/1.1 ' + r.status + '</span>\n' +
+                    '<span class="t-head">' + esc(r.head) + '</span>' +
+                    (r.body ? '\n\n' + esc(r.body) : '');
+                buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.route === key)));
+            }
+
+            buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.route)));
+            show('root');
+
+            // ---------- Live ping: real requests to the server ----------
+            const btn = document.getElementById('live-btn');
+            const status = document.getElementById('live-status');
+            const wrap = document.getElementById('live-wrap');
+            const liveOut = document.getElementById('live-out');
+            const liveSub = document.getElementById('live-sub');
+
+            function setStatus(dot, text) {
+                status.innerHTML = '<span class="dot ' + dot + '" aria-hidden="true"></span>' + esc(text);
+            }
+
+            async function getJson(path, signal) {
+                const res = await fetch(API + path, { signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }
+
+            btn.addEventListener('click', async () => {
+                btn.disabled = true;
+                setStatus('wait', 'Calling the server…');
+                const controller = new AbortController();
+                const slow = setTimeout(() => setStatus('wait', 'Waking the server up. This can take up to a minute…'), 4000);
+                const giveUp = setTimeout(() => controller.abort(), 75000);
+                const started = performance.now();
+                try {
+                    const health = await getJson('/api/health', controller.signal);
+                    const ms = Math.round(performance.now() - started);
+                    const stats = await getJson('/api/stats', controller.signal);
+                    setStatus('ok', 'Online · replied in ' + (ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1) + ' s'));
+                    liveSub.textContent = new Date().toLocaleTimeString();
+                    liveOut.innerHTML =
+                        '<span class="t-head">GET /api/health</span>\n' + esc(JSON.stringify(health, null, 2)) + '\n\n' +
+                        '<span class="t-head">GET /api/stats</span>\n' + esc(JSON.stringify(stats, null, 2));
+                    wrap.hidden = false;
+                } catch (err) {
+                    const local = location.protocol === 'file:' || /^(localhost|127\.)/.test(location.hostname);
+                    setStatus('bad', local
+                        ? 'Blocked: the server only accepts requests from kahlen2008.github.io, so this works on the live page.'
+                        : err.name === 'AbortError' ? 'No reply after 75 seconds. Try again in a minute.' : 'Could not reach the server (' + err.message + ').');
+                } finally {
+                    clearTimeout(slow);
+                    clearTimeout(giveUp);
+                    btn.disabled = false;
+                }
+            });
+        })();
+    </script>
+
+    <!-- Syntax highlighter for the code viewer -->
+    <script>
+        (function () {
+            const KEYWORDS = new Set(['import', 'from', 'export', 'default', 'function', 'const', 'let', 'return', 'if', 'else', 'try', 'catch', 'finally', 'throw', 'new', 'async', 'await', 'class', 'extends', 'super', 'this', 'null', 'true', 'false', 'undefined']);
+            const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            function highlight(src) {
+                let out = '';
+                let last = 0;
+                let m;
+                TOKEN.lastIndex = 0;
+                while ((m = TOKEN.exec(src))) {
+                    out += esc(src.slice(last, m.index));
+                    last = TOKEN.lastIndex;
+                    const [tok, com, str, num, word] = m;
+                    let cls = null;
+                    if (com) cls = 'c-com';
+                    else if (str) cls = 'c-str';
+                    else if (num) cls = 'c-num';
+                    else if (word) {
+                        const before = src.slice(Math.max(0, m.index - 2), m.index);
+                        const after = src.slice(last).match(/^\s*(.)/);
+                        if (KEYWORDS.has(word)) cls = 'c-kw';
+                        else if (/<\/?$/.test(before)) cls = 'c-kw'; // JSX tag name
+                        else if (after && after[1] === '(') cls = 'c-fn';
+                    }
+                    out += cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok);
+                }
+                return out + esc(src.slice(last));
+            }
+
+            document.querySelectorAll('code[data-src]').forEach((el) => {
+                const src = document.getElementById(el.dataset.src).textContent.replace(/\\x3c/g, '<').replace(/^\n/, '').replace(/\s+$/, '');
+                el.innerHTML = highlight(src);
+            });
+        })();
+    </script>
+
+    <!-- Tab Switching Script (click + arrow-key navigation) -->
+    <script>
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+        function selectTab(tab, moveFocus) {
+            tabs.forEach((t) => {
+                const selected = t === tab;
+                t.setAttribute('aria-selected', String(selected));
+                t.tabIndex = selected ? 0 : -1;
+                document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+            });
+            if (moveFocus) tab.focus();
+        }
+
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => selectTab(tab, false));
+            tab.addEventListener('keydown', (e) => {
+                const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+                if (!(e.key in keys)) return;
+                e.preventDefault();
+                selectTab(tabs[(keys[e.key] + tabs.length) % tabs.length], true);
+            });
+        });
+    </script>
+</body>
+</html>

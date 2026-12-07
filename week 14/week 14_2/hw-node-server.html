@@ -570,6 +570,18 @@
         .route-btn[aria-pressed="true"] { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-line); }
         .route-btn .m { color: var(--emerald); margin-right: 6px; }
         .route-note { font-size: var(--fs-sm); color: var(--text-sub); }
+        .mode-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+        .mode-switch { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-inset); }
+        .mode-btn {
+            font: inherit; font-size: var(--fs-sm); font-weight: 600;
+            padding: 6px 14px; border-radius: 7px; border: none; cursor: pointer;
+            background: transparent; color: var(--text-sub);
+        }
+        .mode-btn:hover { color: #ffffff; }
+        .mode-btn[aria-pressed="true"] { background: var(--emerald-soft); color: var(--emerald); }
+        .mode-btn[data-mode="recorded"][aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); }
+        .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); margin-right: 6px; vertical-align: 1px; }
+        .t-wait { color: var(--amber); }
         .term { white-space: pre; }
         .t-cmd { color: #e2e8f0; }
         .t-prompt { color: var(--emerald); }
@@ -603,7 +615,7 @@
         <header class="hero-card">
             <h1 class="hero-title">My Simple Node.js Server</h1>
             <p class="hero-desc">
-                For this lab I built a server with Node&rsquo;s built-in <code>http</code> module, without Express. <code>GET /</code> returns &ldquo;Welcome&rdquo;, <code>GET /time</code> returns the current time, and any other path gets a 404. It starts with <code>npm start</code> and reads its port from a <code>.env</code> file through <code>dotenv</code>. For the bonus, <code>GET /data</code> reads <code>data.json</code> with <code>fs</code> and sends it&nbsp;back.
+                For this lab I built a server with Node&rsquo;s built-in <code>http</code> module, without Express. <code>GET /</code> returns &ldquo;Welcome&rdquo;, <code>GET /time</code> returns the current time, and any other path gets a 404. It starts with <code>npm start</code> and reads its port from a <code>.env</code> file through <code>dotenv</code>. For the bonus, <code>GET /data</code> reads <code>data.json</code> with <code>fs</code> and sends it&nbsp;back. I also deployed the same server on Render, so &ldquo;Live on Render&rdquo; below calls it for real and <code>/time</code> shows the time right&nbsp;now.
             </p>
         </header>
 
@@ -699,7 +711,13 @@
 <span class="t-ok">Server running at http://localhost:4000</span></pre>
             </div>
 
-            <p class="route-note">Pick a route to see the response my server sent for it, and the line it logged.</p>
+            <div class="mode-row">
+                <p class="route-note" id="route-note">Pick a route to see the response my server sent for it, and the line it logged.</p>
+                <div class="mode-switch" role="group" aria-label="Response source">
+                    <button type="button" class="mode-btn" data-mode="recorded" aria-pressed="true">Recorded</button>
+                    <button type="button" class="mode-btn" data-mode="live" aria-pressed="false"><span class="live-dot" aria-hidden="true"></span>Live on Render</button>
+                </div>
+            </div>
             <div class="route-btns" role="group" aria-label="Routes">
                 <button type="button" class="route-btn" data-route="root" aria-pressed="true"><span class="m">GET</span>/</button>
                 <button type="button" class="route-btn" data-route="time" aria-pressed="false"><span class="m">GET</span>/time</button>
@@ -789,13 +807,17 @@ const PORT = process.env.PORT || 3000;
 // no matter which folder it was started from
 const DATA_FILE = path.join(__dirname, 'data.json');
 
+// Every route is public and read-only, so any website may call it from the browser
+// (CORS). My homework page on GitHub Pages uses this to call the live server on Render.
+const CORS = { 'Access-Control-Allow-Origin': '*' };
+
 function sendText(res, status, text) {
-  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', ...CORS });
   res.end(text);
 }
 
 function sendJson(res, status, value) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...CORS });
   res.end(JSON.stringify(value, null, 2));
 }
 
@@ -906,20 +928,74 @@ node_modules/
             const sub = document.getElementById('route-sub');
             const buttons = document.querySelectorAll('.route-btn');
 
-            function show(key) {
-                const r = ROUTES[key];
-                const ok = r.status.startsWith('2');
+            // The same server.js, deployed on Render's free plan
+            const LIVE = 'https://kahlen-node-lab.onrender.com';
+            const note = document.getElementById('route-note');
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            let mode = 'recorded';
+            let current = 'root';
+            let requestId = 0;
+
+            function render(cmd, status, type, body, footer) {
+                const ok = status.startsWith('2');
+                out.innerHTML =
+                    '<span class="t-prompt">$</span> <span class="t-cmd">' + esc(cmd) + '</span>\n' +
+                    '<span class="' + (ok ? 't-ok' : 't-bad') + '">HTTP/1.1 ' + esc(status) + '</span>\n' +
+                    '<span class="t-head">Content-Type: ' + esc(type) + '</span>\n\n' +
+                    esc(body) + '\n\n' + footer;
+            }
+
+            function showRecorded(r) {
                 title.textContent = 'curl -i localhost:4000' + r.path;
                 sub.textContent = r.sub;
-                out.innerHTML =
-                    '<span class="t-prompt">$</span> <span class="t-cmd">curl -i localhost:4000' + esc(r.path) + '</span>\n' +
-                    '<span class="' + (ok ? 't-ok' : 't-bad') + '">HTTP/1.1 ' + r.status + '</span>\n' +
-                    '<span class="t-head">Content-Type: ' + r.type + '</span>\n\n' +
-                    esc(r.body) + '\n\n' +
-                    '<span class="t-head"># server terminal:</span>\n' +
-                    '<span class="t-log">GET ' + esc(r.path) + '</span>';
-                buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.route === key)));
+                render('curl -i localhost:4000' + r.path, r.status, r.type, r.body,
+                    '<span class="t-head"># server terminal:</span>\n<span class="t-log">GET ' + esc(r.path) + '</span>');
             }
+
+            // Calls the real server on Render and shows what it sends back right now
+            async function showLive(r) {
+                const id = ++requestId;
+                const url = LIVE + r.path;
+                title.textContent = 'GET ' + url.replace('https://', '');
+                sub.textContent = 'Live response';
+                out.innerHTML = '<span class="t-prompt">$</span> <span class="t-cmd">curl -i ' + esc(url) + '</span>\n<span class="t-wait">Calling the live server…</span>';
+                const slow = setTimeout(() => {
+                    if (id === requestId) out.innerHTML += '\n<span class="t-wait">The server was asleep (Render free plan). Waking it up, which can take up to a minute…</span>';
+                }, 4000);
+                const started = performance.now();
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    const body = await res.text();
+                    if (id !== requestId) return; // a newer click replaced this one
+                    let pretty = body;
+                    try { pretty = JSON.stringify(JSON.parse(body), null, 2); } catch { /* plain text, e.g. "Welcome" */ }
+                    const ms = Math.round(performance.now() - started);
+                    render('curl -i ' + url, res.status + ' ' + (res.statusText || (res.ok ? 'OK' : 'Not Found')),
+                        res.headers.get('Content-Type') || '', pretty,
+                        '<span class="t-head"># fetched live at ' + esc(new Date().toLocaleTimeString()) + ' in ' + (ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1) + ' s') + '</span>');
+                } catch (err) {
+                    if (id !== requestId) return;
+                    out.innerHTML = '<span class="t-prompt">$</span> <span class="t-cmd">curl -i ' + esc(url) + '</span>\n<span class="t-bad">Could not reach the live server (' + esc(err.message) + ').</span>\n<span class="t-head">Switch to Recorded to see my saved output.</span>';
+                } finally {
+                    clearTimeout(slow);
+                }
+            }
+
+            function show(key) {
+                current = key;
+                buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.route === key)));
+                if (mode === 'live') showLive(ROUTES[key]);
+                else { requestId++; showRecorded(ROUTES[key]); }
+            }
+
+            modeButtons.forEach((b) => b.addEventListener('click', () => {
+                mode = b.dataset.mode;
+                modeButtons.forEach((m) => m.setAttribute('aria-pressed', String(m === b)));
+                note.textContent = mode === 'live'
+                    ? 'Each route button now sends a real request to my server on Render. Press /time again and the time changes.'
+                    : 'Pick a route to see the response my server sent for it, and the line it logged.';
+                show(current);
+            }));
 
             buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.route)));
             show('root');

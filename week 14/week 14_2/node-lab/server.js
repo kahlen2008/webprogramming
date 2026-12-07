@@ -18,13 +18,17 @@ const PORT = process.env.PORT || 3000;
 // no matter which folder it was started from
 const DATA_FILE = path.join(__dirname, 'data.json');
 
+// Every route is public and read-only, so any website may call it from the browser
+// (CORS). My homework page on GitHub Pages uses this to call the live server on Render.
+const CORS = { 'Access-Control-Allow-Origin': '*' };
+
 function sendText(res, status, text) {
-  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8', ...CORS });
   res.end(text);
 }
 
 function sendJson(res, status, value) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...CORS });
   res.end(JSON.stringify(value, null, 2));
 }
 

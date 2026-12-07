@@ -1,0 +1,15 @@
+# Render Blueprint for the week 14_2 lab server (week 14/week 14_2/node-lab).
+# The course pages themselves stay on GitHub Pages.
+services:
+  - type: web
+    name: kahlen-node-lab
+    runtime: node
+    plan: free
+    rootDir: "week 14/week 14_2/node-lab"
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      # Render's servers run on UTC; this makes /time show Korean time like my laptop
+      - key: TZ
+        value: Asia/Seoul
