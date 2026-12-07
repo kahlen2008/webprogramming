@@ -607,6 +607,8 @@
 
         .plan-tag[data-area="improve"] { color: var(--amber); border-color: var(--amber-line); background: var(--amber-soft); }
         .plan-tag[data-area="pace"] { color: var(--rose); border-color: var(--rose-line); background: var(--rose-soft); }
+        .plan-tag[data-area="participation"] { color: var(--purple); border-color: var(--purple-line); background: var(--purple-soft); }
+        .plan-tag[data-area="clarity"] { color: var(--amber); border-color: var(--amber-line); background: var(--amber-soft); }
         .plan-tag[data-area="topics"] { color: var(--blue); border-color: var(--blue-line); background: var(--blue-soft); }
         .plan-tag[data-area="new content"] { color: var(--purple); border-color: var(--purple-line); background: var(--purple-soft); }
         .plan-tag[data-area="keep"] { color: var(--emerald); border-color: var(--emerald-line); background: var(--emerald-soft); }
@@ -870,6 +872,8 @@
             *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
         }
 
+        .deck-print { display: none; }   /* only shown while exporting the slides to PDF (see the print rules below) */
+
         /* ---------- Print / Save as PDF: a light, ink-friendly report ---------- */
         @media print {
             :root {
@@ -914,6 +918,32 @@
             .plan-item::before { color: #0f172a; }
             .tile::before, .finding, .plan-tag, .tile-meter i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .seg, .tp-bar, .hb-bar, .segbar-part, .swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+            /* Slide export: every slide on its own 16:9 page, in the same dark theme as on screen */
+            @page deck { size: 1600px 900px; margin: 0; }
+            body.printing-deck { display: block; padding: 0; background: #05080f; }
+            html:has(body.printing-deck) { background: #05080f; }
+            body.printing-deck > *:not(.deck-print) { display: none !important; }
+            .deck-print {
+                display: block; page: deck;
+                color-scheme: dark;
+                --bg-card: rgba(17, 24, 39, 0.85); --bg-inset: rgba(2, 6, 23, 0.6); --surface-chart: #111827;
+                --border: rgba(255, 255, 255, 0.08); --border-strong: rgba(255, 255, 255, 0.14);
+                --text-main: #f8fafc; --text-sub: #94a3b8; --text-dim: #8b9bb2; --axis: rgba(255, 255, 255, 0.22); --div-mid: #4b5563;
+                --blue: #38bdf8; --blue-soft: rgba(56, 189, 248, 0.12); --blue-line: rgba(56, 189, 248, 0.3);
+                --emerald: #34d399; --emerald-soft: rgba(16, 185, 129, 0.14); --emerald-line: rgba(16, 185, 129, 0.35);
+                --amber: #fbbf24; --amber-soft: rgba(245, 158, 11, 0.12); --amber-line: rgba(245, 158, 11, 0.35);
+                --rose: #fb7185; --rose-soft: rgba(244, 63, 94, 0.12); --rose-line: rgba(244, 63, 94, 0.35);
+                --purple: #c084fc; --purple-soft: rgba(168, 85, 247, 0.15); --purple-line: rgba(168, 85, 247, 0.35);
+                color: #f8fafc;
+            }
+            .deck-print, .deck-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .deck-print .slide { position: relative; transform: none; width: 1600px; height: 900px; overflow: hidden; border: 0; border-radius: 0; break-after: page; break-inside: avoid; }
+            .deck-print .slide:last-child { break-after: auto; }
+            .deck-print h1, .deck-print h2, .deck-print h3, .deck-print h4, .deck-print .tile-value, .deck-print .big-number { color: #ffffff; }
+            .deck-print .segbar-part.on-mid { color: #ffffff; }
+            .deck-print .stars .off { color: rgba(255, 255, 255, 0.4); }
+            .deck-print .cm::before { color: var(--purple); }
         }
     </style>
 </head>
@@ -992,6 +1022,8 @@
             { id: 'practice', label: 'More practice', words: ['practice', 'practise', 'exercise', 'hands-on', 'hands on', 'lab', 'examples', 'example'] },
             { id: 'react', label: 'React', words: ['react', 'state', 'props', 'hook', 'useeffect', 'usestate', 'component', 'jsx'] },
             { id: 'feedback', label: 'Feedback & grading', words: ['feedback', 'grade', 'grading', 'marks', 'rubric', 'score'] },
+            { id: 'participation', label: 'Class participation', words: ['participat', 'hesitate', 'think before', 'time to think', 'raise', 'shout', 'call out', 'speak up', 'extra credit'] },
+            { id: 'clarity', label: 'Clear rubrics & organisation', words: ['rubric', 'deadline', 'checklist', 'organis', 'organiz', 'campus', 'where to find', 'confusing', 'requirements', 'instructions', 'submission', 'grade-book', 'gradebook', 'grade book', 'clear dates'] },
             { id: 'work', label: 'Homework & quizzes', words: ['homework', 'assignment', 'deadline', 'workload', 'quiz', 'quizzes', 'task'] },
             { id: 'explain', label: 'Explanations', words: ['explain', 'explanation', 'clear', 'confusing', 'confused', 'understand', 'slides'] },
             { id: 'live', label: 'Live coding', words: ['live coding', 'live-coding', 'demo', 'demos', 'coding along', 'code along'] },
@@ -1174,7 +1206,38 @@
             if (slow && slow.pct >= 30) items.push({ id: 'pace-slow', area: 'Pace', text: 'Offer optional stretch challenges for students who want to go further.', why: `${slow.pct}% found the pace too slow.` });
             [...a.topics].filter((t) => t.more > t.well && t.morePct >= 20).sort((x, y) => y.morePct - x.morePct).slice(0, 2)
                 .forEach((t) => items.push({ id: `topic-${t.name}`, area: 'Topics', text: `Give ${t.name} (${t.week}) more time: an extra practice lab or a review session.`, why: `${t.morePct}% said ${t.name} needs more time.` }));
-            if (a.wishes[0]) items.push({ id: `wish-${a.wishes[0].label}`, area: 'New content', text: `Consider adding ${a.wishes[0].label} as an optional topic or bonus lecture.`, why: `${plural(a.wishes[0].count, 'student')} asked for it.` });
+            // Clear rubrics, one place for deadlines, a day-one walkthrough of the grade book
+            const clarityMentions = (a.changeThemes.find((t) => t.id === 'clarity') || { count: 0 }).count;
+            const ins = a.cats.find((c) => c.key === 'instructions'), fair = a.cats.find((c) => c.key === 'fairness');
+            if (clarityMentions >= 2 || (ins && ins.disagree >= 15) || (fair && fair.disagree >= 15)) {
+                const parts = [];
+                if (clarityMentions) parts.push(`${plural(clarityMentions, 'student')} asked for clearer rubrics or deadlines`);
+                if (ins && ins.disagree >= 15) parts.push(`${ins.disagree}% said instructions were unclear`);
+                if (fair && fair.disagree >= 15) parts.push(`${fair.disagree}% said grading was unclear`);
+                items.push({ id: 'clarity', area: 'Clarity', text: 'Post a clear rubric with every assignment, one weekly deadline checklist, and a grade book walkthrough in week 1.', why: `${parts.join('; ')}.` });
+            }
+            // Fair turns in class: hand-raising instead of calling out answers
+            const partMentions = (a.changeThemes.concat(a.keepThemes).find((t) => t.id === 'participation') || { count: 0 }).count;
+            const askQ = a.cats.find((c) => c.key === 'questions');
+            if (partMentions >= 1 || (askQ && askQ.disagree >= 10)) {
+                const parts = [];
+                if (partMentions) parts.push(`${plural(partMentions, 'student')} commented on class participation`);
+                if (askQ && askQ.disagree >= 10) parts.push(`${askQ.disagree}% did not feel comfortable asking questions`);
+                items.push({ id: 'participation', area: 'Participation', text: 'Ask students to raise a hand instead of calling out answers, and give a few seconds to think first, so everyone gets a turn.', why: `${parts.join('; ')}.` });
+            }
+            // New topics are only a bonus when the pace or difficulty is already a problem
+            const hardPct = sum(a.difficultyDist.slice(3).map((d) => d.pct));
+            const strained = (fast && fast.pct >= 30) || hardPct >= 20;
+            if (a.wishes[0]) {
+                const w = a.wishes[0];
+                items.push({
+                    id: `wish-${w.label}`, area: 'New content',
+                    text: strained
+                        ? `Optional bonus only: a short ${w.label} session, not required material.`
+                        : `Consider adding ${w.label} as an optional topic or bonus lecture.`,
+                    why: `${plural(w.count, 'student')} asked for it${strained ? `, but ${fast && fast.pct >= 30 ? `${fast.pct}% found the pace too fast` : `${hardPct}% found it hard`}` : ''}.`,
+                });
+            }
             if (a.helpful[0] && a.helpful[0].count) items.push({ id: `keep-${a.helpful[0].value}`, area: 'Keep', text: `Keep ${a.helpful[0].label.toLowerCase()}: it helped students learn the most.`, why: `Chosen by ${a.helpful[0].pct}% of students.` });
             strengthsOf(a).slice(0, 1).forEach((c) => items.push({ id: `keep-${c.key}`, area: 'Keep', text: `Keep the current approach to ${c.label.toLowerCase()}: it was the highest-rated part of the course.`, why: `${c.agree}% agreed: "${c.question}"` }));
             return items;
@@ -1868,14 +1931,14 @@
                     </div>) },
                 ...(quotes.length ? [{ key: 'voices', kicker: 'Student voices', title: 'In their own words', body: (
                     <div className="slide-body"><div className="quote-grid">{quotes.map((qt, k) => <blockquote className={`quote is-${qt.field}`} key={k}><p>{qt.text}</p><cite>{fieldLabel[qt.field]}</cite></blockquote>)}</div></div>) }] : []),
-                // Up to 6 actions per slide so the text stays large enough to read from the back of the room
-                ...(actions.length ? Array.from({ length: Math.ceil(actions.length / 6) }, (_, p) => p) : [0]).map((p, _, pages) => ({
+                // Up to 4 actions per slide (2 × 2) so every card has room for its full text and stays readable from the back of the room
+                ...(actions.length ? Array.from({ length: Math.ceil(actions.length / 4) }, (_, p) => p) : [0]).map((p, _, pages) => ({
                     key: `plan-${p}`, kicker: 'Next semester', title: pages.length > 1 ? `Action plan (${p + 1} of ${pages.length})` : 'Action plan', body: (
                         <div className="slide-body">
                             {actions.length
-                                ? <ol className="s-actions">{actions.slice(p * 6, p * 6 + 6).map((x, k) => (
+                                ? <ol className="s-actions">{actions.slice(p * 4, p * 4 + 4).map((x, k) => (
                                     <li key={x.id} className="s-action">
-                                        <span className="s-action-num">{p * 6 + k + 1}</span>
+                                        <span className="s-action-num">{p * 4 + k + 1}</span>
                                         <div className="s-action-body">
                                             <span className="plan-tag" data-area={String(x.area).toLowerCase()}>{x.area}</span>
                                             <div className="s-action-text">{x.text}</div>
@@ -1921,8 +1984,38 @@
                 else if (k === 'f' || k === 'F') { e.preventDefault(); fullscreen(); }
             }
 
+            // Export: render every slide into a print-only layer (one slide per landscape page), then open the print dialog
+            const [printing, setPrinting] = useState(false);
+            useEffect(() => {
+                if (!printing) return;
+                document.body.classList.add('printing-deck');
+                const done = () => setPrinting(false);
+                window.addEventListener('afterprint', done, { once: true });
+                const t = setTimeout(() => window.print(), 500);
+                return () => { clearTimeout(t); window.removeEventListener('afterprint', done); document.body.classList.remove('printing-deck'); };
+            }, [printing]);
+
             const s = slides[i];
             return (
+                <>
+                {printing && ReactDOM.createPortal(
+                    <div className="deck-print" aria-hidden="true">
+                        {slides.map((sl, k) => (
+                            <article className="slide" key={sl.key}>
+                                {(sl.kicker || sl.title) && (
+                                    <header className="slide-head">
+                                        {sl.kicker && <div className="slide-kicker">{sl.kicker}</div>}
+                                        {sl.title && <h2 className="slide-title">{sl.title}</h2>}
+                                    </header>
+                                )}
+                                {sl.body}
+                                <footer className="slide-foot">
+                                    <span>Course Evaluation · {EVAL.course} · {EVAL.semester}</span>
+                                    <span>{sourceLabel === 'sample' && <span className="is-sample">Sample data · </span>}{k + 1} / {slides.length}</span>
+                                </footer>
+                            </article>
+                        ))}
+                    </div>, document.body)}
                 <div className="deck" role="dialog" aria-modal="true" aria-label="Presentation" tabIndex={-1} ref={deckRef} onKeyDown={onKey}>
                     <div className="deck-stage" ref={stageRef}>
                         <div className="slide-frame" style={{ width: 1600 * scale, height: 900 * scale }}>
@@ -1950,10 +2043,12 @@
                             <button type="button" className="btn btn-ghost btn-sm" onClick={() => go((c) => c - 1)} disabled={i === 0} aria-label="Previous slide"><Icon name="left" /></button>
                             <button type="button" className="btn btn-ghost btn-sm" onClick={() => go((c) => c + 1)} disabled={i === last} aria-label="Next slide"><Icon name="right" /></button>
                             <button type="button" className="btn btn-ghost btn-sm" onClick={fullscreen} aria-label="Full screen (F)"><Icon name="expand" /></button>
+                            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPrinting(true)} disabled={printing} aria-label="Export all slides as PDF"><Icon name="print" /> {printing ? 'Preparing…' : 'Export PDF'}</button>
                             <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Exit presentation (Esc)"><Icon name="x" /> Exit</button>
                         </div>
                     </div>
                 </div>
+                </>
             );
         }
 
