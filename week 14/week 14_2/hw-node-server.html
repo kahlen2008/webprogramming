@@ -694,7 +694,7 @@
                     <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></div>
                     <div>
                         <h2 id="run-heading" class="section-heading">Running It</h2>
-                        <p class="section-sub">Real output from my terminal, tested with <code>curl -i</code> so the status line and headers show.</p>
+                        <p class="section-sub">By default the route buttons call my server live on Render. &ldquo;Recorded&rdquo; shows the output I saved from my own terminal with <code>curl -i</code>.</p>
                     </div>
                 </div>
                 <span class="pill pill--upper">Node v24</span>
@@ -712,10 +712,10 @@
             </div>
 
             <div class="mode-row">
-                <p class="route-note" id="route-note">Pick a route to see the response my server sent for it, and the line it logged.</p>
+                <p class="route-note" id="route-note">Each route button sends a real request to my server on Render. Press /time again and the time changes.</p>
                 <div class="mode-switch" role="group" aria-label="Response source">
-                    <button type="button" class="mode-btn" data-mode="recorded" aria-pressed="true">Recorded</button>
-                    <button type="button" class="mode-btn" data-mode="live" aria-pressed="false"><span class="live-dot" aria-hidden="true"></span>Live on Render</button>
+                    <button type="button" class="mode-btn" data-mode="live" aria-pressed="true"><span class="live-dot" aria-hidden="true"></span>Live on Render</button>
+                    <button type="button" class="mode-btn" data-mode="recorded" aria-pressed="false">Recorded</button>
                 </div>
             </div>
             <div class="route-btns" role="group" aria-label="Routes">
@@ -932,7 +932,7 @@ node_modules/
             const LIVE = 'https://kahlen-node-lab.onrender.com';
             const note = document.getElementById('route-note');
             const modeButtons = document.querySelectorAll('.mode-btn');
-            let mode = 'recorded';
+            let mode = 'live';
             let current = 'root';
             let requestId = 0;
 
@@ -962,9 +962,11 @@ node_modules/
                 const slow = setTimeout(() => {
                     if (id === requestId) out.innerHTML += '\n<span class="t-wait">The server was asleep (Render free plan). Waking it up, which can take up to a minute…</span>';
                 }, 4000);
+                const controller = new AbortController();
+                const giveUp = setTimeout(() => controller.abort(), 75000);
                 const started = performance.now();
                 try {
-                    const res = await fetch(url, { cache: 'no-store' });
+                    const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
                     const body = await res.text();
                     if (id !== requestId) return; // a newer click replaced this one
                     let pretty = body;
@@ -975,9 +977,13 @@ node_modules/
                         '<span class="t-head"># fetched live at ' + esc(new Date().toLocaleTimeString()) + ' in ' + (ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1) + ' s') + '</span>');
                 } catch (err) {
                     if (id !== requestId) return;
-                    out.innerHTML = '<span class="t-prompt">$</span> <span class="t-cmd">curl -i ' + esc(url) + '</span>\n<span class="t-bad">Could not reach the live server (' + esc(err.message) + ').</span>\n<span class="t-head">Switch to Recorded to see my saved output.</span>';
+                    // Fall back to the saved output so there is always something to see
+                    showRecorded(r);
+                    const reason = err.name === 'AbortError' ? 'no reply after 75 s' : err.message;
+                    out.innerHTML = '<span class="t-bad"># Live server unreachable (' + esc(reason) + '), so this is my recorded output.</span>\n\n' + out.innerHTML;
                 } finally {
                     clearTimeout(slow);
+                    clearTimeout(giveUp);
                 }
             }
 
