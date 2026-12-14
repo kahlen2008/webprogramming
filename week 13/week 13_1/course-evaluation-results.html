@@ -1238,6 +1238,8 @@
                     why: `${plural(w.count, 'student')} asked for it${strained ? `, but ${fast && fast.pct >= 30 ? `${fast.pct}% found the pace too fast` : `${hardPct}% found it hard`}` : ''}.`,
                 });
             }
+            // Academic integrity: copied work was noticed this semester
+            items.push({ id: 'integrity', area: 'Integrity', text: 'Remind students on day one, and again before each project, that all submitted work must be their own: copying classmates’ or online code is not allowed, and any help or sources used must be credited.', why: 'Copied work was noticed in some submissions this semester.' });
             if (a.helpful[0] && a.helpful[0].count) items.push({ id: `keep-${a.helpful[0].value}`, area: 'Keep', text: `Keep ${a.helpful[0].label.toLowerCase()}: it helped students learn the most.`, why: `Chosen by ${a.helpful[0].pct}% of students.` });
             strengthsOf(a).slice(0, 1).forEach((c) => items.push({ id: `keep-${c.key}`, area: 'Keep', text: `Keep the current approach to ${c.label.toLowerCase()}: it was the highest-rated part of the course.`, why: `${c.agree}% agreed: "${c.question}"` }));
             return items;
