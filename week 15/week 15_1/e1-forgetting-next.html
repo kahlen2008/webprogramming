@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>E1: Forgetting next() — Week 15_1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg-main: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.94);
+            --bg-code: #0b0f19;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --border-highlight: rgba(56, 189, 248, 0.4);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #38bdf8;
+            --accent-purple: #c084fc;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        h1, h2, h3, h4, .nav-badge, .exercise-tag { text-wrap: balance; }
+        p, li, .desc, .task-spec, .key-item, .demo-status, .history-legend { text-wrap: pretty; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.12) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 24px 20px 80px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            transition: all 0.25s ease;
+        }
+
+        .back-btn:hover {
+            color: #ffffff;
+            border-color: var(--border-highlight);
+            transform: translateX(-3px);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .nav-badge {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.04em;
+        }
+
+        /* Card container */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 30px 34px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .exercise-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.3;
+        }
+
+        .block-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .task-spec {
+            background: rgba(56, 189, 248, 0.08);
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 4px 10px 10px 4px;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .task-spec strong {
+            color: var(--accent-blue);
+        }
+
+        .inline-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.88em;
+            color: var(--accent-blue);
+        }
+
+        /* Live Component Demo Canvas */
+        .demo-canvas {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px dashed rgba(56, 189, 248, 0.3);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            display: block;
+        }
+
+
+        /* Code block */
+        .code-container {
+            background: var(--bg-code);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .code-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        pre {
+            margin: 0;
+            padding: 18px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.84rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .code-kw { color: #f472b6; font-weight: 600; }
+        .code-fn { color: #60a5fa; }
+        .code-pr { color: #38bdf8; }
+        .code-st { color: #a7f3d0; }
+        .code-cm { color: #64748b; font-style: italic; }
+        .code-prompt { color: var(--text-muted); user-select: none; }
+
+        /* Filled-in blanks */
+        .blank {
+            background: rgba(251, 191, 36, 0.14);
+            color: var(--accent-amber);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.5);
+            border-radius: 3px;
+            padding: 0 3px;
+        }
+
+        /* Key Takeaways list */
+        .key-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .key-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+        }
+
+        .key-item strong { color: #ffffff; }
+
+        .key-icon {
+            color: var(--accent-blue);
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+
+        /* Live demo widgets */
+        .demo-box {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .demo-label {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.02em;
+        }
+
+        .demo-field { display: flex; flex-direction: column; gap: 6px; }
+
+        .demo-input,
+        .demo-textarea {
+            width: 100%;
+            font: inherit;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            background: #0b0f19;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .demo-textarea { min-height: 120px; resize: vertical; }
+
+        .demo-input:focus,
+        .demo-textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .demo-input[aria-invalid="true"] { border-color: #f87171; }
+
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+        .demo-btn {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .demo-btn:hover:not(:disabled) {
+            border-color: var(--border-highlight);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .demo-btn:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+
+        .demo-btn.primary {
+            color: #0b0f19;
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .demo-btn.primary:hover:not(:disabled) { background: #7dd3fc; }
+
+        .demo-btn.small { padding: 5px 12px; font-size: 0.78rem; }
+
+        /* Centered layout for single-control demos */
+        .demo-box.centered { align-items: center; text-align: center; }
+        .demo-box.centered .btn-row { justify-content: center; }
+        .demo-box.centered .demo-btn { min-width: 110px; }
+        .demo-box.centered .hint-panel { text-align: left; width: 100%; }
+        .big-number { font-variant-numeric: tabular-nums; }
+
+        .demo-btn[aria-pressed="true"] {
+            color: #0b0f19;
+            background: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+
+        .demo-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .demo-status {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            min-height: 1.4em;
+        }
+
+        .demo-status strong { color: var(--accent-emerald); }
+        .demo-status.error { color: #f87171; }
+
+        .big-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--accent-blue);
+        }
+
+        .demo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .demo-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .demo-list label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .demo-list input[type="checkbox"] { accent-color: var(--accent-emerald); width: 16px; height: 16px; }
+        .demo-list .done { color: var(--text-muted); text-decoration: line-through; }
+
+        .hint-panel {
+            background: rgba(192, 132, 252, 0.08);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+        }
+
+        .hint-panel strong { color: var(--accent-purple); }
+
+        @media (max-width: 768px) {
+            body { padding: 18px 14px 60px 14px; }
+            .card { padding: 22px 18px; }
+            h1 { font-size: 1.6rem; }
+            .demo-canvas { padding: 20px 14px; }
+        }
+
+        /* Week 13_1 exercise styles */
+        :root { --accent-rose: #fb7185; }
+        .c-kw { color: #f472b6; font-weight: 600; }
+        .c-fn { color: #60a5fa; }
+        .c-str { color: #a7f3d0; }
+        .c-num { color: #c084fc; }
+        .c-com { color: #64748b; font-style: italic; }
+        code { font-family: 'Fira Code', monospace; }
+
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+        .demo-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+        .counter {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.82rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-secondary);
+            transition: color 0.15s;
+        }
+        .counter.is-near { color: var(--accent-amber); }
+        .counter.is-max { color: var(--accent-rose); font-weight: 600; }
+
+        .meter { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+        .meter > span { display: block; height: 100%; border-radius: inherit; background: var(--accent-emerald); transition: width 0.15s, background 0.15s; }
+        .meter.is-near > span { background: var(--accent-amber); }
+        .meter.is-max > span { background: var(--accent-rose); }
+
+        .demo-textarea:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            border-color: rgba(251, 113, 133, 0.45);
+            background: rgba(251, 113, 133, 0.05);
+        }
+        .demo-textarea[aria-invalid="true"] { border-color: #f87171; }
+
+        .field-error {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #f87171;
+        }
+
+        .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+        .notice svg { flex: none; margin-top: 2px; }
+        .notice.rose { background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.35); color: #fecdd3; }
+        .notice.rose svg { color: var(--accent-rose); }
+        .notice.amber { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
+        .notice.amber svg { color: var(--accent-amber); }
+
+        .thanks {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+            padding: 12px 0;
+        }
+        .thanks-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--accent-emerald);
+        }
+        .thanks h2 { font-family: 'Outfit', sans-serif; font-size: 1.4rem; color: #ffffff; }
+        .thanks h2:focus { outline: none; }
+        .thanks p { font-size: 0.9rem; color: var(--text-secondary); }
+
+        .skill-grid {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .skill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            background: #0b0f19;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+        .skill:hover { border-color: var(--border-highlight); }
+        .skill input { width: 16px; height: 16px; accent-color: var(--accent-emerald); cursor: pointer; }
+        .skill.is-on { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+        .skill-grid.is-over .skill.is-on { border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.07); }
+        .skill-grid.is-over .skill input { accent-color: var(--accent-rose); }
+
+        .selected-count {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .selected-count .big {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+        .selected-count .big.is-over { color: var(--accent-rose); }
+        .selected-count .big span { color: var(--text-muted); font-size: 1rem; font-weight: 600; }
+        .selected-list { font-size: 0.82rem; color: var(--text-secondary); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
+    
+        /* ---------- Week 13_2 exercise additions ---------- */
+        .mini { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; background: rgba(2, 6, 23, 0.55); }
+        .mini-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); background: rgba(255,255,255,0.03); }
+        .mini-dots { display: flex; gap: 5px; flex: none; }
+        .mini-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-rose); opacity: .7; }
+        .mini-dots span:nth-child(2) { background: var(--accent-amber); }
+        .mini-dots span:nth-child(3) { background: var(--accent-emerald); }
+        .mini-url { flex: 1; min-width: 0; font-family: 'Fira Code', monospace; font-size: 0.78rem; color: var(--text-secondary); background: rgba(2,6,23,.8); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 5px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mini-url b { color: var(--accent-emerald); font-weight: 600; }
+        .mini-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); }
+        .mini-nav .mini-nav-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-right: 4px; min-width: 98px; }
+        .mini-nav a { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); text-decoration: none; padding: 5px 12px; border-radius: 999px; border: 1px solid transparent; }
+        .mini-nav a:hover { color: #fff; border-color: var(--border-subtle); }
+        .mini-nav a.active { color: var(--accent-emerald); background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.35); }
+        .mini-nav a.is-anchor { color: var(--accent-amber); }
+        .mini-page { padding: 18px 16px; min-height: 120px; }
+        .mini-page h4 { margin: 0 0 6px; font-size: 1.1rem; color: #fff; }
+        .mini-page p { margin: 0; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.55; }
+        .mini-foot { padding: 8px 12px; border-top: 1px solid var(--border-subtle); font-size: 0.75rem; color: var(--text-muted); }
+
+        .stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+        .stat { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: rgba(255,255,255,.02); }
+        .stat span { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+        .stat strong { font-size: 1.15rem; color: #fff; }
+        .stat.flash { border-color: rgba(251,191,36,.6); background: rgba(251,191,36,.08); }
+
+        .log { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; max-height: 190px; overflow: auto; }
+        .log li { display: flex; gap: 10px; align-items: baseline; font-size: 0.84rem; color: var(--text-secondary); padding: 7px 10px; border-radius: var(--radius-sm); background: rgba(255,255,255,.02); border: 1px solid var(--border-subtle); }
+        .log li .tag { flex: none; font-family: 'Fira Code', monospace; font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; }
+        .tag.green { color: var(--accent-emerald); background: rgba(52,211,153,.12); }
+        .tag.amber { color: var(--accent-amber); background: rgba(251,191,36,.12); }
+        .tag.blue { color: var(--accent-blue); background: rgba(56,189,248,.12); }
+        .tag.rose { color: var(--accent-rose); background: rgba(251,113,133,.12); }
+
+        .json { font-family: 'Fira Code', monospace; font-size: 0.85rem; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; color: #e2e8f0; margin: 10px 0 0; white-space: pre-wrap; }
+        .json .k { color: var(--accent-blue); }
+        .json .s { color: var(--accent-emerald); }
+
+        .field-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+        .field-row label { display: grid; gap: 4px; font-size: 0.78rem; color: var(--text-secondary); font-weight: 600; }
+        .text-input { font: inherit; font-size: 0.9rem; color: #fff; background: rgba(2,6,23,.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 10px; min-width: 0; width: 150px; }
+        .text-input:focus, .code-input:focus { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
+        .code-input { width: 100%; font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #e2e8f0; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; resize: vertical; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .chip { font-family: 'Fira Code', monospace; font-size: 0.75rem; color: var(--accent-blue); background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.3); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+        .chip:hover { color: #fff; }
+
+        .stack { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 6px; }
+        .stack li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: var(--text-secondary); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: rgba(255,255,255,.02); }
+        .stack li.is-current { color: #fff; border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.08); }
+        .stack li.is-ahead { opacity: .45; }
+        .stack li small { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.72rem; color: var(--accent-emerald); }
+        .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; color: #fff; cursor: pointer; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: rgba(255,255,255,.02); }
+        .toggle input { accent-color: var(--accent-emerald); width: 16px; height: 16px; }
+        .toggle code { font-family: 'Fira Code', monospace; color: var(--accent-emerald); }
+        .two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+        .panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); font-weight: 700; margin: 0; }
+
+        .outlet-zone { position: relative; margin: 8px; padding: 22px 14px 14px; border: 2px dashed rgba(52,211,153,.55); border-radius: var(--radius-sm); }
+        .outlet-zone .outlet-tag { position: absolute; top: -11px; left: 12px; font-family: 'Fira Code', monospace; font-size: 0.72rem; color: var(--accent-emerald); background: #0b1220; padding: 1px 8px; border-radius: 6px; border: 1px solid rgba(52,211,153,.4); }
+        .outlet-zone.is-missing { border-color: rgba(251,113,133,.55); color: var(--accent-rose); font-size: 0.88rem; }
+        .outlet-zone.is-missing .outlet-tag { color: var(--accent-rose); border-color: rgba(251,113,133,.4); }
+        .layout-chrome { padding: 8px 12px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+        .tree { font-family: 'Fira Code', monospace; font-size: 0.82rem; line-height: 1.8; color: var(--text-secondary); margin: 0; padding: 12px 14px; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); white-space: pre; overflow-x: auto; }
+        .tree .on { color: var(--accent-emerald); font-weight: 600; }
+
+        .demo-box.wide { max-width: 880px; }
+        .quiz { display: grid; gap: 8px; }
+        .quiz-q { margin: 0 0 4px; color: #fff; font-weight: 600; }
+        .quiz-opt { text-align: left; font: inherit; font-size: 0.9rem; color: var(--text-primary); background: rgba(255,255,255,.02); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; cursor: pointer; display: grid; gap: 4px; }
+        .quiz-opt:hover { border-color: var(--border-highlight); }
+        .quiz-opt:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+        .quiz-opt code { font-family: 'Fira Code', monospace; font-size: 0.85em; color: var(--accent-blue); }
+        .quiz-opt.is-right { border-color: rgba(52,211,153,.6); background: rgba(52,211,153,.08); }
+        .quiz-opt.is-wrong { border-color: rgba(251,113,133,.6); background: rgba(251,113,133,.07); }
+        .quiz-why { font-size: 0.82rem; color: var(--text-secondary); }
+        .quiz-opt.is-right .quiz-why b { color: var(--accent-emerald); }
+        .quiz-opt.is-wrong .quiz-why b { color: var(--accent-rose); }
+
+        .my-answer { border: 1px solid rgba(52,211,153,.35); border-radius: var(--radius-md); background: rgba(52,211,153,.05); padding: 16px 0 4px; }
+        .my-answer .block-title { padding: 0 16px; margin-bottom: 8px; color: var(--accent-emerald); }
+        .answer { border: 1px solid rgba(52,211,153,.35); border-radius: var(--radius-md); background: rgba(52,211,153,.05); }
+        .answer summary { cursor: pointer; padding: 12px 16px; font-weight: 700; color: var(--accent-emerald); list-style: none; display: flex; align-items: center; gap: 8px; }
+        .answer summary::-webkit-details-marker { display: none; }
+        .answer summary::before { content: '▸'; transition: transform .15s; }
+        .answer[open] summary::before { transform: rotate(90deg); }
+        .answer-body { padding: 0 16px 14px; color: var(--text-secondary); font-size: 0.92rem; line-height: 1.65; }
+        .answer-body p { margin: 0 0 8px; }
+        .answer-body ul { margin: 0; padding-left: 18px; }
+        .answer-body strong { color: #fff; }
+
+        @media (max-width: 720px) {
+            .two-col { grid-template-columns: 1fr; }
+            .stat-row { grid-template-columns: 1fr 1fr; }
+            .mini-nav .mini-nav-label { min-width: 0; width: 100%; }
+            .text-input { width: 120px; }
+        }
+    
+        /* ---------- Week 14_1 exercise additions ---------- */
+        .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .panel { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: rgba(2, 6, 23, 0.55); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .panel.bad { border-color: rgba(251, 113, 133, 0.35); }
+        .panel.good { border-color: rgba(52, 211, 153, 0.35); }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .panel-head code { font-size: 0.8rem; color: var(--accent-blue); }
+        .badge { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px; }
+        .badge.bad { color: var(--accent-rose); background: rgba(251, 113, 133, 0.12); }
+        .badge.good { color: var(--accent-emerald); background: rgba(52, 211, 153, 0.12); }
+        .result { font-size: 0.9rem; color: #e2e8f0; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; min-height: 64px; overflow-wrap: anywhere; }
+        .result.is-error { border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+        .result.is-ok { border-color: rgba(52, 211, 153, 0.4); }
+        .result small { display: block; color: var(--text-muted); font-size: 0.75rem; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .06em; }
+        .result h4 { font-family: 'Outfit', sans-serif; font-size: 1.05rem; color: #fff; margin: 0 0 4px; }
+        .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+        .check-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        .check-table th, .check-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+        .check-table th { color: var(--text-muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .06em; width: 34%; }
+        .check-table td code { color: #e2e8f0; overflow-wrap: anywhere; }
+        .pass { color: var(--accent-emerald); font-weight: 700; }
+        .fail { color: var(--accent-rose); font-weight: 700; }
+        .body-preview { font-family: 'Fira Code', monospace; font-size: 0.78rem; color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 120px; overflow: auto; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0; }
+        @media (max-width: 720px) { .compare { grid-template-columns: 1fr; } }
+
+        /* ---------- Week 14_2 exercise additions ---------- */
+        .term-out { font-family: 'Fira Code', monospace; font-size: 0.84rem; line-height: 1.6; color: #e2e8f0; padding: 16px 18px; margin: 0; white-space: pre; overflow-x: auto; }
+        .term-out .p { color: var(--accent-emerald); }
+        .term-out .dim { color: var(--text-muted); }
+        .term-out .hl { color: var(--accent-amber); }
+        .term-out .bad { color: var(--accent-rose); }
+        .ticker { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-code); }
+        .ticker-dot { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--accent-emerald); border-right-color: transparent; flex: none; }
+        .ticker-num { font-family: 'Fira Code', monospace; font-size: 1.3rem; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+        .ticker small { color: var(--text-muted); font-size: 0.78rem; }
+        .ticker.is-frozen .ticker-dot { border-color: var(--accent-rose); border-right-color: transparent; }
+        .ref-diagram { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-family: 'Fira Code', monospace; font-size: 0.82rem; padding: 12px 14px; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
+        .ref-diagram .name { color: var(--accent-blue); }
+        .ref-diagram .obj { color: #e2e8f0; overflow-wrap: anywhere; }
+        .ref-diagram .obj b { font-weight: 600; padding: 1px 7px; border-radius: 6px; margin-right: 6px; }
+        .ref-diagram .obj b.o1 { color: var(--accent-emerald); background: rgba(52, 211, 153, 0.12); }
+        .ref-diagram .obj b.o2 { color: var(--accent-amber); background: rgba(251, 191, 36, 0.12); }
+        .file-table { width: 100%; border-collapse: collapse; font-family: 'Fira Code', monospace; font-size: 0.82rem; }
+        .file-table th, .file-table td { padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+        .file-table th { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+        .file-table td:last-child, .file-table th:last-child { text-align: right; white-space: nowrap; }
+        .file-table td:first-child { overflow-wrap: anywhere; color: #e2e8f0; }
+        .file-table tfoot td { color: var(--accent-emerald); font-weight: 600; border-bottom: none; }
+        .table-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-code); }
+        .size-bars { display: grid; gap: 12px; }
+        .size-bar-label { display: flex; justify-content: space-between; gap: 10px; font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 4px; flex-wrap: wrap; }
+        .size-bar-label strong { color: #fff; }
+        .size-bar { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+        .size-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent-rose); transition: width 0.4s ease; }
+        .size-bar.ok > span { background: var(--accent-emerald); }
+        .file-pick { font-size: 0.85rem; color: var(--text-secondary); }
+        .file-pick::file-selector-button { font: inherit; font-weight: 700; color: #fff; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: var(--radius-sm); padding: 8px 14px; margin-right: 10px; cursor: pointer; }
+
+        /* ---------- Week 15_1 exercise additions ---------- */
+        .pipeline { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+        .pipe-step { flex: 1 1 150px; min-width: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.02); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s, background 0.2s, opacity 0.2s; }
+        .pipe-step code { font-size: 0.8rem; color: #e2e8f0; overflow-wrap: anywhere; }
+        .pipe-state { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
+        .pipe-step label { font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+        .pipe-step input { accent-color: var(--accent-emerald); width: 15px; height: 15px; }
+        .pipe-step.is-active { border-color: rgba(56, 189, 248, 0.6); background: rgba(56, 189, 248, 0.08); }
+        .pipe-step.is-active .pipe-state { color: var(--accent-blue); }
+        .pipe-step.is-done { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.06); }
+        .pipe-step.is-done .pipe-state { color: var(--accent-emerald); }
+        .pipe-step.is-stuck { border-color: rgba(251, 113, 133, 0.6); background: rgba(251, 113, 133, 0.07); }
+        .pipe-step.is-stuck .pipe-state { color: var(--accent-rose); }
+        .pipe-step.is-skipped { opacity: 0.4; }
+        .pipe-arrow { align-self: center; color: var(--text-muted); font-family: 'Fira Code', monospace; }
+
+        .status-pill { display: inline-block; font-family: 'Fira Code', monospace; font-weight: 600; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+        .status-pill.ok { color: var(--accent-emerald); background: rgba(52, 211, 153, 0.12); }
+        .status-pill.err { color: var(--accent-rose); background: rgba(251, 113, 133, 0.12); }
+        .status-pill.wait { color: var(--accent-amber); background: rgba(251, 191, 36, 0.12); }
+        .status-pill.info { color: var(--accent-blue); background: rgba(56, 189, 248, 0.12); }
+
+        .url-view { font-family: 'Fira Code', monospace; font-size: 0.88rem; padding: 10px 12px; background: var(--bg-code); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow-wrap: anywhere; color: var(--text-secondary); }
+        .u-param { color: var(--accent-amber); background: rgba(251, 191, 36, 0.12); border-radius: 4px; padding: 0 2px; }
+        .u-query { color: var(--accent-purple); background: rgba(192, 132, 252, 0.12); border-radius: 4px; padding: 0 2px; }
+        .req-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .req-col { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: rgba(2, 6, 23, 0.55); padding: 12px; min-width: 0; }
+        .req-col h4 { font-family: 'Fira Code', monospace; font-size: 0.85rem; margin-bottom: 8px; }
+        .req-col.params { border-color: rgba(251, 191, 36, 0.35); } .req-col.params h4 { color: var(--accent-amber); }
+        .req-col.query { border-color: rgba(192, 132, 252, 0.35); } .req-col.query h4 { color: var(--accent-purple); }
+        .req-col.body { border-color: rgba(52, 211, 153, 0.35); } .req-col.body h4 { color: var(--accent-emerald); }
+        .kv { list-style: none; display: grid; gap: 6px; font-family: 'Fira Code', monospace; font-size: 0.8rem; }
+        .kv li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; color: #e2e8f0; overflow-wrap: anywhere; }
+        .kv .t { color: var(--text-muted); }
+        .kv .empty { color: var(--text-muted); font-style: italic; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        .cmp-table th, .cmp-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--text-secondary); }
+        .cmp-table thead th { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+        .cmp-table tbody th { color: #fff; white-space: nowrap; font-family: 'Fira Code', monospace; font-weight: 600; font-size: 0.84rem; }
+        .cmp-table code { color: #e2e8f0; font-size: 0.82rem; }
+        .table-scroll { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: rgba(2, 6, 23, 0.4); }
+
+        .order-list { list-style: none; display: grid; gap: 8px; }
+        .order-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.02); }
+        .order-list .ord { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; color: var(--accent-blue); background: rgba(56, 189, 248, 0.12); }
+        .order-list code { flex: 1; min-width: 0; font-size: 0.84rem; color: #e2e8f0; overflow-wrap: anywhere; }
+        .order-list .moves { display: flex; gap: 4px; }
+
+        .demo-select { font: inherit; font-size: 0.88rem; color: #fff; background: rgba(2, 6, 23, 0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px 10px; }
+        .demo-select:focus { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
+        .resp-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-secondary); }
+        .resp-head code { color: #e2e8f0; }
+        .demo-status code, .answer-body code { overflow-wrap: anywhere; }
+        @media (max-width: 720px) {
+            .req-cols { grid-template-columns: 1fr; }
+            .pipe-arrow { display: none; }
+            /* Stack each table row on phones instead of scrolling sideways */
+            .cmp-table thead { display: none; }
+            .cmp-table tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+            .cmp-table tr:last-child { border-bottom: none; }
+            .cmp-table th, .cmp-table td { display: block; border: none; padding: 3px 12px; }
+            .cmp-table tbody th { white-space: normal; overflow-wrap: anywhere; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <nav class="navbar" aria-label="Page Navigation">
+            <a href="index.html" class="back-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Week 15_1 Overview
+            </a>
+            <span class="nav-badge">Exercise 1 · Middleware and next()</span>
+        </nav>
+
+        <main class="card">
+            <div>
+                <span class="exercise-tag">Express · Middleware · Lab E1</span>
+                <h1>What Happens If a Middleware Forgets next()</h1>
+            </div>
+
+            <div class="task-spec">
+                <strong>Question:</strong> What happens if you forget to call <span class="inline-code">next()</span> in a middleware function?
+            </div>
+
+            <div class="my-answer">
+                <h3 class="block-title">My Answer</h3>
+                <div class="answer-body">
+                    <p><strong>The request hangs.</strong> Express runs middleware one after another, in the order it was added, and it only moves on when the current function calls <code>next()</code>. If a middleware neither calls <code>next()</code> nor sends a response, everything after it is skipped: the route handler, the 404 handler, all of it. The server never answers, so the browser tab keeps loading (and <code>curl</code> or <code>fetch</code> keeps waiting) until the client gives&nbsp;up.</p>
+                    <ul>
+                        <li><strong>There&rsquo;s no error message.</strong> Nothing crashes and nothing is printed, because from Express&rsquo;s side the middleware is still &ldquo;working&rdquo;. That makes this bug hard to find: the logger shows the request came in, and then nothing&nbsp;happens.</li>
+                        <li><strong>The connection stays open on the server</strong> until a timeout closes it, so many stuck requests waste server&nbsp;resources.</li>
+                        <li><strong>Not calling <code>next()</code> is fine if the middleware sends the response itself</strong>, for example an auth check that returns <code>403</code>. The rule is that every middleware must do exactly one of the two: call <code>next()</code>, or end the&nbsp;response.</li>
+                        <li><strong>The opposite mistake</strong>, sending a response and then calling <code>next()</code>, makes the next handler send a second response. Node throws <code>Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client</code>. Writing <code>return res.status(403).json(&hellip;)</code> stops the function&nbsp;there.</li>
+                    </ul>
+                    <p>I tested all three cases with a small script: <code>/fixed</code> calls <code>next()</code>, <code>/blocked</code> sends a <code>403</code> itself, and <code>/broken</code> does neither. Only <code>/broken</code> never got a&nbsp;response.</p>
+                </div>
+            </div>
+
+            <div id="demo">
+                <h3 class="block-title">Demo: The Middleware Chain</h3>
+                <p class="demo-status" style="margin: 0 0 12px">Each box is one function in <code>app.use(logger)</code> &rarr; <code>app.use(checkAuth)</code> &rarr; <code>app.get('/api/courses', &hellip;)</code>. Untick &ldquo;calls next()&rdquo; on a middleware and send a request. In this demo the client gives up after 5&nbsp;seconds.</p>
+                <div class="demo-canvas">
+                    <div class="demo-box wide">
+                        <div class="pipeline" id="pipe"></div>
+                        <div class="btn-row">
+                            <button class="demo-btn primary" id="send">Send GET /api/courses</button>
+                            <button class="demo-btn" id="reset">Reset</button>
+                        </div>
+                        <div class="result" id="out" aria-live="polite"><small>Response</small>No request sent yet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <p class="demo-status" style="margin: 0 0 12px">My test script starts the server, sends one request to each route and waits at most 3&nbsp;seconds for an answer. The logger line for <code>/broken</code> is printed, so the request did reach the middleware, but no response ever came&nbsp;back.</p>
+                <div class="code-container">
+                    <div class="code-header"><span>Terminal · express-lab</span><span>Real output</span></div>
+                    <pre class="term-out"><span class="p">$</span> node exercises/e1-forgot-next.js
+GET /fixed
+  [fixedLogger]  GET /fixed -&gt; next()
+  -&gt; 200 Hello from the route handler  (66 ms)
+
+GET /blocked
+  -&gt; 403 {"error":"Blocked by middleware"}  (11 ms)
+
+GET /broken
+  [brokenLogger] GET /broken (no next() call)
+  -&gt; no response, the client gave up after 3006 ms (TimeoutError)</pre>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <div class="code-header"><span>exercises/e1-forgot-next.js</span><span>My test script</span></div>
+                <pre><code data-src="src-e1"></code></pre>
+            </div>
+
+            <div>
+                <h3 class="block-title">Key Takeaways</h3>
+                <ul class="key-list">
+                    <li class="key-item">
+                        <svg class="key-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span><strong>Every middleware must either call <span class="inline-code">next()</span> or send a response.</strong> Doing neither leaves the request hanging with no&nbsp;error.</span>
+                    </li>
+                    <li class="key-item">
+                        <svg class="key-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span><strong>Ending the response on purpose is fine</strong>, for example an auth check that returns&nbsp;<span class="inline-code">403</span>.</span>
+                    </li>
+                    <li class="key-item">
+                        <svg class="key-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span><strong>Use <span class="inline-code">return res.&hellip;</span></strong> so code after a response can&rsquo;t run, and never call <span class="inline-code">next()</span> after sending (<span class="inline-code">ERR_HTTP_HEADERS_SENT</span>).</span>
+                    </li>
+                    <li class="key-item">
+                        <svg class="key-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span><strong><span class="inline-code">next(err)</span></strong> skips the normal routes and jumps to the error-handling middleware (the one with 4&nbsp;arguments).</span>
+                    </li>
+                </ul>
+            </div>
+
+        </main>
+    </div>
+
+    <script type="text/plain" id="src-e1">
+// Exercise 1: what happens if a middleware forgets to call next()?
+// Run from the express-lab folder:
+//   node exercises/e1-forgot-next.js
+// The script starts the server, sends its own requests, prints what happened and exits.
+
+const express = require('express');
+
+const app = express();
+
+// Broken: logs the request but never calls next() and never sends a response
+function brokenLogger(req, res, next) {
+  console.log(`  [brokenLogger] ${req.method} ${req.url} (no next() call)`);
+}
+
+// Fixed: same logger, but it hands the request on
+function fixedLogger(req, res, next) {
+  console.log(`  [fixedLogger]  ${req.method} ${req.url} -> next()`);
+  next();
+}
+
+// Also fine without next(): this middleware ends the response itself
+function blockLogger(req, res, next) {
+  res.status(403).json({ error: 'Blocked by middleware' });
+}
+
+app.get('/broken', brokenLogger, (req, res) => res.send('You will never see this'));
+app.get('/fixed', fixedLogger, (req, res) => res.send('Hello from the route handler'));
+app.get('/blocked', blockLogger, (req, res) => res.send('You will never see this either'));
+
+const server = app.listen(3001, async () => {
+  const base = 'http://localhost:3001';
+
+  for (const path of ['/fixed', '/blocked', '/broken']) {
+    console.log(`GET ${path}`);
+    const start = Date.now();
+    try {
+      // Give up after 3 seconds, like a browser tab that keeps spinning
+      const res = await fetch(base + path, { signal: AbortSignal.timeout(3000) });
+      console.log(`  -> ${res.status} ${await res.text()}  (${Date.now() - start} ms)\n`);
+    } catch (err) {
+      console.log(`  -> no response, the client gave up after ${Date.now() - start} ms (${err.name})\n`);
+    }
+  }
+
+  // The request to /broken is still open on the server, so close it by force
+  server.closeAllConnections();
+  server.close();
+});
+</script>
+
+    <script>
+        (function () {
+            const STEPS = [
+                { id: 'logger', code: 'app.use(logger)', mw: true },
+                { id: 'auth', code: 'app.use(checkAuth)', mw: true },
+                { id: 'route', code: "app.get('/api/courses', …)", mw: false },
+            ];
+            const TIMEOUT = 5000;
+            const pipe = document.getElementById('pipe');
+            const out = document.getElementById('out');
+            const send = document.getElementById('send');
+            let timers = [];
+
+            pipe.innerHTML = STEPS.map((s, i) => `
+                ${i ? '<span class="pipe-arrow" aria-hidden="true">→</span>' : ''}
+                <div class="pipe-step" id="step-${s.id}">
+                    <code>${s.code.replace(/</g, '&lt;')}</code>
+                    <span class="pipe-state">waiting</span>
+                    ${s.mw ? `<label><input type="checkbox" checked data-step="${s.id}"> calls next()</label>` : '<span class="pipe-state" style="text-transform:none;letter-spacing:0;font-weight:500">sends res.json(courses)</span>'}
+                </div>`).join('');
+
+            const el = (id) => document.getElementById('step-' + id);
+            const setState = (id, cls, text) => {
+                const node = el(id);
+                node.classList.remove('is-active', 'is-done', 'is-stuck', 'is-skipped');
+                if (cls) node.classList.add(cls);
+                node.querySelector('.pipe-state').textContent = text;
+            };
+            const show = (html, cls) => { out.className = 'result ' + (cls || ''); out.innerHTML = '<small>Response</small>' + html; };
+
+            function reset() {
+                timers.forEach(clearTimeout); timers.forEach(clearInterval); timers = [];
+                STEPS.forEach((s) => setState(s.id, '', 'waiting'));
+                pipe.querySelectorAll('input').forEach((i) => (i.disabled = false));
+                send.disabled = false;
+                show('No request sent yet.');
+            }
+
+            function run() {
+                reset();
+                send.disabled = true;
+                pipe.querySelectorAll('input').forEach((i) => (i.disabled = true));
+                show('<span class="status-pill wait">pending</span> Waiting for the server…');
+                let i = 0;
+                const step = () => {
+                    const s = STEPS[i];
+                    setState(s.id, 'is-active', 'running');
+                    timers.push(setTimeout(() => {
+                        const calls = !s.mw || pipe.querySelector(`[data-step="${s.id}"]`).checked;
+                        if (!s.mw) {
+                            setState(s.id, 'is-done', 'sent 200');
+                            show('<span class="status-pill ok">200 OK</span> The request reached the route handler, which sent the course list.', 'is-ok');
+                            send.disabled = false;
+                            return;
+                        }
+                        if (calls) { setState(s.id, 'is-done', 'next() ✓'); i++; step(); return; }
+                        setState(s.id, 'is-stuck', 'no next(), no response');
+                        STEPS.slice(i + 1).forEach((r) => setState(r.id, 'is-skipped', 'never runs'));
+                        const start = Date.now();
+                        const tick = setInterval(() => {
+                            const ms = Date.now() - start;
+                            show(`<span class="status-pill wait">pending ${(ms / 1000).toFixed(1)} s</span> Stuck in <code>${s.code}</code>. The server has not answered and no error was printed.`);
+                        }, 100);
+                        timers.push(tick);
+                        timers.push(setTimeout(() => {
+                            clearInterval(tick);
+                            show(`<span class="status-pill err">no response</span> The client gave up after ${TIMEOUT / 1000} s. The route handler never ran, and the server logged no error.`, 'is-error');
+                            send.disabled = false;
+                        }, TIMEOUT));
+                    }, 600));
+                };
+                step();
+            }
+
+            send.addEventListener('click', run);
+            document.getElementById('reset').addEventListener('click', reset);
+        })();
+    </script>
+
+    <!-- Syntax highlighter for the code viewer -->
+    <script>
+        (function () {
+            const KEYWORDS = new Set(['import', 'from', 'export', 'default', 'function', 'const', 'let', 'return', 'if', 'else', 'try', 'catch', 'finally', 'throw', 'new', 'async', 'await', 'class', 'extends', 'super', 'this', 'null', 'true', 'false', 'undefined']);
+            const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            function highlight(src) {
+                let out = '';
+                let last = 0;
+                let m;
+                TOKEN.lastIndex = 0;
+                while ((m = TOKEN.exec(src))) {
+                    out += esc(src.slice(last, m.index));
+                    last = TOKEN.lastIndex;
+                    const [tok, com, str, num, word] = m;
+                    let cls = null;
+                    if (com) cls = 'c-com';
+                    else if (str) cls = 'c-str';
+                    else if (num) cls = 'c-num';
+                    else if (word) {
+                        const before = src.slice(Math.max(0, m.index - 2), m.index);
+                        const after = src.slice(last).match(/^\s*(.)/);
+                        if (KEYWORDS.has(word)) cls = 'c-kw';
+                        else if (/<\/?$/.test(before)) cls = 'c-kw'; // JSX tag name
+                        else if (after && after[1] === '(') cls = 'c-fn';
+                    }
+                    out += cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok);
+                }
+                return out + esc(src.slice(last));
+            }
+
+            document.querySelectorAll('code[data-src]').forEach((el) => {
+                const src = document.getElementById(el.dataset.src).textContent.replace(/^\n/, '').replace(/\s+$/, '');
+                el.innerHTML = highlight(src);
+            });
+        })();
+    </script>
+
+</body>
+</html>

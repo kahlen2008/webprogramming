@@ -1,0 +1,20 @@
+{
+  "name": "express-lab",
+  "version": "1.0.0",
+  "description": "Week 15_1: Express Courses REST API and practice exercises",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
