@@ -1789,8 +1789,11 @@
         }
 
         // ---------- Presentation mode ----------
+        // Harsh-toned comments stay in the full comment list but are not featured on the slides.
+        // (The two-quiz complaint was about the school-required Cyber Campus quiz system, not a course choice.)
+        const HARSH_TONE = /poorly coordinated|why would you/i;
         function pickQuotes(a, max = 6) {
-            const take = (field, k) => [...(a.comments[field] || [])].filter((c) => c.text.length >= 25 && c.text.length <= 180)
+            const take = (field, k) => [...(a.comments[field] || [])].filter((c) => c.text.length >= 25 && c.text.length <= 180 && !HARSH_TONE.test(c.text))
                 .sort((x, y) => y.text.length - x.text.length)
                 .filter((c, i, arr) => arr.findIndex((d) => d.text === c.text) === i)
                 .slice(0, k).map((c) => ({ ...c, field }));
