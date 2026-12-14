@@ -1,4 +1,6 @@
-# Render Blueprint for the week 14_2 lab server (week 14/week 14_2/node-lab).
+# Render Blueprint for my course lab servers:
+#   kahlen-node-lab     week 14/week 14_2/node-lab      (Node http module)
+#   kahlen-courses-api  week 15/week 15_1/express-lab   (Express Courses REST API)
 # The course pages themselves stay on GitHub Pages.
 services:
   - type: web
@@ -13,3 +15,12 @@ services:
       # Render's servers run on UTC; this makes /time show Korean time like my laptop
       - key: TZ
         value: Asia/Seoul
+
+  - type: web
+    name: kahlen-courses-api
+    runtime: node
+    plan: free
+    rootDir: "week 15/week 15_1/express-lab"
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
