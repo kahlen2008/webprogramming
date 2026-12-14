@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090d16">
+    <title>My Capstone: GradeTracker — Week 15_1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            /* Surfaces */
+            --bg-body: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-card-sub: rgba(30, 41, 59, 0.5);
+            --bg-inset: rgba(2, 6, 23, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+            --border-hover: rgba(56, 189, 248, 0.45);
+            /* Accents */
+            --blue: #38bdf8;
+            --blue-soft: rgba(56, 189, 248, 0.12);
+            --blue-line: rgba(56, 189, 248, 0.3);
+            --purple: #c084fc;
+            --purple-soft: rgba(168, 85, 247, 0.15);
+            --purple-line: rgba(168, 85, 247, 0.35);
+            --emerald: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --emerald-line: rgba(16, 185, 129, 0.35);
+            --amber: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.12);
+            --amber-line: rgba(245, 158, 11, 0.35);
+            --rose: #fb7185;
+            --rose-soft: rgba(244, 63, 94, 0.12);
+            --rose-line: rgba(244, 63, 94, 0.35);
+            /* Text */
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-dim: #64748b;
+            /* Shape */
+            --radius-card: 20px;
+            --radius-sub: 14px;
+            --radius-btn: 10px;
+            /* Type: one body face, one display face, one code face */
+            --font-main: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-heading: 'Outfit', var(--font-main);
+            --font-mono: 'Fira Code', ui-monospace, monospace;
+            --fs-xs: 0.75rem;
+            --fs-sm: 0.875rem;
+            --fs-base: 1rem;
+            --fs-lg: 1.125rem;
+            --fs-xl: 1.375rem;
+            --fs-2xl: 2.25rem;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        button, input, select, textarea { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        button:disabled { cursor: not-allowed; }
+
+        :focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.25;
+            text-wrap: balance;
+        }
+        p { text-wrap: pretty; }
+
+        .skip-link {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 1000;
+            background: var(--blue);
+            color: #041324;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: var(--fs-sm);
+            border-radius: 8px;
+            text-decoration: none;
+            transform: translateY(-200%);
+            opacity: 0;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
+        }
+
+        .skip-link:focus-visible {
+            transform: translateY(0);
+            opacity: 1;
+            outline: 3px solid #ffffff;
+            outline-offset: 3px;
+        }
+
+        html {
+            background-color: var(--bg-body);
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--font-main);
+            font-size: var(--fs-base);
+            line-height: 1.5;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        /* ---------- Shared small pieces ---------- */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: var(--fs-xs);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-sub);
+        }
+        .pill--blue { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+        .pill--purple { background: var(--purple-soft); border-color: var(--purple-line); color: var(--purple); }
+        .pill--upper { text-transform: uppercase; letter-spacing: 0.06em; }
+
+        /* ---------- Top navigation ---------- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: var(--fs-sm);
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--radius-btn);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            transition: color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+            border-color: var(--blue);
+            background: var(--blue-soft);
+            transform: translateX(-2px);
+        }
+
+        /* ---------- Hero ---------- */
+        .hero-card {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.85));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 36px 40px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-title {
+            font-size: var(--fs-2xl);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            color: var(--text-sub);
+            font-size: var(--fs-base);
+            line-height: 1.65;
+            max-width: 820px;
+        }
+
+        /* ---------- Section shell ---------- */
+        .section-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-icon {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--blue-soft);
+            border: 1px solid var(--blue-line);
+            display: grid;
+            place-items: center;
+            color: var(--blue);
+        }
+
+        .section-heading { font-size: var(--fs-xl); }
+
+        .section-sub {
+            font-size: var(--fs-sm);
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .loading-note {
+            color: var(--text-sub);
+            text-align: center;
+            padding: 48px 16px;
+            font-size: var(--fs-sm);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-btn);
+            font-size: var(--fs-sm);
+            font-weight: 700;
+            line-height: 1;
+            min-height: 42px;
+            padding: 0 16px;
+            transition: transform 0.15s, filter 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #041324;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.1);
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border);
+            color: var(--text-dim);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border-strong);
+            color: var(--text-sub);
+        }
+
+        .btn-ghost:hover:not(:disabled) { color: #ffffff; border-color: var(--blue-line); background: var(--blue-soft); }
+        .btn-ghost:disabled { color: var(--text-dim); }
+
+        .btn-geo {
+            width: 100%;
+            background: var(--emerald-soft);
+            border-color: var(--emerald-line);
+            color: var(--emerald);
+        }
+
+        .btn-geo:hover:not(:disabled) { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+
+        .btn-sm { min-height: 34px; padding: 0 12px; font-size: var(--fs-xs); }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            animation: spin 0.7s linear infinite;
+            flex: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .pill--emerald { background: var(--emerald-soft); border-color: var(--emerald-line); color: var(--emerald); }
+        .pill--amber { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+
+
+        /* ---------- Portfolio link + changes ---------- */
+        .pf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .pf-item {
+            background: var(--bg-card-sub);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            padding: 18px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .pf-item-icon {
+            flex: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+            color: var(--amber);
+        }
+
+        .pf-item h3 { font-size: var(--fs-base); margin-bottom: 4px; }
+        .pf-item p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.55; }
+
+        .pf-live {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: var(--radius-sub);
+            background: var(--amber-soft);
+            border: 1px solid var(--amber-line);
+        }
+
+        .pf-live-text { font-size: var(--fs-sm); color: #fde68a; }
+        .pf-live-text code { font-family: var(--font-mono); color: #ffffff; overflow-wrap: anywhere; }
+
+        .btn-amber {
+            background: #facc15;
+            color: #0a0a0a;
+            text-decoration: none;
+        }
+        .btn-amber:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(250, 204, 21, 0.3); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        /* ---------- Code viewer ---------- */
+        .code-tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px;
+            background: var(--bg-inset);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--blue);
+            background: var(--blue-soft);
+            border-color: var(--blue-line);
+        }
+
+        .tab-pane[hidden] { display: none; }
+
+        .code-block-wrap {
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            overflow: hidden;
+        }
+
+        .code-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: var(--fs-xs);
+            color: var(--text-sub);
+        }
+
+        .code-titlebar > span:first-child {
+            font-family: var(--font-mono);
+            color: var(--text-main);
+        }
+
+        pre {
+            padding: 18px 20px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            line-height: 1.65;
+            color: #e2e8f0;
+            tab-size: 2;
+        }
+
+        code { font-family: var(--font-mono); }
+
+        p code {
+            font-size: 0.88em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .c-kw { color: #f472b6; }
+        .c-fn { color: #38bdf8; }
+        .c-str { color: #34d399; }
+        .c-prop { color: #fbbf24; }
+        .c-com { color: #64748b; font-style: italic; }
+        .c-num { color: #c084fc; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 640px) {
+            body { padding: 16px 16px 60px; }
+            .hero-card { padding: 26px 20px; }
+            .hero-title { font-size: 1.8rem; }
+            .section-box { padding: 20px 16px; }
+            .section-head > .pill { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+        }
+    
+        .map-table td a { color: var(--blue); font-weight: 600; text-decoration: none; }
+        .map-table td a:hover { text-decoration: underline; }
+        .map-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-top: 4px; }
+        .map-table th, .map-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .map-table th { color: var(--text-sub); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+        .map-table td code { font-family: var(--font-mono); font-size: 0.85em; color: #e2e8f0; overflow-wrap: anywhere; }
+        .map-table td:first-child code { color: #fde68a; }
+        .map-table td:nth-child(2) code { color: var(--blue); }
+        .table-scroll { overflow-x: auto; }
+        .pf-live-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn-ghost-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border-strong); color: #ffffff; text-decoration: none; font-weight: 600; font-size: var(--fs-sm); transition: all 0.2s ease; }
+        .btn-ghost-link:hover { border-color: var(--border-hover); background: var(--blue-soft); }
+        .code-tabs-header { flex-wrap: wrap; }
+        .code-note { font-size: var(--fs-sm); color: var(--text-sub); margin: 0 0 12px; }
+
+        /* ---------- Week 14_2 additions ---------- */
+        .step-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .step {
+            display: grid;
+            grid-template-columns: 38px 1fr;
+            gap: 14px;
+            padding: 16px 18px;
+            background: var(--bg-card-sub);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sub);
+            min-width: 0;
+        }
+        .step-num {
+            width: 34px; height: 34px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: var(--blue-soft); border: 1px solid var(--blue-line); color: var(--blue);
+            font-family: var(--font-heading); font-weight: 800;
+        }
+        .step--bonus { background: var(--amber-soft); border-color: var(--amber-line); }
+        .step--bonus .step-num { background: rgba(245, 158, 11, 0.2); border-color: var(--amber-line); color: var(--amber); }
+        .step-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+        .step-body h3 { font-size: var(--fs-base); }
+        .step-body p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.6; }
+        .step-cmd {
+            font-family: var(--font-mono); font-size: 0.8rem; color: #e2e8f0;
+            background: #020617; border: 1px solid var(--border); border-radius: 8px;
+            padding: 8px 12px; overflow-x: auto; white-space: pre;
+        }
+        .step-cmd .prompt { color: var(--emerald); user-select: none; }
+
+        .route-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+        .route-btn {
+            font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600;
+            padding: 8px 14px; border-radius: 8px;
+            background: transparent; border: 1px solid var(--border-strong); color: var(--text-sub);
+            transition: color 0.15s, background 0.15s, border-color 0.15s;
+        }
+        .route-btn:hover { color: #ffffff; border-color: var(--blue-line); }
+        .route-btn[aria-pressed="true"] { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-line); }
+        .route-btn .m { color: var(--emerald); margin-right: 6px; }
+        .route-note { font-size: var(--fs-sm); color: var(--text-sub); }
+        .term { white-space: pre; }
+        .t-cmd { color: #e2e8f0; }
+        .t-prompt { color: var(--emerald); }
+        .t-ok { color: var(--emerald); font-weight: 600; }
+        .t-bad { color: var(--rose); font-weight: 600; }
+        .t-head { color: var(--text-dim); }
+        .t-log { color: var(--amber); }
+
+        /* ---------- Portfolio + Node.js page ---------- */
+        .hero-card .pf-live-actions { margin-top: 18px; }
+
+        .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; }
+        .flow-node {
+            background: var(--bg-card-sub); border: 1px solid var(--border); border-radius: var(--radius-sub);
+            padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+        }
+        .flow-node h3 { font-size: var(--fs-base); }
+        .flow-node p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.55; }
+        .flow-tag { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; }
+        .flow-node--pages { border-color: var(--purple-line); }
+        .flow-node--pages .flow-tag { color: var(--purple); }
+        .flow-node--render { border-color: var(--emerald-line); }
+        .flow-node--render .flow-tag { color: var(--emerald); }
+        .flow-node--fs { border-color: var(--amber-line); }
+        .flow-node--fs .flow-tag { color: var(--amber); }
+        .flow-arrow {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); text-align: center;
+        }
+        .flow-arrow svg { color: var(--blue); }
+        @media (max-width: 820px) {
+            .flow { grid-template-columns: 1fr; }
+            .flow-arrow { flex-direction: row; padding: 2px 0; }
+            .flow-arrow svg { transform: rotate(90deg); }
+        }
+
+        .live-card {
+            display: flex; flex-direction: column; gap: 12px;
+            padding: 18px; border-radius: var(--radius-sub);
+            background: var(--emerald-soft); border: 1px solid var(--emerald-line);
+        }
+        .live-card h3 { font-size: var(--fs-base); }
+        .live-card p { font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.6; }
+        .live-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+        .live-btn {
+            font: inherit; font-weight: 600; font-size: var(--fs-sm); cursor: pointer;
+            padding: 10px 18px; border-radius: var(--radius-btn);
+            background: var(--emerald); color: #04130d; border: none;
+        }
+        .live-btn:hover { filter: brightness(1.1); }
+        .live-btn:disabled { opacity: 0.6; cursor: wait; }
+        .live-status { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-sub); }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+        .dot.ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+        .dot.bad { background: var(--rose); }
+        .dot.wait { background: var(--amber); animation: dot-pulse 1.2s ease-in-out infinite; }
+        @keyframes dot-pulse { 50% { opacity: 0.3; } }
+        @media (prefers-reduced-motion: reduce) { .dot.wait { animation: none; } }
+        .live-card [hidden] { display: none; }
+
+        .limit-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .limit-list li {
+            font-size: var(--fs-sm); color: var(--text-sub); line-height: 1.6;
+            padding: 12px 16px; border-left: 3px solid var(--amber-line);
+            background: var(--bg-card-sub); border-radius: 0 10px 10px 0;
+        }
+        .limit-list strong { color: var(--text-main); }
+
+        /* ---------- Week 15_1 capstone additions ---------- */
+        .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .shot { margin: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: rgba(2, 6, 23, 0.55); overflow: hidden; display: flex; flex-direction: column; }
+        .shot--wide { grid-column: 1 / -1; }
+        .shot a { display: block; line-height: 0; }
+        .shot img { width: 100%; height: auto; display: block; }
+        .shot figcaption { padding: 10px 12px; font-size: 0.85rem; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
+        .shot figcaption strong { color: #fff; }
+        .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .feature { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.02); padding: 14px; min-width: 0; }
+        .feature h3 { font-size: 0.95rem; color: #fff; margin-bottom: 6px; }
+        .feature p { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; }
+        .feature code, .shot code { overflow-wrap: anywhere; }
+        @media (max-width: 860px) { .feature-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="container" id="main-content">
+
+        <nav class="topbar" aria-label="Navigation Header">
+            <div class="nav-actions">
+                <a href="index.html" class="back-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Week 15_1 Hub</span>
+                </a>
+                <a href="../../index.html" class="back-link">
+                    <span>Course Portal</span>
+                </a>
+            </div>
+            <span class="pill pill--amber pill--upper">Week 15_1 · Capstone</span>
+        </nav>
+
+        <header class="hero-card">
+            <h1 class="hero-title">My Capstone: GradeTracker</h1>
+            <p class="hero-desc">
+                For my capstone I built GradeTracker, a web app for tracking students&rsquo; grades. Each course has weighted assessments, and the app works out every student&rsquo;s average, letter grade and how much of the course is graded so far. It also shows class statistics and a report card for each student. It uses everything from the last few weeks: a React app on GitHub Pages calls my Express REST API on Render, and the API keeps the data in a Postgres database on Neon, so grades are still there after the server restarts.
+            </p>
+            <div class="pf-live-actions">
+                <a class="btn-ghost-link" href="https://kahlen2008.github.io/gradetracker/" target="_blank" rel="noopener">Live app <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+                <a class="btn-ghost-link" href="https://gradetracker-api-cqp0.onrender.com/api/health" target="_blank" rel="noopener">Live API on Render <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+                <a class="btn-ghost-link" href="https://github.com/kahlen2008/gradetracker" target="_blank" rel="noopener">Code on GitHub <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+            </div>
+        </header>
+
+        <section class="section-box" aria-labelledby="shots-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></div>
+                    <div>
+                        <h2 id="shots-heading" class="section-heading">What It Looks Like</h2>
+                        <p class="section-sub">Screenshots from the live app. Select one to open the app on that page.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">React + Vite</span>
+            </div>
+
+            <div class="shots">
+                <figure class="shot shot--wide">
+                    <a href="https://kahlen2008.github.io/gradetracker/#/courses/CS305" target="_blank" rel="noopener"><img src="images/gradetracker-course.png" width="1200" height="1260" alt="GradeTracker course page for CS305 Web Programming: class average 74.7, highest 91.7, lowest 53.1, a bar chart of letter grades, and a table of students with editable Homework, Midterm and Final scores, each with an average and letter." loading="lazy"></a>
+                    <figcaption><strong>Course page.</strong> Class stats, the letter-grade chart, and a grade table you can type scores into. Farhan has no Final yet, so his 89.5 only counts the 60% that is&nbsp;graded.</figcaption>
+                </figure>
+                <figure class="shot">
+                    <a href="https://kahlen2008.github.io/gradetracker/#/students/S001" target="_blank" rel="noopener"><img src="images/gradetracker-report-card.png" width="1200" height="820" alt="Report card for Aisha Tan: overall average 91.1 (A) across CS305 and CS202, with each course's scores, average, letter and percentage graded." loading="lazy"></a>
+                    <figcaption><strong>Report card.</strong> Every course a student is in, with an overall average weighted by&nbsp;credits.</figcaption>
+                </figure>
+                <figure class="shot">
+                    <a href="https://kahlen2008.github.io/gradetracker/" target="_blank" rel="noopener"><img src="images/gradetracker-add-course.png" width="1200" height="960" alt="Add course form with code, name, credits and three assessments (Homework 30, Midterm 30, Final 40), showing Total: 100% with a check mark." loading="lazy"></a>
+                    <figcaption><strong>Adding a course.</strong> The weight total updates as you type, and the server checks it again before&nbsp;saving.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="flow-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect><line x1="6" y1="6.5" x2="6.01" y2="6.5"></line><line x1="6" y1="17.5" x2="6.01" y2="17.5"></line></svg></div>
+                    <div>
+                        <h2 id="flow-heading" class="section-heading">How It Fits Together</h2>
+                        <p class="section-sub">What happens when a teacher types a score and presses Save.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">Pages + Render + Neon</span>
+            </div>
+
+            <div class="flow">
+                <div class="flow-node flow-node--pages">
+                    <span class="flow-tag">GitHub Pages</span>
+                    <h3>React app</h3>
+                    <p>The grade table sends the row&rsquo;s scores with <code>fetch()</code> as JSON, then shows the new average, letter and class stats.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    PUT /api/courses/…/grades/…
+                </div>
+                <div class="flow-node flow-node--render">
+                    <span class="flow-tag">Render</span>
+                    <h3>Express REST API</h3>
+                    <p>It checks the scores against the course&rsquo;s assessments, saves them, and returns the student&rsquo;s result, or <code>400</code> with every problem.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    SQL over TLS
+                </div>
+                <div class="flow-node flow-node--fs">
+                    <span class="flow-tag">Neon</span>
+                    <h3>Postgres database</h3>
+                    <p>Students, courses and enrollments live in three tables, so nothing is lost when Render restarts the server.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="features-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
+                    <div>
+                        <h2 id="features-heading" class="section-heading">What It Does</h2>
+                        <p class="section-sub">The features, and the API routes behind them.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">REST API</span>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature">
+                    <h3>Weighted grades</h3>
+                    <p>Each course has 1&ndash;10 assessments whose weights add up to 100. Averages only count graded work, and the app shows how much of each course is graded.</p>
+                </div>
+                <div class="feature">
+                    <h3>Grade table</h3>
+                    <p>Type scores straight into the table. Leave a box empty for &ldquo;not graded yet&rdquo;. <code>PUT /api/courses/:code/grades/:studentId</code></p>
+                </div>
+                <div class="feature">
+                    <h3>Class statistics</h3>
+                    <p>Average, highest, lowest and a letter-grade chart. Hover a bar to see who is in it. <code>GET /api/courses/:code/stats</code></p>
+                </div>
+                <div class="feature">
+                    <h3>Report cards</h3>
+                    <p>Every course a student is in, plus an overall average weighted by credits. <code>GET /api/students/:id/grades</code></p>
+                </div>
+                <div class="feature">
+                    <h3>Students and courses</h3>
+                    <p>Add, search, edit and delete. Deleting one also deletes its grades. <code>/api/students</code>, <code>/api/courses</code></p>
+                </div>
+                <div class="feature">
+                    <h3>Clear errors</h3>
+                    <p>The server checks everything again and returns every problem at once, and the forms show those messages.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="steps-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></div>
+                    <div>
+                        <h2 id="steps-heading" class="section-heading">What I Did, Step by Step</h2>
+                        <p class="section-sub">From the plan to grades saved in a real database.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">8 steps</span>
+            </div>
+
+            <ol class="step-list">
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">1</span>
+                    <div class="step-body">
+                        <h3>Planning the data and the grading rules</h3>
+                        <p>Three kinds of data: <strong>students</strong>, <strong>courses</strong> and <strong>enrollments</strong> (a student in a course, with their scores). Each course has assessments with weights that must add up to 100, like Homework 30 / Midterm 30 / Final 40. A student&rsquo;s average only counts the assessments that have a score so far, and the API also says how much of the course is graded, so a student with only homework marked isn&rsquo;t shown as failing. Averages are rounded to one decimal, and letters use the same scale as my week 14_2 grade calculator: A 90+, B 80+, C 70+, D 60+, F below&nbsp;60.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">2</span>
+                    <div class="step-body">
+                        <h3>The Express REST API</h3>
+                        <div class="step-cmd"><span class="prompt">$ </span>npm install express cors dotenv</div>
+                        <p>Students, courses and grades each have their own <code>express.Router()</code>. Every request body goes through <code>validate.js</code>, which returns a list of errors and the cleaned-up fields, so one bad request gets back every problem at once. Each answer has its own status code: <code>201</code> with a <code>Location</code> header for something new, <code>204</code> for a delete, <code>400</code> with an <code>errors</code> list, <code>404</code>, <code>409</code> for a course code that already exists, and <code>413</code> for a body over 20&nbsp;KB. The request logger is the one from this week&rsquo;s Courses API, and a 4-argument error handler turns anything unexpected into a JSON <code>500</code>.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">3</span>
+                    <div class="step-body">
+                        <h3>Grade maths as pure functions, with tests</h3>
+                        <div class="step-cmd"><span class="prompt">$ </span>npm test   →   49 passing</div>
+                        <p><code>grading.js</code> has the weighted average, the letter grade, class statistics and the credit-weighted overall average. It doesn&rsquo;t use Express or the database, so it&rsquo;s easy to test on its own. The API tests start the real app on a free port and send real HTTP requests with <code>fetch</code>, checking status codes, error messages and what was actually saved.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">4</span>
+                    <div class="step-body">
+                        <h3>Saving the data in Neon Postgres</h3>
+                        <div class="step-cmd"><span class="prompt">$ </span>neon init   →   DATABASE_URL in .env.local</div>
+                        <p>Render&rsquo;s free plan wipes files whenever the server restarts, so a JSON file can&rsquo;t keep grades for good. All saving and loading goes through one store with the same functions in two versions: <code>store.js</code> writes a JSON file (for working offline) and <code>store-pg.js</code> uses Postgres on Neon. The server picks Neon when <code>DATABASE_URL</code> is set, so the routes never change. The three tables use <code>ON DELETE CASCADE</code>, so deleting a student also deletes their grades. Changing a course&rsquo;s assessments runs in a transaction that also drops scores for removed assessments. A sequence makes sure a deleted student&rsquo;s id is never reused. The connection string stays in <code>.env.local</code>, which is gitignored. The API tests run against both stores, and the Neon run uses a throwaway schema that is dropped afterwards, so tests never touch the real&nbsp;data.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">5</span>
+                    <div class="step-body">
+                        <h3>Grade routes, class stats and report cards</h3>
+                        <div class="step-cmd">PUT /api/courses/CS305/grades/S006   {"scores": {"final": 95}}</div>
+                        <p><code>PUT</code> sets all of a student&rsquo;s scores in a course and adds them to it if needed (<code>201</code> the first time, <code>200</code> after). <code>null</code> clears a score, and a score that isn&rsquo;t 0&ndash;100 or doesn&rsquo;t match one of the course&rsquo;s assessments gets a <code>400</code>. <code>GET /api/courses/:code/grades</code> returns the whole grade table with each student&rsquo;s average, letter and how much is graded, plus class stats. <code>GET /api/students/:id/grades</code> is a report card with an overall average weighted by&nbsp;credits.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">6</span>
+                    <div class="step-body">
+                        <h3>The React app</h3>
+                        <div class="step-cmd"><span class="prompt">$ </span>npm create vite   ·   react-router-dom (HashRouter)</div>
+                        <p>Four pages: course cards, a course page, a student list with search, and a student report card. On the course page you type scores straight into the grade table. The row turns blue until you press Save or Enter, and then the average, letter and class stats update. The letter-grade chart shows which students are in each bar when you hover over it. <code>HashRouter</code> keeps the page address after the <code>#</code>, because GitHub Pages only serves files and would answer <code>404</code> for <code>/courses/CS305</code>. Every request goes through <code>api.js</code>, which reads the server address from <code>VITE_API_URL</code> and shows the server&rsquo;s own error messages in the&nbsp;forms.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">7</span>
+                    <div class="step-body">
+                        <h3>Deploying: Render, Neon and GitHub Pages</h3>
+                        <div class="step-cmd">render.yaml · .github/workflows/pages.yml</div>
+                        <p>A <code>render.yaml</code> Blueprint tells Render the API is in <code>server/</code>, to run it in Singapore (the same region as the Neon database), and to use <code>/api/health</code> as its health check. <code>DATABASE_URL</code> is marked <code>sync: false</code>, so Render asked me for it in the dashboard and it is never stored in the repo. <code>ALLOWED_ORIGINS</code> only lets my GitHub Pages site call the API. A GitHub Actions workflow builds the React app with <code>VITE_API_URL</code> set to the Render address and publishes it to Pages on every push. Render added <code>-cqp0</code> to the address because <code>gradetracker-api</code> was already taken, so I updated the workflow to use the real&nbsp;one.</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <span class="step-num" aria-hidden="true">8</span>
+                    <div class="step-body">
+                        <h3>Testing it live</h3>
+                        <p>On the live site I changed Aisha Tan&rsquo;s CS305 Final from 92 to 80. Her average went from 91.7 (A) to 86.9 (B), which is the right weighted result, and the table, now reloaded from the API, showed the 80 that had been saved in Neon. Then I put it back to&nbsp;92. With <code>curl</code> I checked that the API sends the CORS header to my site and not to other websites, that the preflight gets <code>204</code>, and that bad scores are rejected, as shown&nbsp;below.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+
+        <section class="section-box" aria-labelledby="run-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></div>
+                    <div>
+                        <h2 id="run-heading" class="section-heading">The Live API</h2>
+                        <p class="section-sub">Responses I recorded from the deployed API with <code>curl -i</code>, sent as if from my site&rsquo;s origin.</p>
+                    </div>
+                </div>
+                <span class="pill pill--upper">onrender.com</span>
+            </div>
+
+            <div class="live-card">
+                <h3>Check it right now</h3>
+                <p>This page is on GitHub Pages too, so the API lets it in. The button sends real requests to <code>/api/health</code> and <code>/api/courses/CS305/stats</code>. If nobody has used the API for 15 minutes, Render&rsquo;s free plan puts it to sleep, and the first request can take up to a minute while it wakes&nbsp;up.</p>
+                <div class="live-row">
+                    <button type="button" class="live-btn" id="live-btn">Check the API</button>
+                    <span class="live-status" id="live-status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span>Not checked yet</span>
+                </div>
+                <div class="code-block-wrap" id="live-wrap" hidden>
+                    <div class="code-titlebar"><span id="live-title">Live response</span><span id="live-sub"></span></div>
+                    <pre class="term" id="live-out"></pre>
+                </div>
+            </div>
+
+            <p class="route-note">Pick a request to see what the live API sent back.</p>
+            <div class="route-btns" role="group" aria-label="Recorded requests">
+                <button type="button" class="route-btn" data-route="root" aria-pressed="true"><span class="m">GET</span>/</button>
+                <button type="button" class="route-btn" data-route="health" aria-pressed="false"><span class="m">GET</span>/api/health</button>
+                <button type="button" class="route-btn" data-route="stats" aria-pressed="false"><span class="m">GET</span>/api/courses/CS305/stats</button>
+                <button type="button" class="route-btn" data-route="preflight" aria-pressed="false"><span class="m">OPTIONS</span>/api/courses/…/grades/…</button>
+                <button type="button" class="route-btn" data-route="invalid" aria-pressed="false"><span class="m">PUT</span>bad scores</button>
+                <button type="button" class="route-btn" data-route="missing" aria-pressed="false"><span class="m">GET</span>/api/teachers</button>
+            </div>
+
+            <div class="code-block-wrap">
+                <div class="code-titlebar"><span id="route-title">curl -i …/</span><span id="route-sub"></span></div>
+                <pre class="term" id="route-out" aria-live="polite"></pre>
+            </div>
+        </section>
+
+        <section class="section-box" aria-labelledby="limits-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
+                    <div>
+                        <h2 id="limits-heading" class="section-heading">Free Plan Limits and How I Handled Them</h2>
+                        <p class="section-sub">Everything runs on free plans, and the code is built around their catches.</p>
+                    </div>
+                </div>
+                
+            </div>
+            <ul class="limit-list">
+                <li><strong>The Render server sleeps after 15 idle minutes.</strong> The app checks <code>/api/health</code> as soon as it opens. If there&rsquo;s no answer after 4 seconds, it says the server is waking up instead of looking broken. Every request gives up after 75 seconds with a clear error, using an <code>AbortController</code>.</li>
+                <li><strong>Render wipes saved files on every restart.</strong> That is why the data is in Neon Postgres instead of a JSON file. Last week&rsquo;s contact server had the same problem with its <code>messages.json</code>. This time the grades survive restarts and&nbsp;redeploys.</li>
+                <li><strong>Neon pauses the database when it isn&rsquo;t used.</strong> The first query after a quiet spell takes a moment longer while it starts again. After that it&rsquo;s fast.</li>
+                <li><strong>The demo is public, so anyone can change it.</strong> The API has limits (500 students, 50 courses, 20&nbsp;KB per request), and the app has a &ldquo;Reset demo data&rdquo; button that puts the sample data&nbsp;back.</li>
+            </ul>
+        </section>
+
+        <section class="section-box" aria-labelledby="code-heading">
+            <div class="section-head">
+                <div class="section-title-wrap">
+                    <div class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+                    <div>
+                        <h2 id="code-heading" class="section-heading">The Code</h2>
+                        <p class="section-sub">The main files from the server, the React app and the deployment. Use the tabs (or the arrow keys) to switch files.</p>
+                    </div>
+                </div>
+                <a class="btn-ghost-link" href="https://github.com/kahlen2008/gradetracker" target="_blank" rel="noopener">GradeTracker repo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a>
+            </div>
+
+            <div class="code-tabs-header" role="tablist" aria-label="Source files">
+                <button type="button" class="tab-btn" role="tab" id="btn-grading" aria-selected="true" aria-controls="tab-grading">server/src/grading.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-grades" aria-selected="false" aria-controls="tab-grades" tabindex="-1">server/src/routes/grades.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-store" aria-selected="false" aria-controls="tab-store" tabindex="-1">server/src/store-pg.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-api" aria-selected="false" aria-controls="tab-api" tabindex="-1">client/src/api.js</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-course" aria-selected="false" aria-controls="tab-course" tabindex="-1">client/src/pages/CourseDetail.jsx</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-render" aria-selected="false" aria-controls="tab-render" tabindex="-1">render.yaml</button>
+                <button type="button" class="tab-btn" role="tab" id="btn-pages" aria-selected="false" aria-controls="tab-pages" tabindex="-1">.github/workflows/pages.yml</button>
+            </div>
+
+            <div class="tab-pane" id="tab-grading" role="tabpanel" aria-labelledby="btn-grading">
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>server/src/grading.js</span><span>Pure functions · weighted averages</span></div>
+                    <pre><code data-src="src-grading"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-grades" role="tabpanel" aria-labelledby="btn-grades" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>server/src/routes/grades.js</span><span>Express router · grade routes</span></div>
+                    <pre><code data-src="src-grades"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-store" role="tabpanel" aria-labelledby="btn-store" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>server/src/store-pg.js</span><span>Postgres on Neon · node-postgres</span></div>
+                    <pre><code data-src="src-store"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-api" role="tabpanel" aria-labelledby="btn-api" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>client/src/api.js</span><span>React side · fetch helper</span></div>
+                    <pre><code data-src="src-api"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-course" role="tabpanel" aria-labelledby="btn-course" hidden>
+                <p class="code-note">The course page. <code>GradeRow</code> keeps the typed scores in state, highlights the row while it has unsaved changes, and sends them with <code>PUT</code> when you press Save or&nbsp;Enter.</p>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>client/src/pages/CourseDetail.jsx</span><span>React · grade table</span></div>
+                    <pre><code data-src="src-course"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-render" role="tabpanel" aria-labelledby="btn-render" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>render.yaml</span><span>Render Blueprint</span></div>
+                    <pre><code data-src="src-render"></code></pre>
+                </div>
+            </div>
+            <div class="tab-pane" id="tab-pages" role="tabpanel" aria-labelledby="btn-pages" hidden>
+                <div class="code-block-wrap">
+                    <div class="code-titlebar"><span>.github/workflows/pages.yml</span><span>GitHub Actions → Pages</span></div>
+                    <pre><code data-src="src-pages"></code></pre>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script type="text/plain" id="src-grading">
+// The grade calculations. Pure functions: no files, no database, no Express,
+// so they are easy to test (test/grading.test.js) and reuse.
+//
+// A course has weighted assessments that add up to 100%:
+//   [{ id: 'hw', name: 'Homework', weight: 30 }, { id: 'mid', ... }, ...]
+// A student's scores in that course are keyed by assessment id:
+//   { hw: 95, mid: 88 }     (no score yet for 'final')
+
+// Same scale as my week 14_2 grade calculator
+const GRADE_SCALE = [
+  { letter: 'A', min: 90 },
+  { letter: 'B', min: 80 },
+  { letter: 'C', min: 70 },
+  { letter: 'D', min: 60 },
+  { letter: 'F', min: 0 },
+];
+const LETTERS = GRADE_SCALE.map((g) => g.letter);
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+// The weighted average of the assessments that have a score so far.
+// Only graded assessments count, so a student with 95 on Homework (30%) and
+// nothing else has a current average of 95, with 30% of the course graded.
+// Returns { average, gradedWeight }. average is null when nothing is graded yet.
+function weightedAverage(assessments, scores = {}) {
+  let points = 0;
+  let gradedWeight = 0;
+  for (const a of assessments) {
+    const score = scores[a.id];
+    if (typeof score === 'number' && Number.isFinite(score)) {
+      points += score * a.weight;
+      gradedWeight += a.weight;
+    }
+  }
+  return {
+    average: gradedWeight === 0 ? null : round1(points / gradedWeight),
+    gradedWeight: round1(gradedWeight),
+  };
+}
+
+// The letter for an average. It uses the rounded average that the app shows,
+// so a student who sees 90.0 gets an A (89.95 rounds to 90.0).
+function letterGrade(average) {
+  if (average === null || average === undefined) return null;
+  return GRADE_SCALE.find((g) => average >= g.min).letter;
+}
+
+// One student's result in one course
+function studentResult(assessments, scores) {
+  const { average, gradedWeight } = weightedAverage(assessments, scores);
+  return { average, letter: letterGrade(average), gradedWeight };
+}
+
+// Class statistics from a list of averages (null = nothing graded yet, left out)
+function classStats(averages) {
+  const graded = averages.filter((a) => typeof a === 'number');
+  const distribution = Object.fromEntries(LETTERS.map((l) => [l, 0]));
+  for (const avg of graded) distribution[letterGrade(avg)]++;
+
+  if (graded.length === 0) {
+    return { students: averages.length, graded: 0, average: null, highest: null, lowest: null, distribution };
+  }
+  return {
+    students: averages.length,
+    graded: graded.length,
+    average: round1(graded.reduce((sum, a) => sum + a, 0) / graded.length),
+    highest: Math.max(...graded),
+    lowest: Math.min(...graded),
+    distribution,
+  };
+}
+
+// A student's overall average across courses, weighted by credits
+// (a 3-credit course counts three times as much as a 1-credit one).
+// courses: [{ credits, average }]. Courses with nothing graded yet are left out.
+function overallAverage(courses) {
+  const graded = courses.filter((c) => typeof c.average === 'number');
+  const credits = graded.reduce((sum, c) => sum + c.credits, 0);
+  if (credits === 0) return { average: null, letter: null, credits: 0 };
+  const average = round1(graded.reduce((sum, c) => sum + c.average * c.credits, 0) / credits);
+  return { average, letter: letterGrade(average), credits };
+}
+
+module.exports = { GRADE_SCALE, LETTERS, weightedAverage, letterGrade, studentResult, classStats, overallAverage };
+
+    </script>
+
+    <script type="text/plain" id="src-grades">
+// Grades: which students are in a course, their scores, and the results
+// (weighted average, letter, how much is graded) worked out by grading.js.
+//
+//   GET    /api/courses/:code/grades              everyone in the course, with results + class stats
+//   GET    /api/courses/:code/stats               just the class stats
+//   PUT    /api/courses/:code/grades/:studentId   set a student's scores (adds them to the course if needed)
+//   DELETE /api/courses/:code/grades/:studentId   take a student out of the course
+//   GET    /api/students/:id/grades               one student's results in every course + overall average
+const express = require('express');
+const validate = require('../validate');
+const { studentResult, classStats, overallAverage } = require('../grading');
+
+function gradesRouter(store) {
+  const router = express.Router();
+
+  // Load the course (or answer 404) so every route below can use it
+  async function findCourse(req, res) {
+    const course = await store.getCourse(req.params.code);
+    if (!course) res.status(404).json({ error: `Course ${req.params.code} not found` });
+    return course;
+  }
+
+  // One row of a course's grade table
+  const row = (course, student, enrollment) => ({
+    studentId: student.id,
+    name: student.name,
+    email: student.email,
+    scores: enrollment.scores,
+    ...studentResult(course.assessments, enrollment.scores),
+  });
+
+  async function gradeTable(course) {
+    const [enrollments, students] = await Promise.all([
+      store.listEnrollments({ courseCode: course.code }),
+      store.listStudents(),
+    ]);
+    const byId = new Map(students.map((s) => [s.id, s]));
+    return enrollments.filter((e) => byId.has(e.studentId)).map((e) => row(course, byId.get(e.studentId), e));
+  }
+
+  router.get('/courses/:code/grades', async (req, res) => {
+    const course = await findCourse(req, res);
+    if (!course) return;
+    const rows = await gradeTable(course);
+    res.json({ course, students: rows, stats: classStats(rows.map((r) => r.average)) });
+  });
+
+  router.get('/courses/:code/stats', async (req, res) => {
+    const course = await findCourse(req, res);
+    if (!course) return;
+    const rows = await gradeTable(course);
+    res.json({ code: course.code, ...classStats(rows.map((r) => r.average)) });
+  });
+
+  // Body: { "scores": { "hw": 95, "midterm": 88 } }. Replaces all of the student's
+  // scores in this course. 201 if this also added the student to the course, else 200.
+  router.put('/courses/:code/grades/:studentId', async (req, res) => {
+    const course = await findCourse(req, res);
+    if (!course) return;
+    const student = await store.getStudent(req.params.studentId);
+    if (!student) return res.status(404).json({ error: `Student ${req.params.studentId} not found` });
+    const { errors, value } = validate.scores(req.body || {}, course.assessments);
+    if (errors.length) return res.status(400).json({ errors });
+
+    const { enrollment, created } = await store.setScores(course.code, student.id, value);
+    const result = row(course, student, enrollment);
+    if (created) return res.status(201).location(`/api/courses/${course.code}/grades/${student.id}`).json(result);
+    res.json(result);
+  });
+
+  router.delete('/courses/:code/grades/:studentId', async (req, res) => {
+    const course = await findCourse(req, res);
+    if (!course) return;
+    const student = await store.getStudent(req.params.studentId);
+    if (!student || !(await store.deleteEnrollment(course.code, student.id))) {
+      return res.status(404).json({ error: `${req.params.studentId} is not in ${course.code}` });
+    }
+    res.status(204).end();
+  });
+
+  // A student's report card
+  router.get('/students/:id/grades', async (req, res) => {
+    const student = await store.getStudent(req.params.id);
+    if (!student) return res.status(404).json({ error: `Student ${req.params.id} not found` });
+    const [enrollments, courses] = await Promise.all([store.listEnrollments({ studentId: student.id }), store.listCourses()]);
+    const byCode = new Map(courses.map((c) => [c.code, c]));
+    const results = enrollments
+      .filter((e) => byCode.has(e.courseCode))
+      .map((e) => {
+        const c = byCode.get(e.courseCode);
+        return { code: c.code, name: c.name, credits: c.credits, assessments: c.assessments, scores: e.scores, ...studentResult(c.assessments, e.scores) };
+      });
+    res.json({ student, courses: results, overall: overallAverage(results) });
+  });
+
+  return router;
+}
+
+module.exports = gradesRouter;
+
+    </script>
+
+    <script type="text/plain" id="src-store">
+// Storage, Postgres version (Neon). Same functions as store.js, so the routes
+// don't know or care which one they're using. server.js picks this one when
+// DATABASE_URL is set.
+//
+// Tables:
+//   students     id, name, email
+//   courses      code, name, credits, assessments (JSON list)
+//   enrollments  course_code, student_id, scores (JSON object: assessment id -> score)
+// Deleting a student or course deletes its enrollments (ON DELETE CASCADE).
+
+const fs = require('fs/promises');
+const path = require('path');
+const { Pool } = require('pg');
+
+const SEED_FILE = path.join(__dirname, '..', 'data', 'seed.json');
+
+async function loadSeed() {
+  return JSON.parse(await fs.readFile(SEED_FILE, 'utf8'));
+}
+
+// Neon's connection string says sslmode=require. Ask for verify-full instead:
+// the connection is encrypted AND the server's certificate is checked. (That is
+// what pg already does today; saying it explicitly silences its warning.)
+function strictSsl(connectionString) {
+  const url = new URL(connectionString);
+  if (['prefer', 'require', 'verify-ca'].includes(url.searchParams.get('sslmode'))) {
+    url.searchParams.set('sslmode', 'verify-full');
+  }
+  return url.toString();
+}
+
+// Rows come back with database column names; turn them into the app's objects
+const toStudent = (r) => ({ id: r.id, name: r.name, email: r.email });
+const toCourse = (r) => ({ code: r.code, name: r.name, credits: r.credits, assessments: r.assessments });
+const toEnrollment = (r) => ({ courseCode: r.course_code, studentId: r.student_id, scores: r.scores });
+
+// schema: which Postgres schema holds the tables. The app uses "public";
+// the tests use a throwaway schema so they never touch the real data.
+async function createPgStore({ connectionString, schema = 'public' }) {
+  if (!/^[a-z_][a-z0-9_]*$/.test(schema)) throw new Error(`Invalid schema name: ${schema}`);
+  const pool = new Pool({ connectionString: strictSsl(connectionString), max: 5 });
+  const S = `"${schema}"`;
+  const T = { students: `${S}.students`, courses: `${S}.courses`, enrollments: `${S}.enrollments`, meta: `${S}.app_meta` };
+  const SEQ = `${schema}.student_number`;
+
+  // Run several queries as one unit: all of them happen, or none do
+  async function transaction(work) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await work(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  async function insertSeed(db) {
+    const seed = await loadSeed();
+    for (const s of seed.students) {
+      await db.query(`INSERT INTO ${T.students} (id, name, email) VALUES ($1, $2, $3)`, [s.id, s.name, s.email || '']);
+    }
+    for (const c of seed.courses) {
+      await db.query(`INSERT INTO ${T.courses} (code, name, credits, assessments) VALUES ($1, $2, $3, $4)`,
+        [c.code, c.name, c.credits, JSON.stringify(c.assessments)]);
+    }
+    for (const e of seed.enrollments) {
+      await db.query(`INSERT INTO ${T.enrollments} (course_code, student_id, scores) VALUES ($1, $2, $3)`,
+        [e.courseCode, e.studentId, JSON.stringify(e.scores)]);
+    }
+    // Student ids are S001, S002, ... and never reused: the next one comes after the highest seed id
+    const max = seed.students.reduce((m, s) => Math.max(m, Number(s.id.slice(1)) || 0), 0);
+    await db.query(`SELECT setval('${SEQ}', $1, $2)`, [Math.max(max, 1), max > 0]);
+  }
+
+  // Create the tables the first time, and fill them with the sample data once
+  await transaction(async (db) => {
+    await db.query(`CREATE SCHEMA IF NOT EXISTS ${S}`);
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS ${T.students} (
+        id    TEXT PRIMARY KEY,
+        name  TEXT NOT NULL,
+        email TEXT NOT NULL DEFAULT '',
+        seq   BIGSERIAL
+      );
+      CREATE TABLE IF NOT EXISTS ${T.courses} (
+        code        TEXT PRIMARY KEY,
+        name        TEXT NOT NULL,
+        credits     INTEGER NOT NULL,
+        assessments JSONB NOT NULL,
+        seq         BIGSERIAL
+      );
+      CREATE TABLE IF NOT EXISTS ${T.enrollments} (
+        course_code TEXT NOT NULL REFERENCES ${T.courses}(code) ON DELETE CASCADE,
+        student_id  TEXT NOT NULL REFERENCES ${T.students}(id) ON DELETE CASCADE,
+        scores      JSONB NOT NULL DEFAULT '{}',
+        seq         BIGSERIAL,
+        PRIMARY KEY (course_code, student_id)
+      );
+      CREATE TABLE IF NOT EXISTS ${T.meta} (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE SEQUENCE IF NOT EXISTS ${SEQ};
+    `);
+    const seeded = await db.query(`SELECT 1 FROM ${T.meta} WHERE key = 'seeded'`);
+    if (seeded.rowCount === 0) {
+      await insertSeed(db);
+      await db.query(`INSERT INTO ${T.meta} (key, value) VALUES ('seeded', now()::text)`);
+    }
+  });
+
+  const one = async (sql, params) => (await pool.query(sql, params)).rows[0] || null;
+
+  return {
+    kind: 'postgres',
+
+    // ----- students -----
+    async listStudents({ search } = {}) {
+      if (!search) return (await pool.query(`SELECT * FROM ${T.students} ORDER BY seq`)).rows.map(toStudent);
+      const q = search.toLowerCase();
+      const { rows } = await pool.query(
+        `SELECT * FROM ${T.students}
+         WHERE strpos(lower(name), $1) > 0 OR lower(id) = $1 OR strpos(email, $1) > 0
+         ORDER BY seq`, [q]);
+      return rows.map(toStudent);
+    },
+    async getStudent(id) {
+      const r = await one(`SELECT * FROM ${T.students} WHERE id = upper($1)`, [id]);
+      return r && toStudent(r);
+    },
+    async createStudent(fields) {
+      const r = await one(
+        `INSERT INTO ${T.students} (id, name, email)
+         VALUES ('S' || lpad(nextval('${SEQ}')::text, 3, '0'), $1, $2) RETURNING *`,
+        [fields.name, fields.email || '']);
+      return toStudent(r);
+    },
+    async updateStudent(id, changes) {
+      const r = await one(
+        `UPDATE ${T.students} SET
+           name  = CASE WHEN $2 THEN $3 ELSE name END,
+           email = CASE WHEN $4 THEN $5 ELSE email END
+         WHERE id = upper($1) RETURNING *`,
+        [id, 'name' in changes, changes.name ?? null, 'email' in changes, changes.email ?? '']);
+      return r && toStudent(r);
+    },
+    // Enrollments go too, through ON DELETE CASCADE
+    async deleteStudent(id) {
+      return (await pool.query(`DELETE FROM ${T.students} WHERE id = upper($1)`, [id])).rowCount > 0;
+    },
+
+    // ----- courses -----
+    async listCourses() {
+      return (await pool.query(`SELECT * FROM ${T.courses} ORDER BY seq`)).rows.map(toCourse);
+    },
+    async getCourse(code) {
+      const r = await one(`SELECT * FROM ${T.courses} WHERE code = upper($1)`, [code]);
+      return r && toCourse(r);
+    },
+    // Returns null if the code is already taken
+    async createCourse(fields) {
+      const r = await one(
+        `INSERT INTO ${T.courses} (code, name, credits, assessments) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (code) DO NOTHING RETURNING *`,
+        [fields.code, fields.name, fields.credits, JSON.stringify(fields.assessments)]);
+      return r && toCourse(r);
+    },
+    // If assessments change, scores for removed assessments are dropped
+    async updateCourse(code, changes) {
+      return transaction(async (db) => {
+        const { rows } = await db.query(
+          `UPDATE ${T.courses} SET
+             name        = CASE WHEN $2 THEN $3 ELSE name END,
+             credits     = CASE WHEN $4 THEN $5::int ELSE credits END,
+             assessments = CASE WHEN $6 THEN $7::jsonb ELSE assessments END
+           WHERE code = upper($1) RETURNING *`,
+          [code, 'name' in changes, changes.name ?? null, 'credits' in changes, changes.credits ?? null,
+            'assessments' in changes, changes.assessments ? JSON.stringify(changes.assessments) : null]);
+        if (!rows[0]) return null;
+        if (changes.assessments) {
+          await db.query(
+            `UPDATE ${T.enrollments} SET scores = (
+               SELECT coalesce(jsonb_object_agg(key, value), '{}') FROM jsonb_each(scores) WHERE key = ANY($2)
+             ) WHERE course_code = $1`,
+            [rows[0].code, changes.assessments.map((a) => a.id)]);
+        }
+        return toCourse(rows[0]);
+      });
+    },
+    // Enrollments go too, through ON DELETE CASCADE
+    async deleteCourse(code) {
+      return (await pool.query(`DELETE FROM ${T.courses} WHERE code = upper($1)`, [code])).rowCount > 0;
+    },
+
+    // ----- enrollments: a student in a course, with their scores -----
+    async listEnrollments({ courseCode, studentId } = {}) {
+      const { rows } = await pool.query(
+        `SELECT * FROM ${T.enrollments}
+         WHERE ($1::text IS NULL OR course_code = $1) AND ($2::text IS NULL OR student_id = $2)
+         ORDER BY seq`,
+        [courseCode ?? null, studentId ?? null]);
+      return rows.map(toEnrollment);
+    },
+    // Adds the student to the course if they aren't in it yet, then replaces their scores.
+    // Returns { enrollment, created }. courseCode and studentId must already exist.
+    async setScores(courseCode, studentId, scores) {
+      // xmax = 0 is Postgres's way of saying "this row was inserted, not updated"
+      const r = await one(
+        `INSERT INTO ${T.enrollments} (course_code, student_id, scores) VALUES ($1, $2, $3)
+         ON CONFLICT (course_code, student_id) DO UPDATE SET scores = EXCLUDED.scores
+         RETURNING *, (xmax = 0) AS created`,
+        [courseCode, studentId, JSON.stringify(scores)]);
+      return { enrollment: toEnrollment(r), created: r.created };
+    },
+    // Takes the student out of the course (and deletes their scores in it)
+    async deleteEnrollment(courseCode, studentId) {
+      const r = await pool.query(`DELETE FROM ${T.enrollments} WHERE course_code = $1 AND student_id = $2`, [courseCode, studentId]);
+      return r.rowCount > 0;
+    },
+
+    // ----- counts, used by the course/student lists -----
+    async countEnrollments({ courseCode, studentId } = {}) {
+      const r = await one(
+        `SELECT count(*)::int AS n FROM ${T.enrollments}
+         WHERE ($1::text IS NULL OR course_code = $1) AND ($2::text IS NULL OR student_id = $2)`,
+        [courseCode ?? null, studentId ?? null]);
+      return r.n;
+    },
+
+    // ----- everything -----
+    async reset() {
+      await transaction(async (db) => {
+        await db.query(`TRUNCATE ${T.enrollments}, ${T.courses}, ${T.students}`);
+        await insertSeed(db);
+      });
+    },
+    // All the data at once, in the same shape as the JSON file (used by the tests)
+    async snapshot() {
+      const [s, c, e] = await Promise.all([
+        pool.query(`SELECT * FROM ${T.students} ORDER BY seq`),
+        pool.query(`SELECT * FROM ${T.courses} ORDER BY seq`),
+        pool.query(`SELECT * FROM ${T.enrollments} ORDER BY seq`),
+      ]);
+      return { students: s.rows.map(toStudent), courses: c.rows.map(toCourse), enrollments: e.rows.map(toEnrollment) };
+    },
+    async dropSchema() {
+      if (schema === 'public') throw new Error('Refusing to drop the public schema');
+      await pool.query(`DROP SCHEMA ${S} CASCADE`);
+    },
+    async close() {
+      await pool.end();
+    },
+  };
+}
+
+module.exports = { createPgStore };
+
+    </script>
+
+    <script type="text/plain" id="src-api">
+// Every request to the Express API goes through here.
+// VITE_API_URL is set at build time: the Render URL for GitHub Pages, localhost while developing.
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+
+// The free Render server sleeps when idle and can take up to a minute to wake up,
+// so requests wait up to 75 seconds before giving up.
+const TIMEOUT_MS = 75_000;
+
+export class ApiError extends Error {
+  constructor(status, body) {
+    const messages = body?.errors || (body?.error ? [body.error] : [`Request failed (${status})`]);
+    super(messages.join('; '));
+    this.status = status;
+    this.messages = messages;
+  }
+}
+
+export async function api(method, path, body) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(API_URL + path, {
+      method,
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+  } catch {
+    throw new ApiError(0, { error: `Could not reach the server at ${API_URL}` });
+  } finally {
+    clearTimeout(timer);
+  }
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = { error: text };
+  }
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data;
+}
+
+    </script>
+
+    <script type="text/plain" id="src-course">
+// One course: class statistics, the grade table (scores can be edited in place),
+// adding/removing students, and editing or deleting the course
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { api } from '../api.js';
+import { useLoad } from '../hooks.js';
+import { Avatar, CourseForm, Distribution, Errors, Icon, Letter, Loading, Meter, StatTile, WeightBar, colorOf, fmt, gradeClass, letterFor } from '../components.jsx';
+
+export default function CourseDetail() {
+  const { code } = useParams();
+  const navigate = useNavigate();
+  const grades = useLoad(() => api('GET', `/api/courses/${code}/grades`), [code]);
+  const allStudents = useLoad(() => api('GET', '/api/students'), [code]);
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState(null);
+
+  if (grades.loading && !grades.data) return \x3cLoading what="Loading the course" />;
+  if (grades.error) return \x3c>\x3cBackLink />\x3cErrors error={grades.error} />\x3c/>;
+
+  const { course, students: rows, stats } = grades.data;
+  const enrolled = new Set(rows.map((r) => r.studentId));
+  const notEnrolled = (allStudents.data || []).filter((s) => !enrolled.has(s.id));
+
+  async function saveCourse(body) {
+    await api('PATCH', `/api/courses/${course.code}`, body);
+    setEditing(false);
+    grades.reload();
+  }
+
+  async function deleteCourse() {
+    if (!window.confirm(`Delete ${course.code} and every grade in it?`)) return;
+    try {
+      await api('DELETE', `/api/courses/${course.code}`);
+      navigate('/');
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function enroll(studentId) {
+    setError(null);
+    try {
+      await api('PUT', `/api/courses/${course.code}/grades/${studentId}`, { scores: {} });
+      grades.reload();
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  async function remove(row) {
+    if (!window.confirm(`Remove ${row.name} from ${course.code}? Their scores in this course are deleted.`)) return;
+    setError(null);
+    try {
+      await api('DELETE', `/api/courses/${course.code}/grades/${row.studentId}`);
+      grades.reload();
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  return (
+    \x3c>
+      \x3cBackLink />
+      \x3cheader className="hero">
+        \x3cdiv className="hero-text">
+          \x3cdiv className="hero-tags">
+            \x3cspan className="code-chip">{course.code}\x3c/span>
+            \x3cspan className="pill">{course.credits} credit{course.credits === 1 ? '' : 's'}\x3c/span>
+            \x3cspan className="pill">{rows.length} student{rows.length === 1 ? '' : 's'}\x3c/span>
+          \x3c/div>
+          \x3ch1 className="hero-title">{course.name}\x3c/h1>
+          \x3cdiv className="head-weights">\x3cWeightBar assessments={course.assessments} />\x3c/div>
+        \x3c/div>
+        {!editing && (
+          \x3cdiv className="actions">
+            \x3cbutton className="secondary" onClick={() => setEditing(true)}>\x3cIcon name="edit" /> Edit course\x3c/button>
+            \x3cbutton className="danger" onClick={deleteCourse}>\x3cIcon name="trash" /> Delete\x3c/button>
+          \x3c/div>
+        )}
+      \x3c/header>
+
+      {editing && \x3cCourseForm initial={course} submitLabel="Save changes" onSubmit={saveCourse} onCancel={() => setEditing(false)} />}
+      \x3cErrors error={error} />
+
+      \x3csection className="stats">
+        \x3cdiv className="tiles">
+          \x3cStatTile hero tone={gradeClass(stats.average === null ? null : letterFor(stats.average))} icon="chart" label="Class average"
+            value={\x3c>{fmt(stats.average)} {stats.average !== null && \x3cLetter letter={letterFor(stats.average)} />}\x3c/>}
+            note={stats.average === null ? 'nothing graded yet' : `across ${stats.graded} student${stats.graded === 1 ? '' : 's'}`} />
+          \x3cStatTile tone="emerald" icon="trophy" label="Highest" value={fmt(stats.highest)} />
+          \x3cStatTile tone="rose" icon="down" label="Lowest" value={fmt(stats.lowest)} />
+          \x3cStatTile tone="purple" icon="users" label="Graded" value={`${stats.graded} / ${stats.students}`} note="students with a score" />
+        \x3c/div>
+        \x3cDistribution distribution={stats.distribution} rows={rows} />
+      \x3c/section>
+
+      \x3csection>
+        \x3cdiv className="section-head">
+          \x3ch2>Grades\x3c/h2>
+          \x3cAddStudent students={notEnrolled} onAdd={enroll} />
+        \x3c/div>
+        \x3cp className="hint">
+          Type a score from 0 to 100 and press Save. Leave a box empty if there's no score yet: the average only counts graded work.
+        \x3c/p>
+        {rows.length === 0 ? (
+          \x3cdiv className="empty">\x3cIcon name="users" size={28} />\x3cp>No students in this course yet. Add one with the menu above.\x3c/p>\x3c/div>
+        ) : (
+          \x3cdiv className="table-wrap">
+            \x3ctable className="grades">
+              \x3cthead>
+                \x3ctr>
+                  \x3cth scope="col">Student\x3c/th>
+                  {course.assessments.map((a, i) => (
+                    \x3cth scope="col" key={a.id} className="num">
+                      \x3cspan className="th-assessment">\x3cspan className="swatch" style={{ background: colorOf(i) }} aria-hidden="true" />{a.name}\x3c/span>
+                      \x3cdiv className="muted small">{a.weight}%\x3c/div>
+                    \x3c/th>
+                  ))}
+                  \x3cth scope="col" className="num">Average\x3c/th>
+                  \x3cth scope="col">Letter\x3c/th>
+                  \x3cth scope="col">Graded\x3c/th>
+                  \x3cth scope="col">\x3cspan className="sr-only">Actions\x3c/span>\x3c/th>
+                \x3c/tr>
+              \x3c/thead>
+              \x3ctbody>
+                {rows.map((r) => (
+                  \x3cGradeRow key={r.studentId} course={course} row={r} onSaved={grades.reload} onRemove={() => remove(r)} />
+                ))}
+              \x3c/tbody>
+            \x3c/table>
+          \x3c/div>
+        )}
+      \x3c/section>
+    \x3c/>
+  );
+}
+
+function BackLink() {
+  return \x3cLink to="/" className="back">\x3cIcon name="back" /> All courses\x3c/Link>;
+}
+
+// One student's row. Scores are edited locally and sent with PUT when Save is pressed.
+function GradeRow({ course, row, onSaved, onRemove }) {
+  const toInputs = (scores) => Object.fromEntries(course.assessments.map((a) => [a.id, scores[a.id] ?? '']));
+  const [inputs, setInputs] = useState(() => toInputs(row.scores));
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  // When the table reloads with new data, show it
+  useEffect(() => setInputs(toInputs(row.scores)), [row]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const dirty = course.assessments.some((a) => String(inputs[a.id]) !== String(row.scores[a.id] ?? ''));
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    const scores = Object.fromEntries(course.assessments.map((a) => [a.id, inputs[a.id] === '' ? null : Number(inputs[a.id])]));
+    try {
+      await api('PUT', `/api/courses/${course.code}/grades/${row.studentId}`, { scores });
+      onSaved();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    \x3c>
+      \x3ctr className={`${gradeClass(row.letter)}${dirty ? ' dirty' : ''}`}>
+        \x3cth scope="row">
+          \x3cdiv className="person">
+            \x3cAvatar name={row.name} />
+            \x3cdiv>
+              \x3cLink to={`/students/${row.studentId}`}>{row.name}\x3c/Link>
+              \x3cdiv className="muted small">{row.studentId}\x3c/div>
+            \x3c/div>
+          \x3c/div>
+        \x3c/th>
+        {course.assessments.map((a) => (
+          \x3ctd key={a.id} className="num">
+            \x3cinput
+              className="score"
+              type="number" min="0" max="100" step="any"
+              aria-label={`${row.name}, ${a.name}`}
+              value={inputs[a.id]}
+              onChange={(e) => setInputs((v) => ({ ...v, [a.id]: e.target.value }))}
+              onKeyDown={(e) => e.key === 'Enter' && dirty && save()}
+            />
+          \x3c/td>
+        ))}
+        \x3ctd className="num strong">{fmt(row.average)}\x3c/td>
+        \x3ctd>\x3cLetter letter={row.letter} />\x3c/td>
+        \x3ctd className="graded-cell">\x3cMeter value={row.gradedWeight} />\x3cspan className="muted small">{row.gradedWeight}%\x3c/span>\x3c/td>
+        \x3ctd className="row-actions">
+          {dirty && \x3cbutton className="small" onClick={save} disabled={busy}>\x3cIcon name="check" /> {busy ? 'Saving…' : 'Save'}\x3c/button>}
+          \x3cbutton className="icon-button" aria-label={`Remove ${row.name} from ${course.code}`} onClick={onRemove}>\x3cIcon name="trash" />\x3c/button>
+        \x3c/td>
+      \x3c/tr>
+      {error && (
+        \x3ctr>
+          \x3ctd colSpan={course.assessments.length + 5}>\x3cErrors error={error} />\x3c/td>
+        \x3c/tr>
+      )}
+    \x3c/>
+  );
+}
+
+function AddStudent({ students, onAdd }) {
+  const [choice, setChoice] = useState('');
+  if (students.length === 0) return null;
+  return (
+    \x3cform className="inline-form" onSubmit={(e) => { e.preventDefault(); if (choice) { onAdd(choice); setChoice(''); } }}>
+      \x3cselect aria-label="Student to add" value={choice} onChange={(e) => setChoice(e.target.value)}>
+        \x3coption value="">Add a student…\x3c/option>
+        {students.map((s) => \x3coption key={s.id} value={s.id}>{s.name} ({s.id})\x3c/option>)}
+      \x3c/select>
+      \x3cbutton type="submit" disabled={!choice}>\x3cIcon name="plus" /> Add\x3c/button>
+    \x3c/form>
+  );
+}
+
+    </script>
+
+    <script type="text/plain" id="src-render">
+# Render Blueprint: Render reads this file to create the API service.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: gradetracker-api
+    runtime: node
+    plan: free
+    region: singapore          # same region as the Neon database
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # Neon connection string. sync: false = Render asks for it when the
+      # Blueprint is created; it is never stored in this repo.
+      - key: DATABASE_URL
+        sync: false
+      # Only the GitHub Pages site may call the API from a browser
+      - key: ALLOWED_ORIGINS
+        value: https://kahlen2008.github.io
+
+    </script>
+
+    <script type="text/plain" id="src-pages">
+# Builds the React app and publishes it to GitHub Pages on every push to main
+# that changes the client. The app calls the API on Render.
+name: Deploy client to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['client/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          # The Render URL. To change it without editing this file, set a repository
+          # variable named API_URL (Settings -> Secrets and variables -> Actions -> Variables).
+          VITE_API_URL: ${{ vars.API_URL || 'https://gradetracker-api-cqp0.onrender.com' }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: client/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+    </script>
+
+
+    <!-- Recorded curl responses from the live Render server, and a live check -->
+    <script>
+        (function () {
+            const API = 'https://gradetracker-api-cqp0.onrender.com';
+            const ORIGIN = 'access-control-allow-origin: https://kahlen2008.github.io\naccess-control-expose-headers: Location';
+            const JSON_TYPE = 'Content-Type: application/json; charset=utf-8';
+            const ROUTES = {
+                root: {
+                    cmd: 'curl -i ' + API + '/', sub: 'Lists some routes to try',
+                    status: '200 OK', head: JSON_TYPE + '\n' + ORIGIN,
+                    body: "{\"name\":\"GradeTracker API\",\"health\":\"/api/health\",\"try\":[\"/api/students\",\"/api/courses\",\"/api/courses/CS305/grades\",\"/api/students/S001/grades\"]}"
+                },
+                health: {
+                    cmd: 'curl -i ' + API + '/api/health', sub: 'Awake, and the data is in Postgres',
+                    status: '200 OK', head: JSON_TYPE + '\n' + ORIGIN,
+                    body: "{\"status\":\"ok\",\"storage\":\"postgres\",\"uptime\":296}"
+                },
+                stats: {
+                    cmd: 'curl -i ' + API + '/api/courses/CS305/stats', sub: 'Class statistics',
+                    status: '200 OK', head: JSON_TYPE + '\n' + ORIGIN,
+                    body: "{\"code\":\"CS305\",\"students\":6,\"graded\":6,\"average\":74.7,\"highest\":91.7,\"lowest\":53.1,\"distribution\":{\"A\":1,\"B\":2,\"C\":1,\"D\":1,\"F\":1}}"
+                },
+                preflight: {
+                    cmd: 'curl -i -X OPTIONS ' + API + '/api/courses/CS305/grades/S001', sub: 'CORS preflight → 204',
+                    status: '204 No Content',
+                    head: 'access-control-allow-headers: content-type\naccess-control-allow-methods: GET,HEAD,PUT,PATCH,POST,DELETE\n' + ORIGIN,
+                    body: ''
+                },
+                invalid: {
+                    cmd: 'curl -i -X PUT ' + API + '/api/courses/CS305/grades/S001 \\\n    -H "Content-Type: application/json" \\\n    -d \'{"scores":{"quiz":5,"hw":101}}\'',
+                    sub: 'Rejected → 400 with every problem',
+                    status: '400 Bad Request', head: JSON_TYPE + '\naccess-control-allow-origin: https://kahlen2008.github.io',
+                    body: "{\"errors\":[\"quiz is not an assessment in this course (use: hw, midterm, final)\",\"hw must be a number from 0 to 100 (or null for no score)\"]}"
+                },
+                missing: {
+                    cmd: 'curl -i ' + API + '/api/teachers', sub: 'No route matches → JSON 404',
+                    status: '404 Not Found', head: JSON_TYPE + '\n' + ORIGIN,
+                    body: "{\"error\":\"Cannot GET /api/teachers\"}"
+                }
+            };
+
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const out = document.getElementById('route-out');
+            const title = document.getElementById('route-title');
+            const sub = document.getElementById('route-sub');
+            const buttons = document.querySelectorAll('.route-btn');
+
+            function show(key) {
+                const r = ROUTES[key];
+                const ok = r.status.startsWith('2');
+                title.textContent = r.cmd.split(' \\')[0].replace(API, '…');
+                sub.textContent = r.sub;
+                out.innerHTML =
+                    '<span class="t-prompt">$</span> <span class="t-cmd">' + esc(r.cmd) + '</span>\n' +
+                    '<span class="' + (ok ? 't-ok' : 't-bad') + '">HTTP/1.1 ' + r.status + '</span>\n' +
+                    '<span class="t-head">' + esc(r.head) + '</span>' +
+                    (r.body ? '\n\n' + esc(r.body) : '');
+                buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.route === key)));
+            }
+
+            buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.route)));
+            show('root');
+
+            // ---------- Live check: real requests to the API ----------
+            const btn = document.getElementById('live-btn');
+            const status = document.getElementById('live-status');
+            const wrap = document.getElementById('live-wrap');
+            const liveOut = document.getElementById('live-out');
+            const liveSub = document.getElementById('live-sub');
+
+            function setStatus(dot, text) {
+                status.innerHTML = '<span class="dot ' + dot + '" aria-hidden="true"></span>' + esc(text);
+            }
+
+            async function getJson(path, signal) {
+                const res = await fetch(API + path, { signal, cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }
+
+            btn.addEventListener('click', async () => {
+                btn.disabled = true;
+                setStatus('wait', 'Calling the API…');
+                const controller = new AbortController();
+                const slow = setTimeout(() => setStatus('wait', 'Waking the server up. This can take up to a minute…'), 4000);
+                const giveUp = setTimeout(() => controller.abort(), 75000);
+                const started = performance.now();
+                try {
+                    const health = await getJson('/api/health', controller.signal);
+                    const ms = Math.round(performance.now() - started);
+                    const stats = await getJson('/api/courses/CS305/stats', controller.signal);
+                    setStatus('ok', 'Online · replied in ' + (ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1) + ' s'));
+                    liveSub.textContent = new Date().toLocaleTimeString();
+                    liveOut.innerHTML =
+                        '<span class="t-head">GET /api/health</span>\n' + esc(JSON.stringify(health, null, 2)) + '\n\n' +
+                        '<span class="t-head">GET /api/courses/CS305/stats</span>\n' + esc(JSON.stringify(stats, null, 2));
+                    wrap.hidden = false;
+                } catch (err) {
+                    const local = location.protocol === 'file:' || /^(localhost|127\.)/.test(location.hostname);
+                    setStatus('bad', local
+                        ? 'Blocked: the API only accepts browser requests from kahlen2008.github.io, so this works on the live page.'
+                        : err.name === 'AbortError' ? 'No reply after 75 seconds. Try again in a minute.' : 'Could not reach the API (' + err.message + ').');
+                } finally {
+                    clearTimeout(slow);
+                    clearTimeout(giveUp);
+                    btn.disabled = false;
+                }
+            });
+        })();
+    </script>
+
+    <!-- Syntax highlighter for the code viewer -->
+    <script>
+        (function () {
+            const KEYWORDS = new Set(['import', 'from', 'export', 'default', 'function', 'const', 'let', 'return', 'if', 'else', 'try', 'catch', 'finally', 'throw', 'new', 'async', 'await', 'class', 'extends', 'super', 'this', 'null', 'true', 'false', 'undefined']);
+            const TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            function highlight(src) {
+                let out = '';
+                let last = 0;
+                let m;
+                TOKEN.lastIndex = 0;
+                while ((m = TOKEN.exec(src))) {
+                    out += esc(src.slice(last, m.index));
+                    last = TOKEN.lastIndex;
+                    const [tok, com, str, num, word] = m;
+                    let cls = null;
+                    if (com) cls = 'c-com';
+                    else if (str) cls = 'c-str';
+                    else if (num) cls = 'c-num';
+                    else if (word) {
+                        const before = src.slice(Math.max(0, m.index - 2), m.index);
+                        const after = src.slice(last).match(/^\s*(.)/);
+                        if (KEYWORDS.has(word)) cls = 'c-kw';
+                        else if (/<\/?$/.test(before)) cls = 'c-kw'; // JSX tag name
+                        else if (after && after[1] === '(') cls = 'c-fn';
+                    }
+                    out += cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok);
+                }
+                return out + esc(src.slice(last));
+            }
+
+            document.querySelectorAll('code[data-src]').forEach((el) => {
+                const src = document.getElementById(el.dataset.src).textContent.replace(/\\x3c/g, '<').replace(/^\n/, '').replace(/\s+$/, '');
+                el.innerHTML = highlight(src);
+            });
+        })();
+    </script>
+
+    <!-- Tab Switching Script (click + arrow-key navigation) -->
+    <script>
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+        function selectTab(tab, moveFocus) {
+            tabs.forEach((t) => {
+                const selected = t === tab;
+                t.setAttribute('aria-selected', String(selected));
+                t.tabIndex = selected ? 0 : -1;
+                document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+            });
+            if (moveFocus) tab.focus();
+        }
+
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => selectTab(tab, false));
+            tab.addEventListener('keydown', (e) => {
+                const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+                if (!(e.key in keys)) return;
+                e.preventDefault();
+                selectTab(tabs[(keys[e.key] + tabs.length) % tabs.length], true);
+            });
+        });
+    </script>
+</body>
+</html>
